@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: le-club-echecs
+    runtime: node
+    plan: free
+    buildCommand: node --check online.mjs
+    startCommand: node online.mjs
+    healthCheckPath: /
