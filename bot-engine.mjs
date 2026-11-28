@@ -20,13 +20,13 @@ const abort=()=>new DOMException('Calcul annulé','AbortError');
 export class Engine {
  worker=null; pending=null; busy=false;
  cancel(){this.worker?.terminate();this.worker=null;this.pending?.(abort());this.pending=null;}
- async search(g,{depth=10,ms=400,pv=3,onReady}={}){
+ async search(g,{depth=10,ms=400,pv=3,onReady,only}={}){
   if(this.busy)throw Error('Le moteur est déjà occupé.');this.busy=true;
   try{
    if(!this.worker){const w=this.worker=new Worker('/stockfish-18-lite-single.js');await this.wait(w,'uci',s=>s==='uciok'?true:undefined,30000);if(this.worker!==w)throw abort();w.postMessage('setoption name Hash value '+(singleDevice?8:16));await this.wait(w,'isready',s=>s==='readyok'?true:undefined,8000);if(this.worker!==w)throw abort();}onReady?.();
    const w=this.worker,h=g.history({verbose:true}),root=h[0]?.before??g.fen();if(!/^[prnbqkPRNBQK0-9/]+ [wb] [KQkq-]+ [a-h1-8-]+ \d+ \d+$/.test(root))throw Error('Position refusée par le moteur.');
    w.postMessage('setoption name MultiPV value '+pv);w.postMessage('position fen '+root+(h.length?' moves '+h.map(uci).join(' '):''));const map=new Map(), needed=Math.min(pv,g.moves().length);
-   return await this.wait(w,`go depth ${depth} movetime ${ms}`,s=>{
+   return await this.wait(w,`go depth ${depth} movetime ${ms}`+(only&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(only)?` searchmoves ${only}`:''),s=>{
     const best=s.match(/^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);if(best){const sorted=[...map.entries()].sort((a,b)=>b[0]-a[0]);const same=sorted.find(([,r])=>r.size>=needed)??sorted.find(([,r])=>r.size>0);return {best:best[1],rows:[...(same?.[1].values()??[])].sort((a,b)=>a.index-b.index)};}
     if(/^bestmove/.test(s))throw Error('Stockfish n’a renvoyé aucun coup légal.');if(!s.startsWith('info ')||/\b(lowerbound|upperbound)\b/.test(s))return;
     const d=s.match(/\bdepth (\d+)/),i=s.match(/\bmultipv (\d+)/),v=s.match(/\bscore (cp|mate) (-?\d+)/),p=s.match(/\bpv (.+)$/);if(d&&v&&p){const depth=+d[1],index=+(i?.[1]??1);if(!map.has(depth))map.set(depth,new Map());map.get(depth).set(index,{depth,index,type:v[1],n:+v[2],line:p[1].trim().split(/\s+/)});}
