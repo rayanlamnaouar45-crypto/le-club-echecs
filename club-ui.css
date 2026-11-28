@@ -6,3 +6,5 @@
 /* Tournament navigation needs one extra item on desktop. */
 @media(min-width:861px) and (max-width:1010px){.club-nav .club-nav-inner{gap:10px}.club-links{gap:1px}.club-links a{padding-inline:6px;font-size:13px}}
 #filters button[aria-pressed=true]{background:var(--gold);color:#17251b;border-color:var(--gold)}
+/* The extra community entry moves navigation into a disclosure on compact laptops. */
+@media(max-width:990px){.club-links{display:none}.club-mobile{display:block}.club-nav .club-nav-inner{min-height:62px}}@media(min-width:991px) and (max-width:1110px){.club-links{gap:2px}.club-links a{padding-inline:7px;font-size:13px}.club-nav .club-nav-inner{gap:12px}}
