@@ -2,7 +2,7 @@ FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && mkdir /data && chown node:node /data
-COPY home.html index.html online.html matchmaking.html compte.html joueurs.html online.mjs accounts.mjs engine.mjs chess.js LICENSE ./
+COPY analyse.html analysis.js openings.json OPENINGS-LICENSE home.html index.html online.html matchmaking.html compte.html joueurs.html online.mjs accounts.mjs engine.mjs chess.js LICENSE ./
 USER node
 ENV PORT=8080 ROOMS_FILE=/data/rooms.json
 EXPOSE 8080
