@@ -3,6 +3,6 @@ services:
     name: le-club-echecs
     runtime: node
     plan: free
-    buildCommand: node --check online.mjs
+    buildCommand: npm ci --omit=dev && node --check online.mjs
     startCommand: node online.mjs
     healthCheckPath: /
