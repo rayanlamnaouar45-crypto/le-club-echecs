@@ -1,4 +1,4 @@
-const cacheName='le-club-bots-offline-v5';
+const cacheName='le-club-bots-offline-v6';
 const assets=['/jouer','/club-ui.css','/club-atmosphere.css','/preferences.css','/preferences-ui.mjs','/preferences-core.mjs','/club-nav.js','/bot-ui.mjs','/chess.js','/stockfish-18-lite-single.js','/stockfish-18-lite-single.wasm','/training-puzzles.json','/analyse','/analysis.js','/coach.css','/coach-chat.mjs','/coach-core.mjs','/stats-core.mjs','/bot-engine.mjs','/openings.json'];
 const allowed=new Set(assets);
 self.addEventListener('install',()=>self.skipWaiting());
