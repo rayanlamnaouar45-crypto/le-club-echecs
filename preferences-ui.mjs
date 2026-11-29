@@ -35,3 +35,7 @@ function mount(){for(const b of document.querySelectorAll(boardSelector))registe
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 export const ready=reload();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!draft)void reload();});window.addEventListener('storage',e=>{if(e.key===key&&!model.account&&!draft){model=guest();apply();}});
+
+let navCorrInFlight=false;
+async function drawCorrespondenceCount(){if(navCorrInFlight||document.hidden)return;const links=[...document.querySelectorAll('.club-nav a[href="/correspondance"]')];if(!links.length)return;if(!settings().account){for(const link of links)link.querySelector('.corr-nav-count')?.remove();return;}navCorrInFlight=true;try{const r=await fetch('/api/correspondance/unread',{cache:'no-store',signal:AbortSignal.timeout(4500)});if(!r.ok)return;const d=await r.json();for(const link of links){let badge=link.querySelector('.corr-nav-count');if(!d.count){badge?.remove();continue;}if(!badge){badge=document.createElement('small');badge.className='corr-nav-count';link.append(badge);}badge.textContent=d.count>=100?'99+':String(d.count);badge.setAttribute('aria-label',d.count+' notification(s) de correspondance non lue(s)');}}catch{}finally{navCorrInFlight=false;}}
+void ready.then(drawCorrespondenceCount);setInterval(drawCorrespondenceCount,60000);
