@@ -1,5 +1,5 @@
-const cacheName='le-club-bots-offline-v3';
-const assets=['/jouer','/club-ui.css','/club-atmosphere.css','/club-nav.js','/bot-ui.mjs','/bot-engine.mjs','/chess.js','/stockfish-18-lite-single.js','/stockfish-18-lite-single.wasm','/training-puzzles.json','/analyse','/analysis.js','/openings.json'];
+const cacheName='le-club-bots-offline-v4';
+const assets=['/jouer','/club-ui.css','/club-atmosphere.css','/club-nav.js','/bot-ui.mjs','/chess.js','/stockfish-18-lite-single.js','/stockfish-18-lite-single.wasm','/training-puzzles.json','/analyse','/analysis.js','/coach.css','/coach-chat.mjs','/coach-core.mjs','/stats-core.mjs','/bot-engine.mjs','/openings.json'];
 const allowed=new Set(assets);
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
