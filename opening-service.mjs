@@ -44,3 +44,5 @@ export function createOpeningService({pool,auth,origin}){return async(req,res)=>
   await c.query('COMMIT');return send(200,out);
  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
  }catch(e){if(!e.status)console.error('Explorateur :',e.code??e.name,e.message);return send(e.status??503,{error:e.status?e.message:'Explorateur momentanément indisponible.'});}};}
+
+export async function identifyOpeningPositions(games){return sql("identify",{games});}
