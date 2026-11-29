@@ -1,0 +1,26 @@
+{
+  "pawn": {
+    "name": "thechessdog · Masters Chess Games, pre-1900",
+    "url": "https://github.com/thechessdog/pawn/tree/72dd46bae8cd69795468983f8bf16ddd10bc4be9",
+    "license": "Unlicense",
+    "licenseUrl": "https://unlicense.org/"
+  },
+  "chesspgn": {
+    "name": "Brian Erdelyi · ChessPGN",
+    "url": "https://github.com/brianerdelyi/ChessPGN/tree/d5931a52bb673bcf2f0bd22f1933f6a1fa773dc9",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "broadcast": {
+    "name": "Lichess · Diffusions officielles",
+    "url": "https://database.lichess.org/#broadcasts",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "releve": {
+    "name": "Le Club · Relevés factuels individuels",
+    "url": "/bibliotheque-sources",
+    "license": "CC0 1.0 (relevé)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+}
