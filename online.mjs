@@ -12,7 +12,7 @@ import {createTournamentService} from './tournaments.mjs';
 import {accounts,ratedUser,settleElo,archiveOnline,pool,socialVisibility} from './accounts.mjs';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises'
-import {gzipSync,brotliCompressSync} from 'node:zlib';
+import {gzipSync,brotliCompressSync,constants} from 'node:zlib';
 import {randomBytes,randomInt} from 'node:crypto';
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {Chess} from './engine.mjs';
@@ -52,7 +52,7 @@ const overview=createClubOverview({pool,auth:ratedUser});
 
 // Compression à la volée des réponses texte. Les gros JSON du site pèsent
 // plusieurs centaines de kilo-octets : gzip les divise par quatre environ.
-const compressibles=/^(text\/|application\/(json|xml))/, cacheZippes=new Map();
+const compressibles=/^(text\/|application\/(json|xml|wasm))/, cacheZippes=new Map();
 // Brotli d'abord : 12 à 19 % de mieux que gzip sur nos fichiers texte.
 const encodageAccepte=req=>{const a=String(req.headers['accept-encoding']||'');return /\bbr\b/.test(a)?'br':/\bgzip\b/.test(a)?'gzip':null;};
 async function envoyerTexte(req,res,{code=200,type,corps,cache,clef,modifie,taille}){
@@ -79,9 +79,17 @@ async function envoyerTexte(req,res,{code=200,type,corps,cache,clef,modifie,tail
   const memo=clef&&clef+':'+encodage;
   let zippe=memo&&cacheZippes.get(memo);
   if(!zippe){
-    zippe=encodage==='br'?brotliCompressSync(brut):gzipSync(brut,{level:6});
+    // La qualité brotli maximale coûte cher sur un gros fichier pour un gain
+    // nul : au-delà d'un mégaoctet, on redescend à 5 (0,2 s au lieu de 1 s
+    // sur le moteur, pour 10 Ko d'écart).
+    zippe=encodage==='br'
+      ? brotliCompressSync(brut,{params:{[constants.BROTLI_PARAM_QUALITY]:brut.length>1048576?5:11}})
+      : gzipSync(brut,{level:6});
     // Compresser coûte plus cher que servir : on garde le résultat, borné.
-    if(memo){if(cacheZippes.size>60)cacheZippes.clear();cacheZippes.set(memo,zippe);}
+    // Éviction du plus ancien plutôt que purge complète : sinon un moteur de
+    // 5,5 Mo recompressé (0,2 s de boucle bloquée) à chaque fois que le cache
+    // débordait sur les petites ressources.
+    if(memo){if(cacheZippes.size>200)cacheZippes.delete(cacheZippes.keys().next().value);cacheZippes.set(memo,zippe);}
   }
   res.setHeader('Content-Encoding',encodage);
   // La taille est connue d'avance : la donner évite le transfert en morceaux
@@ -122,7 +130,14 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
   // d'aperçu, et ses pages embarquent des scripts en ligne.
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');if(req.method==='GET'&&path==='/analysis-access'){const u=await ratedUser(req,false,true);return send(200,{allowed:!ratedActive(u),coachOwner:u??null});}if(req.method==='GET'&&/^\/stockfish-18-lite-single\.(js|wasm)$/.test(path)){res.setHeader('Content-Type',path.endsWith('.wasm')?'application/wasm':'text/javascript');res.setHeader('Cache-Control','public, max-age=31536000, immutable');return res.end(await readFile(new URL('./node_modules/stockfish/src'+path,import.meta.url)));}if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml')){
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');if(req.method==='GET'&&path==='/analysis-access'){const u=await ratedUser(req,false,true);return send(200,{allowed:!ratedActive(u),coachOwner:u??null});}if(req.method==='GET'&&/^\/stockfish-18-lite-single\.(js|wasm)$/.test(path)){
+    // Le moteur pèse 7,3 Mo : brotli en retire 1,8 Mo, une fois pour toutes
+    // (le buffer compressé est gardé). Le fichier ne change jamais dans une
+    // version donnée, d'où le cache immuable.
+    const fichier=new URL('./node_modules/stockfish/src'+path,import.meta.url);
+    const {mtimeMs,size}=await stat(fichier);
+    return envoyerTexte(req,res,{type:path.endsWith('.wasm')?'application/wasm':'text/javascript',corps:await readFile(fichier),cache:'public, max-age=31536000, immutable',clef:path,modifie:mtimeMs,taille:size});
+  }if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml')){
   const proto=(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim())||(req.socket.encrypted?'https':'http'),origine=proto+'://'+(req.headers.host||'localhost');
   if(path==='/robots.txt'){
     return envoyerTexte(req,res,{type:'text/plain; charset=utf-8',cache:'public, max-age=3600',corps:['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n')});
