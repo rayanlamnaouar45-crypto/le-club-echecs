@@ -25,10 +25,14 @@ const sansAccent = (texte) =>
 
 const total = entrees.length;
 
-// Texte de recherche préparé une fois : terme, définition et famille.
+// Texte de recherche préparé une fois : terme, définition, légende et famille.
+// Les renvois « voir aussi » sont écartés : ils feraient remonter un terme
+// parce qu'il cite un autre mot, pas parce qu'il le définit.
 for (const entree of entrees) {
   const famille = entree.querySelector('.lex-tag')?.textContent ?? '';
-  entree.dataset.search = sansAccent(`${entree.textContent} ${famille} ${entree.dataset.theme ?? ''}`);
+  const copie = entree.cloneNode(true);
+  for (const renvoi of copie.querySelectorAll('.lex-see')) renvoi.remove();
+  entree.dataset.search = sansAccent(`${copie.textContent} ${famille} ${entree.dataset.theme ?? ''}`);
 }
 
 let familleActive = 'tout';
@@ -75,9 +79,9 @@ const montrerMotDuJour = () => {
   const lien = document.querySelector('#lex-daily-link');
   if (nomAffiche) nomAffiche.textContent = nom;
   if (definitionAffichee) {
-    // Le texte de la définition, sans la légende de la position illustrée.
+    // Le texte de la définition, sans la légende de la position illustrée ni les renvois.
     const texte = [...(definition?.childNodes ?? [])]
-      .filter((noeud) => noeud.nodeName !== 'FIGURE')
+      .filter((noeud) => noeud.nodeName !== 'FIGURE' && !noeud.classList?.contains('lex-see'))
       .map((noeud) => noeud.textContent)
       .join(' ')
       .replace(/\s+/g, ' ')
