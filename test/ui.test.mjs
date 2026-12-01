@@ -84,6 +84,13 @@ test('palette : les jetons du thème portent les surfaces communes', async () =>
   const ui = await read('club-ui.css');
   assert.match(ui, /:focus-visible\{outline:2px solid #ddc0ff/, 'anneau de focus unique');
   assert.match(atmosphere, /::file-selector-button/, 'les champs de fichier sont habillés');
+  const uiBase = await read('club-ui.css');
+  for (const vert of ['#17251b', '#506b58', '#283b2e', '#3f5443']) {
+    assert.equal(uiBase.includes(vert), false, `la base partagée ne porte plus ${vert}`);
+  }
+  for (const vert of ['#263632', '#b4d89b', '#333c37', '#f1e7ca', '#8ba581', '#b9e0a2', '#242a2d', '#475350', '#19281d', '#253f2d']) {
+    assert.equal(atmosphere.includes(vert), false, `l’accueil ne porte plus ${vert}`);
+  }
   assert.match(atmosphere, /@media print\{[\s\S]*@page\{margin:12mm\}/, 'marges d’impression');
   assert.match(atmosphere, /@media print\{[\s\S]*print-color-adjust:exact/, 'couleurs conservées à l’impression');
   assert.match(atmosphere, /@media print\{[\s\S]*\.club-nav,[^}]*display:none!important/, 'navigation retirée à l’impression');
