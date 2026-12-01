@@ -117,7 +117,8 @@
   vertical-align:1px;
 }
 .lex-term dd{margin:5px 0 0;color:var(--muted);line-height:1.55;font-size:.94rem}
-.lex-term dd a{color:#dcc6ff}
+.lex-term dd a,.lex-note a{color:#dcc6ff}
+.lex-note a:hover,.lex-term dd a:hover{color:#fff}
 
 .lex-hidden{display:none}
 
