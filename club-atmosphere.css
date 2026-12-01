@@ -57,3 +57,16 @@ body[data-view=accueil]{background:radial-gradient(ellipse at 26% 2%,#263632 0%,
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+/* ---------- confort tactile ---------- */
+html body .club-page :is(button,a,select,summary){touch-action:manipulation}
+@media (max-width: 860px){
+  html body .club-page :is(
+    button:not(.sq):not(.open-square):not(.hero-square),
+    select,
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden])
+  ){min-height:44px}
+  html body .club-page :is(.daily-board,.daily-board *,.live-moves button){min-height:0}
+  html body .club-page :is(.daily-board button,.open-square,.hero-square){min-height:0}
+  html body .club-page :is(.row,.actions,.live-actions,.open-actions){row-gap:9px}
+}

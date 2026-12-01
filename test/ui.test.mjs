@@ -88,6 +88,13 @@ test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', as
         }
       }
 
+      for (const nav of document.querySelectorAll('nav')) {
+        assert.ok(
+          nav.getAttribute('aria-label') || nav.getAttribute('aria-labelledby'),
+          `${page} : chaque navigation porte un nom accessible`
+        );
+      }
+
       const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((heading) => Number(heading.tagName[1]));
       for (let index = 1; index < levels.length; index += 1) {
         assert.ok(
