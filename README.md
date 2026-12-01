@@ -90,9 +90,26 @@ Le serveur crédite au plus douze exercices distincts et trois parties admissibl
 
 Le menu **Le Club → Paramètres** ouvre `/parametres`, avec aperçu jouable et boutique sans paiement. Chaque compte peut enregistrer jusqu’à cinq profils, un actif à la fois. Les profils invités restent dans le navigateur et ne sont pas importés automatiquement dans un compte. Pour les comptes, PostgreSQL est la source de vérité : une révision périmée est refusée au lieu d’écraser les modifications d’un autre appareil. Recharge les réglages pour résoudre un conflit. Les pages ouvertes reprennent la configuration à leur prochaine ouverture ou quand elles redeviennent visibles. Sans connexion au compte, l’aperçu reste utilisable, mais une sauvegarde serveur ne peut pas être confirmée.
 
-Thèmes, pièces, coordonnées, surlignages, orientation, son et animations s’appliquent aux échiquiers du site. Les déplacements et les promotions configurables s’appliquent aux échiquiers jouables, pas aux miniatures du Direct. Le mode concentration masque les panneaux secondaires pris en charge ; un bouton permet d’en sortir sans changer le profil. Le clavier reste utilisable même en mode glisser-déposer. Masquer une horloge ne suspend jamais le temps et les confirmations optionnelles n’affectent aucune règle. Les sons synthétiques sont désactivés par défaut. Les animations respectent la préférence système de réduction du mouvement.
+Thèmes, pièces, coordonnées, surlignages, orientation, son et animations s’appliquent aux échiquiers du site. Les déplacements et les promotions configurables s’appliquent aux échiquiers jouables, pas aux miniatures du Direct. Le mode concentration masque les panneaux secondaires pris en charge ; un bouton permet d’en sortir sans changer le profil. Le clavier reste utilisable même en mode glisser-déposer. Masquer une horloge ne suspend jamais le temps et les confirmations optionnelles n’affectent aucune règle. Les sons synthétiques sont actifs par défaut et peuvent être coupés depuis l’échiquier ou les Paramètres. Les animations respectent la préférence système de réduction du mouvement.
 
 Les cosmétiques de progression sont autorisés côté serveur à partir du journal des Défis, sans achat ni impact sur l’Elo. Les polices sont embarquées dans la feuille de style ; `python scripts/build-preferences-pieces.py` permet de régénérer les deux variantes. Migration Neon additive à la première utilisation ; aucune variable Render supplémentaire. Pour mettre à jour les fichiers d’une copie hors ligne déjà préparée, relance « Préparer le jeu hors ligne » une fois connecté.
+
+### L’échiquier de jeu
+
+L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteur de sons et d’animations (`board-sound.mjs`, `preferences-ui.mjs`, `preferences.css`).
+
+- **Sons** : clic de bois pour un coup, impact plus grave pour une capture, deux clics pour un roque, deux notes pour un échec, arpège pour une promotion, accord pour la fin de partie, bourdonnement pour un coup refusé, tic-tac sous dix secondes. Tout est synthétisé à la volée : aucun fichier audio. Les navigateurs n’autorisent le son qu’après un premier geste, d’où le déverrouillage au premier appui.
+- **Déplacements** : la pièce suit le doigt ou la souris, la case survolée s’illumine, la case visée se dépose comme un clic. Le clic-à-clic reste disponible, ainsi que le clavier (flèches pour déplacer le curseur, Entrée pour sélectionner puis jouer, Échap pour annuler la sélection). Un coup impossible fait trembler la case au lieu de ne rien faire.
+- **Repères** : point sur les cases vides accessibles, anneau sur les captures possibles, anneau sur le dernier coup, halo sur le roi en échec, coordonnées dans les cases, cadre ombré et pièces blanches cerclées.
+- **Animations** : la pièce glisse depuis sa case d’origine, la pièce prise s’efface, la promotion brille. Elles suivent la préférence « animations » et la réduction du mouvement du système.
+- **Mise en avant** : un bouton « Sons » à côté de « Retourner l’échiquier » coupe ou rétablit le son sans passer par les Paramètres ; le lecteur de la bibliothèque a le même bouton.
+
+```sh
+npm test               # sons, échiquiers, bibliothèque et page de jeu (jsdom)
+npm run test:jouer     # page /jouer : rendu, coups, refus, clavier
+npm run test:sons      # moteur audio synthétisé
+npm run test:prefs     # couche des échiquiers : sons, animations, glisser
+```
 
 ### Correspondance
 
