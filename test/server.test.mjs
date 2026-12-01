@@ -453,3 +453,20 @@ test('moteur Stockfish : 7,3 Mo partent compressés, une seule fois', async () =
   });
   assert.equal(revalide.status, 304, 'le moteur se revalide comme le reste');
 });
+
+test('compression : aucune ressource texte de plus d’un kilo ne part en clair', async () => {
+  const source = await readFile(new URL('../online.mjs', import.meta.url), 'utf8');
+  const routes = [...source.matchAll(/'(\/[^']*)':\s*'[^']*'/g)].map((m) => m[1]);
+  assert.ok(routes.length >= 70, `routes examinées : ${routes.length}`);
+  const oublis = [];
+  for (const route of routes) {
+    const reponse = await fetch(base + route, { headers: { 'Accept-Encoding': 'br, gzip' } });
+    const type = reponse.headers.get('content-type') || '';
+    const taille = Number(reponse.headers.get('content-length') || 0);
+    if (!reponse.headers.get('content-encoding') && taille > 1024 && /text|json|xml|wasm/.test(type)) {
+      oublis.push(`${route} (${taille} o, ${type})`);
+    }
+    await reponse.arrayBuffer();
+  }
+  assert.deepEqual(oublis, [], `ressources non compressées : ${oublis.join(' · ')}`);
+});
