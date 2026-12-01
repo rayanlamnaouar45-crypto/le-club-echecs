@@ -149,6 +149,30 @@
   margin:26px 0 0;
 }
 
+/* Index alphabétique collant : avec 84 entrées, on garde les lettres à portée
+   de clic sur grand écran. Sur téléphone, il reste en haut de page et ne mange
+   pas l'écran en plusieurs rangées. */
+@media (min-width: 760px){
+  .lex-index{
+    position:sticky;
+    top:0;
+    z-index:4;
+    margin:14px 0 20px;
+    padding:8px 0;
+    background:var(--bg);
+    box-shadow:0 1px 0 var(--line);
+  }
+  /* Le titre du groupe ne doit pas se cacher sous la barre collante. */
+  .lex-group{scroll-margin-top:64px}
+}
+
+/* À l'impression : les outils interactifs disparaissent, l'index alphabétique
+   aussi, mais les positions restent — c'est justement ce qu'on imprime. */
+@media print{
+  .lex-index,
+  .lex-tools{display:none}
+}
+
 @media (max-width: 640px){
   .lex-tools{padding:14px}
   .lex-index{gap:3px}
