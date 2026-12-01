@@ -213,3 +213,22 @@ test('icône d’onglet : SVG autonome et vectoriel', async () => {
   assert.match(svg, /role="img"/);
   assert.ok(!/<image|xlink:href|href="http/.test(svg), 'aucune dépendance externe');
 });
+
+test('boutons : chacun déclare son type, aucun ne peut soumettre par accident', async () => {
+  let total = 0;
+  const fautifs = [];
+  for (const nom of pages) {
+    const d = new JSDOM(await read(nom)).window.document;
+    for (const bouton of d.querySelectorAll('button')) {
+      total += 1;
+      const type = bouton.getAttribute('type');
+      const nomLisible = bouton.id || bouton.className || bouton.textContent.trim().slice(0, 24) || '(sans nom)';
+      if (!type) fautifs.push(`${nom} → ${nomLisible} : pas de type`);
+      else if (!['submit', 'button', 'reset'].includes(type)) fautifs.push(`${nom} → ${nomLisible} : type « ${type} » inattendu`);
+      // Un bouton dans un formulaire doit être soit soumis exprès, soit neutre.
+      if (bouton.closest('form') && type === 'reset') fautifs.push(`${nom} → ${nomLisible} : reset dans un formulaire`);
+    }
+  }
+  assert.deepEqual(fautifs, [], fautifs.join(' · '));
+  assert.ok(total >= 250, `boutons vérifiés : ${total}`);
+});
