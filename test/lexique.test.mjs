@@ -449,3 +449,40 @@ test('renvois : chaque « voir aussi » mène à un terme existant, jamais à lu
     window.close();
   }
 });
+
+test('sans JavaScript : chaque position garde une description lisible', async () => {
+  const source = await readFile(new URL('lexique.html', root), 'utf8');
+  const figures = [...source.matchAll(/<figure class="lex-board"[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+  assert.ok(figures.length >= 12, `figures : ${figures.length}`);
+
+  for (const figure of figures) {
+    const repli = /<noscript><p class="lex-board-alt">([^<]+)<\/p><\/noscript>/.exec(figure);
+    assert.ok(repli, 'une figure porte son repli sans JavaScript');
+    assert.ok(repli[1].trim().length > 40, 'le repli décrit la position en une phrase');
+    assert.match(repli[1], /Position dessinée avec JavaScript/, 'le repli annonce ce qui manque');
+    assert.ok(/aria-label="[^"]{20,}"/.test(figure), 'le repli et le lecteur d’écran disent la même chose');
+  }
+
+  // La grille vide est retirée par la CSS plutôt que laissée en cadre vide.
+  const css = await readFile(new URL('lexique.css', root), 'utf8');
+  assert.match(css, /\.lex-board-grid:empty\{display:none\}/, 'la grille vide disparaît');
+  assert.match(css, /\.lex-board-alt\{/, 'le repli a son style');
+});
+
+test('compteurs : le total annoncé ne dérive pas d’une page à l’autre', async () => {
+  const { window, document } = boot();
+  try {
+    const total = document.querySelectorAll('.lex-term').length;
+    assert.equal(document.querySelector('#lex-count').textContent.trim(), `${total} termes`);
+
+    const accueil = await readFile(new URL('home.html', root), 'utf8');
+    const tuile = /<a class="lobby-tile" href="\/lexique">[\s\S]*?<p>([^<]+)<\/p>/.exec(accueil);
+    assert.ok(tuile, 'la tuile du lexique porte une légende');
+    assert.ok(tuile[1].includes(`${total} mots`), `l’accueil annonce ${total} mots : ${tuile[1]}`);
+
+    const readme = await readFile(new URL('README.md', root), 'utf8');
+    assert.ok(readme.includes(`${total} termes`), `le README annonce ${total} termes`);
+  } finally {
+    window.close();
+  }
+});
