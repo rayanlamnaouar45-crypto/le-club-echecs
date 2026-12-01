@@ -7,15 +7,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import { Chess } from '../chess.js';
 
 const root = new URL('..', import.meta.url);
 const html = await readFile(new URL('lexique.html', root), 'utf8');
-const script = await readFile(new URL('lexique.js', root), 'utf8');
+const echiquiers = await import('../lexique-boards.mjs');
+const script = (await readFile(new URL('lexique.js', root), 'utf8'))
+  .replace(
+    "import { dessinerPositions } from './lexique-boards.mjs';",
+    'const { dessinerPositions } = window.__lexiqueBoards;'
+  );
 
 const familles = new Set(['tactique', 'strategie', 'ouvertures', 'finales', 'regles', 'competition']);
 
 const boot = () => {
   const { window } = new JSDOM(html, { url: 'https://leclub.test/lexique', runScripts: 'outside-only' });
+  window.__lexiqueBoards = echiquiers;
   window.eval(script);
   return { window, document: window.document };
 };
@@ -195,4 +202,95 @@ test('accueil : le lexique est accessible depuis les tuiles de progression', asy
   const css = await readFile(new URL('club-atmosphere.css', root), 'utf8');
   assert.match(css, /lobby-tiles>\.lobby-tile:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/,
     'une tuile seule en dernière ligne occupe la largeur');
+});
+
+test('positions : chaque figure est une FEN valide, dessinée avec le sprite', () => {
+  const { window, document } = boot();
+  try {
+    const figures = [...document.querySelectorAll('figure.lex-board')];
+    assert.ok(figures.length >= 6, `figures fournies : ${figures.length}`);
+
+    for (const figure of figures) {
+      const cases = echiquiers.casesDepuisFen(figure.dataset.fen);
+      assert.ok(cases, `FEN lisible : ${figure.dataset.fen}`);
+      assert.equal(cases.length, 64, 'la position occupe 64 cases');
+
+      const grille = figure.querySelector('.lex-board-grid');
+      assert.equal(grille.children.length, 64, 'la grille dessine 64 cases');
+      assert.equal(grille.firstElementChild.dataset.square, 'a8', 'la grille commence en a8');
+      assert.equal(grille.lastElementChild.dataset.square, 'h1', 'la grille finit en h1');
+      assert.equal(grille.children[0].classList.contains('dark'), false, 'a8 est une case claire');
+      assert.equal(grille.children[8].classList.contains('dark'), true, 'a7 est une case sombre');
+
+      const piecesFen = cases.filter((c) => c.piece).length;
+      const piecesDessinees = grille.querySelectorAll('svg.piece').length;
+      assert.equal(piecesDessinees, piecesFen, 'autant de pièces dessinées que dans la FEN');
+      assert.ok(piecesFen >= 2, 'la position a de quoi montrer quelque chose');
+
+      assert.ok(grille.getAttribute('aria-label')?.length > 20, 'la position est décrite pour les lecteurs d’écran');
+      assert.equal(grille.getAttribute('role'), 'img');
+      assert.ok(figure.closest('dd'), 'la figure reste dans la définition du terme');
+      assert.ok(figure.querySelector('figcaption')?.textContent.trim().length > 40, 'la légende explique la position');
+      // Une seule pièce par case, jamais deux.
+      for (const cellule of grille.children) {
+        assert.ok(cellule.querySelectorAll('svg.piece').length <= 1, 'une pièce au plus par case');
+      }
+    }
+
+    // Le sprite n'est injecté qu'une fois.
+    assert.equal(document.querySelectorAll('#club-pieces-sprite').length, 1);
+  } finally {
+    window.close();
+  }
+});
+
+test('positions : une FEN cassée n’affiche rien plutôt qu’un échiquier faux', () => {
+  assert.equal(echiquiers.casesDepuisFen('pas une fen'), null);
+  assert.equal(echiquiers.casesDepuisFen('8/8/8/8/8/8/8'), null, 'il manque une rangée');
+  assert.equal(echiquiers.casesDepuisFen('9/8/8/8/8/8/8/8'), null, 'un rang dépasse huit cases');
+  assert.equal(echiquiers.casesDepuisFen('8/8/8/8/8/8/8/8 w - - 0 1').length, 64, 'une position vide reste valide');
+});
+
+test('positions : ce que raconte la légende est vrai sur l’échiquier', () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+
+    // Toutes les positions sont légales : le camp qui n'a pas le trait n'est pas en échec.
+    for (const [id, fen] of fens) {
+      const partie = new Chess(fen);
+      const inverse = fen.replace(/ (w|b) /, partie.turn() === 'w' ? ' b ' : ' w ');
+      assert.equal(new Chess(inverse).isCheck(), false, `position légale : ${id}`);
+    }
+
+    // Fourchette : échec, et seuls des coups de roi en réponse — la dame est perdue.
+    const fourchette = new Chess(fens.get('terme-fourchette'));
+    assert.equal(fourchette.isCheck(), true, 'le cavalier donne bien échec');
+    assert.ok(fourchette.moves({ verbose: true }).every((coup) => coup.piece === 'k'),
+      'aucune réponse ne sauve la dame');
+
+    // Clouage : le cavalier collé au roi n’a aucun coup légal.
+    const clouage = new Chess(fens.get('terme-clouage'));
+    assert.equal(clouage.moves({ verbose: true }).filter((coup) => coup.piece === 'n').length, 0,
+      'le cavalier cloué ne peut pas bouger');
+
+    // Enfilade : la tour de devant tombe, celle de derrière est visée.
+    const enfilade = new Chess(fens.get('terme-enfilade'));
+    assert.ok(enfilade.moves().length > 0, 'les Noirs ont des coups, ce n’est pas un mat');
+
+    // Les deux mats annoncés sont bien des mats.
+    for (const id of ['terme-mat-couloir', 'terme-mat-etouffe']) {
+      assert.equal(new Chess(fens.get(id)).isCheckmate(), true, `${id} est bien mat`);
+    }
+
+    // L’opposition n’est pas un mat : le roi doit simplement céder.
+    const opposition = new Chess(fens.get('terme-opposition'));
+    assert.equal(opposition.isCheckmate(), false);
+    assert.ok(opposition.moves().length > 0);
+  } finally {
+    window.close();
+  }
 });

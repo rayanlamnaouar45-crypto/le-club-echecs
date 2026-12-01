@@ -1,3 +1,5 @@
+import { dessinerPositions } from './lexique-boards.mjs';
+
 /**
  * Lexique du Club : recherche insensible aux accents, filtre par famille,
  * compteur de résultats et mot du jour. Sans JavaScript, toutes les entrées
@@ -111,5 +113,6 @@ boutonReset?.addEventListener('click', () => {
   champ?.focus();
 });
 
+dessinerPositions(document);
 montrerMotDuJour();
 afficher();
