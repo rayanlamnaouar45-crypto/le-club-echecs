@@ -27,7 +27,7 @@ body[data-view] .club-page:not(.club-home) h1::after{content:'';display:block;wi
 body[data-view] .club-page :is(.panel,.card,.clubs-panel,.coach-card,.coach-goals,.live-panel,.stats-card,.open-panel,.coach-panel,.metric){border-color:var(--frame);background-image:linear-gradient(145deg,#ffffff08,transparent 76%);box-shadow:0 12px 29px #0d091649,inset 0 1px #ffffff0b}
 body[data-view] .club-page :is(.live-hero,.clubs-hero,.coach-hero,.stats-hero,.opening-hero){background-image:radial-gradient(ellipse at 88% 8%,var(--view-halo),transparent 72%),linear-gradient(135deg,#2f2540,#191323);border-color:var(--frame)}
 body[data-view] .club-nav{box-shadow:0 10px 30px #0a071252}
-body[data-view] .club-nav :is([aria-current=page],details[data-current] > summary){box-shadow:inset 0 -2px var(--view-tone)}
+body[data-view] .club-nav :is([aria-current=page]:not(.club-brand),details[data-current] > summary){box-shadow:inset 0 -2px var(--view-tone)}
 body[data-view] .club-page :is(.primary,.btn.primary,.action.primary){box-shadow:0 4px 14px #150b25a0,inset 0 1px #ffffff45}
 body[data-view] .club-page :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible{outline:2px solid var(--view-tone);outline-offset:2px}
 body[data-view] :is(#board,.open-board,.daily-board,.live-mini .open-board){border-radius:clamp(5px,1.1vw,12px);box-shadow:0 0 0 1px #fff6e95c,0 0 0 4px #34253e,0 12px 26px #0b0717a3}
@@ -69,4 +69,12 @@ html body .club-page :is(button,a,select,summary){touch-action:manipulation}
   html body .club-page :is(.daily-board,.daily-board *,.live-moves button){min-height:0}
   html body .club-page :is(.daily-board button,.open-square,.hero-square){min-height:0}
   html body .club-page :is(.row,.actions,.live-actions,.open-actions){row-gap:9px}
+}
+
+/* ---------- navigation au doigt ---------- */
+@media (max-width: 860px){
+  html body .club-nav .mobile-links a{min-height:44px;padding-block:11px}
+  html body .club-nav .club-mobile summary{min-height:44px}
+  html body .club-nav .club-account{min-height:44px}
+  html body .club-nav .club-brand{min-height:44px}
 }
