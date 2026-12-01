@@ -7,6 +7,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 
 /** Demande au système un port libre, puis le rend au serveur du Club. */
@@ -245,4 +246,68 @@ test('cache : la page se revalide, les ressources se gardent un moment', async (
   // Une réponse d'API ne se met jamais en cache.
   const api = await get('/api/rankings/list');
   assert.match(api.headers.get('cache-control'), /no-store/, 'une réponse d’API ne se garde pas');
+});
+
+test('sécurité : les en-têtes de base accompagnent toutes les réponses', async () => {
+  const reponses = [
+    ['une page', await get('/lexique')],
+    ['une ressource', await get('/lexique.css')],
+    ['un module', await get('/lexique-boards.mjs')],
+    ['une API', await get('/api/rankings/list')],
+    ['une adresse inconnue', await get('/adresse-inconnue', { Accept: 'text/html' })],
+    ['un direct HTTP', await get('/robots.txt')],
+  ];
+  for (const [nature, reponse] of reponses) {
+    assert.equal(reponse.headers.get('x-content-type-options'), 'nosniff', `${nature} refuse le reniflage de type`);
+    assert.equal(reponse.headers.get('referrer-policy'), 'strict-origin-when-cross-origin', `${nature} limite le referrer`);
+    const permissions = reponse.headers.get('permissions-policy');
+    for (const capacite of ['camera=()', 'microphone=()', 'geolocation=()', 'payment=()']) {
+      assert.ok(permissions?.includes(capacite), `${nature} ferme ${capacite}`);
+    }
+    assert.equal(reponse.headers.get('x-frame-options'), null,
+      `${nature} reste affichable dans un cadre (aperçu)`);
+  }
+});
+
+test('types de contenu : chaque fichier servi a le type de son contenu', async () => {
+  // Un mauvais type ferait échouer nosniff : on vérifie tout ce que le site sert.
+  const attendus = [
+    ['/favicon.ico', /image\/svg\+xml/, 'icône de repli : le fichier est un SVG'],
+    ['/online.html', /text\/html/, 'l’ancienne adresse du salon reste du HTML'],
+    ['/editorial.mjs', /javascript/, 'module de contenu'],
+    ['/openings.json', /application\/json/, 'données d’ouvertures'],
+    ['/chess-pieces.mjs', /javascript/, 'sprite et helpers'],
+    ['/sitemap.xml', /application\/xml/, 'plan du site'],
+  ];
+  for (const [chemin, type, quoi] of attendus) {
+    const reponse = await get(chemin);
+    assert.equal(reponse.status, 200, `${chemin} répond 200`);
+    assert.match(reponse.headers.get('content-type'), type, `${chemin} : ${quoi}`);
+  }
+
+  // Puis balayage complet : chaque route statique déclarée dans online.mjs
+  // doit être servie avec le type de son fichier, sinon nosniff la casse.
+  const source = await readFile(new URL('../online.mjs', import.meta.url), 'utf8');
+  const table = source.slice(source.indexOf('const pages={'), source.indexOf('};', source.indexOf('const pages={')));
+  const routes = [...table.matchAll(/'(\/[^']*)':'([^']*)'/g)].map(([, route, fichier]) => [route, fichier]);
+  assert.ok(routes.length >= 60, `routes déclarées : ${routes.length}`);
+
+  const typeDuFichier = (fichier) => {
+    if (fichier.endsWith('.html')) return /text\/html/;
+    if (fichier.endsWith('.css')) return /text\/css/;
+    if (fichier.endsWith('.mjs') || fichier.endsWith('.js')) return /javascript/;
+    if (fichier.endsWith('.json')) return /application\/json/;
+    if (fichier.endsWith('.jpg')) return /image\/jpeg/;
+    if (fichier.endsWith('.svg')) return /image\/svg\+xml/;
+    if (fichier.endsWith('.md')) return /text\/plain/;
+    return null;
+  };
+
+  for (const [route, fichier] of routes) {
+    const attendu = typeDuFichier(fichier);
+    if (!attendu) continue;
+    const reponse = await get(route);
+    assert.equal(reponse.status, 200, `${route} répond 200`);
+    assert.match(reponse.headers.get('content-type'), attendu, `${route} sert ${fichier} avec son type`);
+  }
 });
