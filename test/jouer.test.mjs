@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import * as clubPieces from '../chess-pieces.mjs';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
@@ -14,6 +15,10 @@ const boot = async () => {
     url: 'https://leclub.test/jouer',
     runScripts: 'dangerously',
     pretendToBeVisual: true,
+    beforeParse(window) {
+      // jsdom ne sait pas charger de module : on fournit le jeu de pièces déjà prêt.
+      window.clubPieces = clubPieces;
+    },
   });
   const { window } = dom;
   window.HTMLElement.prototype.scrollIntoView = () => {};
@@ -33,12 +38,19 @@ const boot = async () => {
 
 test('échiquier : 64 cases, coordonnées et pièces nommées', async () => {
   const { window, document, square } = await boot();
+  try {
   assert.equal(document.querySelectorAll('#board .sq').length, 64);
   assert.equal(document.querySelectorAll('#board button.sq[data-square]').length, 64);
   assert.equal(document.querySelectorAll('#board .sq small.file').length, 8);
   assert.equal(document.querySelectorAll('#board .sq small.rank').length, 8);
   assert.equal(square('a1').querySelector('small.rank').textContent, '1');
   assert.match(square('e1').getAttribute('aria-label'), /roi \(blanc\)/);
+
+  assert.equal(document.querySelectorAll('#board svg.piece').length, 32, 'les pièces sont vectorielles');
+  assert.equal(square('e1').dataset.piece, 'wk');
+  assert.equal(square('d8').dataset.piece, 'bq');
+  assert.equal(document.querySelectorAll('#club-pieces-sprite symbol').length, 12);
+  assert.ok(document.querySelector('#promotion .promo-choice[value="q"] svg.piece'), 'la promotion montre les pièces');
 
   const sounds = document.querySelector('#sound-toggle');
   assert.ok(sounds, 'le bouton son est présent');
@@ -48,8 +60,10 @@ test('échiquier : 64 cases, coordonnées et pièces nommées', async () => {
   const promo = [...document.querySelectorAll('#promotion .promo-choice')];
   assert.equal(promo.length, 4);
   assert.equal(promo[0].value, 'q');
-  assert.ok(promo.every((button) => button.querySelector('span')?.textContent.trim()));
-  window.close();
+  assert.ok(promo.every((button) => button.querySelector('svg.piece')), 'chaque choix de promotion montre sa pièce');
+  } finally {
+    window.close();
+  }
 });
 
 test('jeu : sélection, points de coup légal, refus secoué et capture', async () => {
@@ -75,6 +89,8 @@ test('jeu : sélection, points de coup légal, refus secoué et capture', async 
       ['e2', 'e4']
     );
     assert.match(document.querySelector('#status').textContent, /noirs/i);
+  assert.equal(document.querySelectorAll('#board svg.piece').length, 32, 'le rendu vectoriel survit aux coups');
+  assert.equal(square('e4').dataset.piece, 'wp', 'la pièce déplacée garde son identité');
 
     click('d7');
     assert.equal(document.querySelector('#board .selected')?.dataset.square, 'd7', 'les noirs peuvent jouer');

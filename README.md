@@ -100,15 +100,17 @@ L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteu
 
 - **Sons** : clic de bois pour un coup, impact plus grave pour une capture, deux clics pour un roque, deux notes pour un échec, arpège pour une promotion, accord pour la fin de partie, bourdonnement pour un coup refusé, tic-tac sous dix secondes. Tout est synthétisé à la volée : aucun fichier audio. Les navigateurs n’autorisent le son qu’après un premier geste, d’où le déverrouillage au premier appui.
 - **Déplacements** : la pièce suit le doigt ou la souris, la case survolée s’illumine, la case visée se dépose comme un clic. Le clic-à-clic reste disponible, ainsi que le clavier (flèches pour déplacer le curseur, Entrée pour sélectionner puis jouer, Échap pour annuler la sélection). Un coup impossible fait trembler la case au lieu de ne rien faire.
-- **Repères** : point sur les cases vides accessibles, anneau sur les captures possibles, anneau sur le dernier coup, halo sur le roi en échec, coordonnées dans les cases, cadre ombré et pièces blanches cerclées.
+- **Pièces** : les échiquiers jouables dessinent désormais des pièces vectorielles (sprite SVG de 12 symboles, 20 Kio) au lieu de caractères Unicode ; les variantes de la préférence « pièces » restent disponibles. Origine, licence CC BY-SA 3.0 et régénération : voir [PIECES.md](PIECES.md).
+- **Repères** : point sur les cases vides accessibles, anneau autour des pièces prenables, anneau sur le dernier coup, case rouge bordée pour le roi en échec, coordonnées dans les cases et cadre ombré.
 - **Animations** : la pièce glisse depuis sa case d’origine, la pièce prise s’efface, la promotion brille. Elles suivent la préférence « animations » et la réduction du mouvement du système.
 - **Mise en avant** : un bouton « Sons » à côté de « Retourner l’échiquier » coupe ou rétablit le son sans passer par les Paramètres ; le lecteur de la bibliothèque a le même bouton.
 
 ```sh
-npm test               # sons, échiquiers, bibliothèque et page de jeu (jsdom)
+npm test               # sons, pièces, échiquiers, bibliothèque et page de jeu (jsdom)
 npm run test:jouer     # page /jouer : rendu, coups, refus, clavier
 npm run test:sons      # moteur audio synthétisé
 npm run test:prefs     # couche des échiquiers : sons, animations, glisser
+npm run test:pieces    # sprite des pièces vectorielles
 ```
 
 ### Correspondance

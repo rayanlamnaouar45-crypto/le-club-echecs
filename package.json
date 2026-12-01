@@ -11,9 +11,10 @@
     "build:bibliotheque": "node tools/build-bibliotheque.mjs",
     "verify:training": "node verify-training.mjs",
     "test:sons": "node --test test/board-sound.test.mjs",
-    "test": "node --test test/board-sound.test.mjs test/board-prefs.test.mjs test/bibliotheque.test.mjs test/jouer.test.mjs",
+    "test": "node --test test/board-sound.test.mjs test/board-prefs.test.mjs test/pieces.test.mjs test/bibliotheque.test.mjs test/jouer.test.mjs",
     "test:prefs": "node --test test/board-prefs.test.mjs",
-    "test:jouer": "node --test test/jouer.test.mjs"
+    "test:jouer": "node --test test/jouer.test.mjs",
+    "test:pieces": "node --test test/pieces.test.mjs"
   },
   "dependencies": {
     "pg": "^8.16.3",
