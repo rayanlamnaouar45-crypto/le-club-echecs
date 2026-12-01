@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFile(new URL(name, root), 'utf8');
@@ -55,4 +56,47 @@ test('palette : les jetons du thème portent les surfaces communes', async () =>
   assert.match(atmosphere, /scrollbar-color/, 'barres de défilement accordées');
   const ui = await read('club-ui.css');
   assert.match(ui, /:focus-visible\{outline:2px solid #ddc0ff/, 'anneau de focus unique');
+});
+
+test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', async () => {
+  for (const page of pages) {
+    const html = await read(page);
+    const { window } = new JSDOM(html);
+    const document = window.document;
+    try {
+      const ids = [...document.querySelectorAll('[id]')].map((node) => node.id);
+      const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+      assert.deepEqual(duplicates, [], `${page} : identifiants uniques`);
+
+      for (const field of document.querySelectorAll('input,select,textarea')) {
+        if (field.closest('[hidden]') || ['hidden', 'file'].includes(field.type)) continue;
+        const label = field.id && document.querySelector(`label[for="${field.id}"]`);
+        const named =
+          field.getAttribute('aria-label') || field.getAttribute('aria-labelledby') || field.getAttribute('title');
+        assert.ok(label || field.closest('label') || named, `${page} : le champ ${field.id || field.name} est libellé`);
+      }
+
+      for (const button of document.querySelectorAll('button:not([type])')) {
+        assert.ok(button.closest('form'), `${page} : le bouton ${button.id || button.className} déclare son type hors formulaire`);
+      }
+
+      for (const node of document.querySelectorAll('[aria-labelledby],[aria-describedby]')) {
+        for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+          for (const ref of (node.getAttribute(attribute) || '').split(/\s+/).filter(Boolean)) {
+            assert.ok(document.getElementById(ref), `${page} : ${attribute} pointe sur un identifiant existant (${ref})`);
+          }
+        }
+      }
+
+      const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((heading) => Number(heading.tagName[1]));
+      for (let index = 1; index < levels.length; index += 1) {
+        assert.ok(
+          levels[index] - levels[index - 1] <= 1,
+          `${page} : pas de saut de niveau (h${levels[index - 1]} → h${levels[index]})`
+        );
+      }
+    } finally {
+      window.close();
+    }
+  }
 });

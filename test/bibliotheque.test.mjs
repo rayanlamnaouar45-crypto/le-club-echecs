@@ -151,6 +151,24 @@ test('page : le catalogue s’affiche et la recherche filtre', async () => {
   assert.equal(document.querySelectorAll('#bib-list li').length, 40);
 });
 
+test('page : le filtre « Commentées seulement » restreint le catalogue', async () => {
+  const { window, document } = await boot();
+  const box = document.querySelector('#bib-only-noted');
+  assert.ok(box, 'la case à cocher porte un identifiant unique');
+  const before = document.querySelector('#bib-results').textContent;
+  box.checked = true;
+  box.dispatchEvent(new window.Event('change', { bubbles: true }));
+  const rows = document.querySelectorAll('#bib-list li');
+  assert.ok(rows.length > 0 && rows.length < 40, 'la liste doit se restreindre');
+  assert.notEqual(document.querySelector('#bib-results').textContent, before);
+  assert.equal(document.querySelectorAll('#bib-noted').length, 1, 'le compteur du héros reste seul');
+
+  click(window, document.querySelector('#bib-reset'));
+  assert.equal(document.querySelector('#bib-only-noted').checked, false, 'la réinitialisation décoche le filtre');
+  assert.equal(document.querySelectorAll('#bib-list li').length, 40);
+  window.close();
+});
+
 test('page : un filtre de collection restreint le catalogue', async () => {
   const { window, document } = await boot();
   click(window, document.querySelector('.bib-tabs button[data-view="collections"]'));
