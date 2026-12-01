@@ -31,6 +31,7 @@ test('pages : langue, titre, description et repères d’accessibilité', async 
       `${page} : description de ${description[1].length} caractères (60 à 170 attendus)`
     );
 
+    assert.match(html, /<link rel="icon" href="\/favicon.svg" type="image\/svg\+xml">/, `${page} : icône d’onglet`);
     assert.match(html, /<meta name="theme-color" content="#110e1a">/, `${page} : couleur de thème pour la barre du navigateur`);
     assert.match(html, /<noscript><p class="club-noscript">[^<]*JavaScript/, `${page} : message sans JavaScript`);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${page} : un seul titre de niveau 1`);
@@ -147,4 +148,12 @@ test('page 404 : autonome, en français et reliée au site', () => {
   } finally {
     window.close();
   }
+});
+
+test('icône d’onglet : SVG autonome et vectoriel', async () => {
+  const svg = await readFile(new URL('../favicon.svg', import.meta.url), 'utf8');
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svg, /viewBox="0 0 64 64"/);
+  assert.match(svg, /role="img"/);
+  assert.ok(!/<image|xlink:href|href="http/.test(svg), 'aucune dépendance externe');
 });
