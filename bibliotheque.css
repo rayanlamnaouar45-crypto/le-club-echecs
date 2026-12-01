@@ -1,0 +1,806 @@
+/* Bibliothèque de parties — feuille autonome, appuyée sur les variables de club-ui.css */
+
+.bib-page {
+  width: min(var(--width, 1160px), calc(100% - 32px));
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+.bib-crumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 22px 0 14px;
+  color: var(--muted, #adbeaf);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.bib-crumb a {
+  color: var(--muted, #adbeaf);
+  text-decoration: none;
+}
+
+.bib-crumb a:hover,
+.bib-crumb a[aria-current='page'] {
+  color: var(--gold, #eed39c);
+}
+
+/* ------------------------------------------------------------------ héros */
+
+.bib-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
+  gap: 22px;
+  align-items: stretch;
+  padding: clamp(20px, 3.4vw, 40px);
+  border: 1px solid #3c5242;
+  border-radius: 20px;
+  background:
+    linear-gradient(100deg, #0f1d16f2 8%, #12201999 62%, #16261b40 100%),
+    url('/archive-hero.jpg') center 46% / cover no-repeat,
+    #131f18;
+  box-shadow: 0 22px 44px #0006;
+}
+
+.bib-hero h1 {
+  font: normal clamp(38px, 7vw, 74px) / 0.98 Georgia, serif;
+  letter-spacing: -0.04em;
+  margin: 8px 0 14px;
+  color: #fbf6e8;
+}
+
+.bib-hero h1 em {
+  color: var(--gold, #eed39c);
+  font-style: italic;
+}
+
+.bib-hero .club-lead {
+  color: #d5decf;
+  max-width: 46ch;
+}
+
+.bib-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.bib-facts li {
+  display: grid;
+  gap: 2px;
+}
+
+.bib-facts b {
+  font: normal clamp(22px, 3vw, 30px) / 1 Georgia, serif;
+  color: #fbf6e8;
+  font-variant-numeric: tabular-nums;
+}
+
+.bib-facts span {
+  color: #b9c8b7;
+  font-size: 0.76rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.bib-pick {
+  display: grid;
+  align-content: end;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid #5b7355;
+  border-radius: 14px;
+  background: #0d1a13cc;
+  text-decoration: none;
+  color: #fbf6e8;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.bib-pick:hover {
+  border-color: var(--gold, #eed39c);
+  transform: translateY(-2px);
+}
+
+.bib-pick span,
+.bib-pick small {
+  color: #c8d5c2;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bib-pick strong {
+  font: normal clamp(22px, 2.6vw, 30px) / 1.05 Georgia, serif;
+  color: var(--gold, #eed39c);
+}
+
+/* ----------------------------------------------------------------- onglets */
+
+.bib-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 22px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line, #34483a);
+}
+
+.bib-tabs button {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid #3c5242;
+  background: #17241c;
+  color: #cfdccb;
+  cursor: pointer;
+}
+
+.bib-tabs button:hover {
+  background: #223428;
+  color: #fbf6e8;
+}
+
+.bib-tabs button[aria-current='true'] {
+  background: var(--gold, #eed39c);
+  border-color: var(--gold, #eed39c);
+  color: #1a2a1f;
+  font-weight: 650;
+}
+
+.bib-message {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #7c5c3a;
+  border-radius: 10px;
+  background: #2a2015;
+  color: #f4e2c4;
+}
+
+.bib-view[hidden] {
+  display: none;
+}
+
+.bib-view h2 {
+  margin: 6px 0 4px;
+  font: normal clamp(24px, 3vw, 32px) / 1.1 Georgia, serif;
+}
+
+.bib-sub {
+  color: var(--muted, #adbeaf);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 78ch;
+  margin: 6px 0 16px;
+}
+
+/* --------------------------------------------------------------- recherche */
+
+.bib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: end;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line, #34483a);
+  border-radius: 14px;
+  background: #16231a;
+}
+
+.bib-filters label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a6b8a6;
+}
+
+.bib-search {
+  flex: 1 1 260px;
+  grid-column: span 1;
+}
+
+.bib-search input {
+  width: 100%;
+}
+
+.bib-filters input[type='search'],
+.bib-filters select {
+  font: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #41584a;
+  background: #0f1a14;
+  color: #f1ecdf;
+  min-width: 150px;
+}
+
+.bib-filters input[type='search']:focus-visible,
+.bib-filters select:focus-visible {
+  border-color: var(--gold, #eed39c);
+  outline: none;
+}
+
+.bib-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.88rem !important;
+  color: #d6e1d2 !important;
+  padding-bottom: 10px;
+}
+
+.bib-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold, #eed39c);
+}
+
+.bib-ghost {
+  font: inherit;
+  font-size: 0.86rem;
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid #44594a;
+  background: transparent;
+  color: #cfdccb;
+  cursor: pointer;
+}
+
+.bib-ghost:hover {
+  border-color: var(--gold, #eed39c);
+  color: var(--gold, #eed39c);
+}
+
+.bib-theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 0.86rem;
+  color: #d8e3d4;
+}
+
+.bib-theme span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #2a3f30;
+  border: 1px solid #4d6a52;
+}
+
+.bib-theme button {
+  border: 0;
+  background: none;
+  color: var(--gold, #eed39c);
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.bib-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bib-list-head .bib-sub {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ liste */
+
+.bib-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 1px solid var(--line, #34483a);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #16231a;
+}
+
+.bib-list li + li {
+  border-top: 1px solid #2c3f32;
+}
+
+.bib-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 76px minmax(0, 0.9fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bib-row:hover,
+.bib-row:focus-visible {
+  background: #1e2f24;
+}
+
+.bib-year {
+  color: var(--gold, #eed39c);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
+}
+
+.bib-players {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.bib-players b {
+  font-weight: 600;
+  color: #f1ecdf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bib-players small {
+  color: #9fb09f;
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bib-result {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  color: #cfe0cb;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 6px;
+  background: #223528;
+}
+
+.bib-opening {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  color: #c3d1c0;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bib-opening small {
+  color: #8fa08f;
+  font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bib-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1d2c22;
+  background: var(--gold, #eed39c);
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+.bib-empty {
+  margin: 18px 0;
+  color: #cbb9a1;
+}
+
+.bib-more {
+  margin: 16px 0 0;
+}
+
+.bib-more button,
+.bib-actions button {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 10px 15px;
+  border-radius: 9px;
+  border: 1px solid #44594a;
+  background: #1b2a20;
+  color: #e7eee3;
+  cursor: pointer;
+}
+
+.bib-more button:hover,
+.bib-actions button:hover {
+  border-color: var(--gold, #eed39c);
+  color: var(--gold, #eed39c);
+}
+
+.bib-actions .bib-solid {
+  background: var(--gold, #eed39c);
+  border-color: var(--gold, #eed39c);
+  color: #1a2a1f;
+  font-weight: 620;
+}
+
+.bib-actions .bib-solid:hover {
+  background: #f7e3b6;
+  color: #16241b;
+}
+
+/* ------------------------------------------------------ collections, parcours */
+
+.bib-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.bib-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--line, #34483a);
+  border-radius: 14px;
+  background: #16231a;
+}
+
+.bib-card h3 {
+  margin: 0;
+  font: normal 21px/1.2 Georgia, serif;
+  color: #f6f1e3;
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+}
+
+.bib-card h3 i {
+  font-style: normal;
+  color: var(--gold, #eed39c);
+}
+
+.bib-card p {
+  margin: 0;
+  color: #b9c8b7;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.bib-card small {
+  color: #93a493;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bib-steps {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.bib-steps button {
+  font: inherit;
+  font-size: 0.87rem;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--gold, #eed39c);
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.bib-steps button:hover {
+  text-decoration: underline;
+}
+
+.bib-steps small {
+  display: block;
+  color: #93a493;
+  font-size: 0.74rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bib-sources {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  max-width: 78ch;
+}
+
+.bib-sources li {
+  padding: 12px 14px;
+  border: 1px solid var(--line, #34483a);
+  border-radius: 12px;
+  background: #16231a;
+  font-size: 0.88rem;
+  color: #c9d6c6;
+  line-height: 1.5;
+}
+
+.bib-sources b {
+  color: #f1ecdf;
+}
+
+/* ----------------------------------------------------------------- lecteur */
+
+.bib-reader-head .club-kicker {
+  margin-bottom: 6px;
+}
+
+.bib-reader-head h2 {
+  font: normal clamp(26px, 4vw, 40px) / 1.06 Georgia, serif;
+  margin: 0 0 6px;
+}
+
+.bib-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.bib-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 34px #0006;
+  touch-action: manipulation;
+}
+
+.bib-board .sq {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(20px, 5.4vw, 44px);
+  line-height: 1;
+  border-radius: 0;
+  background: none;
+}
+
+.bib-board .sq.light {
+  background: #e6d9bd;
+}
+
+.bib-board .sq.dark {
+  background: #7e9b79;
+}
+
+.bib-board .sq.w {
+  color: #fdf9ee;
+  text-shadow: 0 0 2px #2a3423, 0 1px 2px #24301d;
+}
+
+.bib-board .sq.b {
+  color: #1b2419;
+  text-shadow: 0 0 2px #ffffff55;
+}
+
+.bib-board .sq.mark {
+  box-shadow: inset 0 0 0 3px #d6a84b;
+}
+
+.bib-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 10px;
+}
+
+.bib-controls button {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #44594a;
+  background: #1b2a20;
+  color: #e7eee3;
+  cursor: pointer;
+}
+
+.bib-controls button:hover:not(:disabled) {
+  border-color: var(--gold, #eed39c);
+  color: var(--gold, #eed39c);
+}
+
+.bib-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#ply-label {
+  flex: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  color: #c4d2c1;
+}
+
+#slider {
+  width: 100%;
+  accent-color: var(--gold, #eed39c);
+}
+
+.bib-hint {
+  margin: 6px 0 0;
+  color: #8d9e8d;
+  font-size: 0.76rem;
+}
+
+.bib-reader-side {
+  display: grid;
+  gap: 12px;
+}
+
+.bib-panel {
+  padding: 14px;
+  border: 1px solid var(--line, #34483a);
+  border-radius: 12px;
+  background: #16231a;
+}
+
+.bib-panel h3 {
+  margin: 0 0 8px;
+  font: normal 17px/1.2 Georgia, serif;
+  color: var(--gold, #eed39c);
+}
+
+.bib-panel p {
+  margin: 0;
+  color: #cdd9c9;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.bib-comment {
+  border-color: #6d6640;
+  background: #20251a;
+}
+
+.bib-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px 12px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.bib-moves li {
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bib-moves .num {
+  color: #8fa08f;
+}
+
+.bib-moves button {
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: #1d2e22;
+  color: #e9f0e5;
+  cursor: pointer;
+}
+
+.bib-moves button:hover {
+  border-color: #566f5a;
+}
+
+.bib-moves button[aria-current='true'] {
+  background: var(--gold, #eed39c);
+  border-color: var(--gold, #eed39c);
+  color: #1a2a1f;
+  font-weight: 600;
+}
+
+.bib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bib-credit {
+  margin: 0;
+  color: #8d9e8d;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.bib-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 940px) {
+  .bib-hero,
+  .bib-reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bib-pick {
+    align-content: start;
+  }
+}
+
+@media (max-width: 620px) {
+  .bib-row {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'year players tag'
+      'result opening opening';
+    row-gap: 6px;
+  }
+
+  .bib-year {
+    grid-area: year;
+  }
+  .bib-players {
+    grid-area: players;
+  }
+  .bib-result {
+    grid-area: result;
+    justify-self: start;
+    padding: 3px 10px;
+  }
+  .bib-opening {
+    grid-area: opening;
+    align-self: center;
+  }
+  .bib-tag {
+    grid-area: tag;
+  }
+  .bib-facts {
+    gap: 18px;
+  }
+  .bib-moves {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bib-pick {
+    transition: none;
+  }
+}

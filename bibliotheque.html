@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Explore les archives d’échecs du Club, rejoue les parties des champions et étudie leurs décisions."
+      content="Rejoue les grandes parties des échecs : collections commentées, parcours guidés et lecteur d’archives du Club."
     />
     <title>Bibliothèque de parties — Le Club</title>
     <link rel="stylesheet" href="/club-ui.css" />
     <link rel="stylesheet" href="/club-atmosphere.css" />
     <link rel="stylesheet" href="/preferences.css" />
-    <link rel="stylesheet" href="/library/archive.css" />
+    <link rel="stylesheet" href="/bibliotheque.css" />
     <script defer src="/club-nav.js"></script>
+    <script type="module" src="/bibliotheque.js"></script>
   </head>
   <body data-view="bibliotheque">
     <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -84,210 +85,189 @@
         </div>
       </div>
     </div>
-    <main class="club-page lib-page" id="contenu" tabindex="-1">
-      <div class="lib-crumb">
-        <a href="/">Le Club</a><span>/</span>Progresser<span>/</span
+
+    <main class="club-page bib-page" id="contenu" tabindex="-1">
+      <p class="bib-crumb">
+        <a href="/">Le Club</a><span aria-hidden="true">/</span>Progresser<span aria-hidden="true">/</span
         ><a href="/bibliotheque" aria-current="page">Bibliothèque</a>
-      </div>
-      <section class="archive-hero" id="archive-hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="lib-overline"><i></i> Les archives du Club</p>
-          <h1 id="hero-title">La bibliothèque<br /><em>des échecs.</em></h1>
-          <p class="hero-lead">
-            De l’audace des romantiques à la précision des grands maîtres. Explore, rejoue et étudie les
-            parties qui ont marqué leur époque.
+      </p>
+
+      <section class="bib-hero" aria-labelledby="bib-title">
+        <div>
+          <p class="club-kicker">Les archives du Club</p>
+          <h1 id="bib-title">La bibliothèque<br /><em>des échecs.</em></h1>
+          <p class="club-lead">
+            Des romantiques du XIX<sup>e</sup> siècle aux tournois de cette année : rejoue les parties qui ont
+            marqué leur époque, coup par coup, avec le commentaire du Club.
           </p>
-          <div class="hero-facts">
-            <span><i data-icon="book"></i><b id="lib-count">Catalogue</b></span
-            ><span
-              ><i data-icon="calendar"></i><b id="lib-span">Archives historiques et modernes</b></span
-            >
-          </div>
+          <ul class="bib-facts">
+            <li><b id="bib-count">…</b><span>parties</span></li>
+            <li><b id="bib-span">…</b><span>années couvertes</span></li>
+            <li><b id="bib-noted">…</b><span>parties commentées</span></li>
+          </ul>
         </div>
-        <a class="hero-pick" href="/bibliotheque?game=pawn-f72b8151"
-          ><span>À la une · Londres, 1851</span><strong>L’Immortelle <i data-icon="arrow"></i></strong
-        ></a>
+        <a class="bib-pick" id="bib-feature" href="/bibliotheque">
+          <span>À la une</span>
+          <strong>Chargement…</strong>
+          <small>Rejouer la partie →</small>
+        </a>
       </section>
-      <nav class="lib-tabs" aria-label="Rubriques de la bibliothèque">
-        <a data-tab="catalogue" href="/bibliotheque"><i data-icon="book"></i>Catalogue</a
-        ><a data-tab="collections" href="/bibliotheque?tab=collections"
-          ><i data-icon="layers"></i>Collections</a
-        ><a data-tab="parcours" href="/bibliotheque?tab=parcours"
-          ><i data-icon="guide"></i>Parcours guidés</a
-        ><a data-tab="carnet" href="/bibliotheque?tab=carnet"><i data-icon="bookmark"></i>Mon carnet</a>
+
+      <nav class="bib-tabs" aria-label="Rubriques de la bibliothèque">
+        <button type="button" data-view="catalogue" aria-current="true">Catalogue</button>
+        <button type="button" data-view="collections">Collections</button>
+        <button type="button" data-view="parcours">Parcours guidés</button>
+        <button type="button" data-view="sources">Sources</button>
       </nav>
-      <p id="lib-message" role="status" hidden></p>
-      <section id="catalogue" hidden>
-        <div class="lib-section-head">
-          <div>
-            <p class="lib-overline"><i></i> Index des parties</p>
-            <h2>Explorer le catalogue</h2>
-          </div>
-          <a href="/bibliotheque-sources" class="sub-link">Sources et méthode ↗</a>
-        </div>
-        <form id="lib-search" action="/bibliotheque" method="get">
-          <div class="search-bar">
-            <label class="search-box"
-              ><i data-icon="search"></i
-              ><input
-                name="q"
-                type="search"
-                maxlength="120"
-                aria-label="Recherche dans le catalogue"
-                placeholder="Joueur, tournoi, ouverture, année…" /></label
-            ><button
-              id="more-filters"
-              type="button"
-              class="lib-btn light"
-              aria-controls="advanced"
-              aria-expanded="false"
-            >
-              <i data-icon="filter"></i>Filtres</button
-            ><button class="lib-btn solid" type="submit">Rechercher</button>
-          </div>
-          <fieldset id="advanced" hidden>
-            <legend>Recherche avancée</legend>
-            <div class="filter-grid">
-              <label
-                >Joueur · les deux couleurs<input
-                  name="player"
-                  maxlength="120"
-                  placeholder="Ex. Magnus Carlsen" /></label
-              ><label
-                >Compétition<input name="event" maxlength="120" placeholder="Ex. Norway Chess" /></label
-              ><label>Ouverture<input name="opening" maxlength="120" placeholder="Ex. Philidor" /></label
-              ><label
-                >Code ECO<input
-                  name="eco"
-                  pattern="[A-Ea-e][0-9]{2}"
-                  maxlength="3"
-                  placeholder="A00 – E99"
-              /></label>
-              <label
-                >À partir de l’année<input
-                  name="from"
-                  type="number"
-                  min="1000"
-                  max="9999"
-                  placeholder="1850" /></label
-              ><label
-                >Jusqu’à l’année<input
-                  name="to"
-                  type="number"
-                  min="1000"
-                  max="9999"
-                  placeholder="2026" /></label
-              ><label
-                >Elo minimum des deux joueurs<input
-                  name="min"
-                  type="number"
-                  min="0"
-                  max="4000"
-                  placeholder="Ex. 2400" /></label
-              ><label
-                >Elo maximum des deux joueurs<input
-                  name="max"
-                  type="number"
-                  min="0"
-                  max="4000"
-                  placeholder="Ex. 2800"
-              /></label>
-              <label
-                >Époque<select name="era">
-                  <option value="">Toutes les époques</option>
-                  <option value="anciens">Avant 1900</option>
-                  <option value="modernes">1900 – 1945</option>
-                  <option value="apresguerre">1946 – 1999</option>
-                  <option value="contemporains">Depuis 2000</option>
-                </select></label
-              ><label
-                >Résultat<select name="result">
-                  <option value="">Tous les résultats</option>
-                  <option value="1-0">Victoire blanche</option>
-                  <option value="0-1">Victoire noire</option>
-                  <option value="1/2-1/2">Nulle</option>
-                </select></label
-              ><label
-                >Cadence<select name="speed">
-                  <option value="">Toutes les cadences</option>
-                  <option value="classique">Classique</option>
-                  <option value="rapide">Rapide</option>
-                  <option value="blitz">Blitz</option>
-                  <option value="bullet">Bullet</option>
-                  <option value="armageddon">Départage Armageddon</option>
-                  <option value="unknown">Non renseignée</option>
-                </select></label
-              ><label
-                >Style · sélection éditoriale<select name="style">
-                  <option value="">Tous les styles</option>
-                  <option value="attaque">Attaque</option>
-                  <option value="stratégie">Stratégie</option>
-                  <option value="tactique">Tactique</option>
-                  <option value="finale">Technique de finale</option>
-                </select></label
-              >
-              <label class="wide-field"
-                >Position exacte (FEN)<input
-                  name="fen"
-                  maxlength="160"
-                  placeholder="Colle une position FEN, trait et droits de roque compris."
-              /></label>
-            </div>
-            <p class="small-print">
-              Un Elo ou une cadence inconnus ne sont jamais estimés. La recherche par position ignore les
-              compteurs de coups.
-            </p>
-            <div class="lib-actions">
-              <button class="lib-btn solid">Appliquer les filtres</button
-              ><a href="/bibliotheque">Tout effacer</a>
-            </div>
-          </fieldset>
+
+      <p id="bib-message" class="bib-message" role="status" hidden></p>
+
+      <section id="vue-catalogue" class="bib-view" aria-labelledby="titre-catalogue">
+        <form class="bib-filters" id="bib-filters" role="search">
+          <label class="bib-search">
+            <span class="bib-visually-hidden">Rechercher</span>
+            <input
+              type="search"
+              id="bib-q"
+              name="q"
+              maxlength="80"
+              placeholder="Joueur, tournoi, ouverture, année…"
+              autocomplete="off"
+            />
+          </label>
+          <label
+            >Époque
+            <select id="bib-era">
+              <option value="">Toutes</option>
+            </select>
+          </label>
+          <label
+            >Résultat
+            <select id="bib-result">
+              <option value="">Tous</option>
+              <option value="1-0">Blancs gagnent</option>
+              <option value="0-1">Noirs gagnent</option>
+              <option value="1/2-1/2">Partie nulle</option>
+            </select>
+          </label>
+          <label class="bib-check"
+            ><input type="checkbox" id="bib-noted" /> Commentées seulement</label
+          >
+          <button type="button" id="bib-reset" class="bib-ghost">Réinitialiser</button>
         </form>
-        <div id="suggested" class="suggested">
-          <span>À découvrir</span><a href="/bibliotheque?player=Morphy">Paul Morphy</a
-          ><a href="/bibliotheque?player=Fischer">Bobby Fischer</a
-          ><a href="/bibliotheque?player=Ju+Wenjun">Ju Wenjun</a
-          ><a href="/bibliotheque?player=Carlsen">Magnus Carlsen</a>
+
+        <p class="bib-theme" id="bib-theme" hidden>
+          <span id="bib-theme-name"></span>
+          <button type="button" id="bib-theme-clear" aria-label="Retirer le filtre de collection">×</button>
+        </p>
+
+        <div class="bib-list-head">
+          <h2 id="titre-catalogue">Explorer le catalogue</h2>
+          <p id="bib-results" class="bib-sub">…</p>
         </div>
-        <section id="spotlight">
-          <div class="lib-section-head">
-            <div>
-              <p class="lib-overline"><i></i> Les incontournables</p>
-              <h2>La sélection du Club</h2>
-            </div>
-            <a class="sub-link" href="/bibliotheque?tab=collections">Toutes les collections →</a>
-          </div>
-          <div id="featured-cards" class="cover-grid"></div>
-        </section>
-        <section id="results">
-          <div class="lib-section-head">
-            <div>
-              <p class="lib-overline"><i></i> Registre</p>
-              <h2 id="results-title">Dernières entrées</h2>
-            </div>
-            <a id="reset-search" class="sub-link" href="/bibliotheque" hidden>Effacer la recherche ×</a>
-          </div>
-          <p class="small-print" id="results-label" role="status">Chargement des parties…</p>
-          <div id="result-rows"></div>
-          <div class="lib-actions pagination">
-            <button class="lib-btn light" id="page-back" hidden>← Page précédente</button
-            ><button class="lib-btn light" id="load-more" hidden>Page suivante →</button>
-          </div>
-        </section>
+        <ol class="bib-list" id="bib-list"></ol>
+        <p class="bib-empty" id="bib-empty" hidden>
+          Aucune partie ne correspond. Élargis la recherche ou retire un filtre.
+        </p>
+        <p class="bib-more"><button type="button" id="bib-more" hidden>Afficher plus de parties</button></p>
       </section>
-      <section id="collections" hidden></section>
-      <section id="parcours" hidden></section>
-      <section id="carnet" hidden></section>
-      <section id="reader" hidden></section>
-      <noscript
-        >Active JavaScript pour interroger le catalogue et utiliser l’échiquier interactif.</noscript
-      >
+
+      <section id="vue-collections" class="bib-view" aria-labelledby="titre-collections" hidden>
+        <h2 id="titre-collections">Collections</h2>
+        <p class="bib-sub">
+          Des regroupements thématiques pour comparer les mêmes questions d’une partie à l’autre.
+        </p>
+        <div class="bib-cards" id="bib-collections"></div>
+      </section>
+
+      <section id="vue-parcours" class="bib-view" aria-labelledby="titre-parcours" hidden>
+        <h2 id="titre-parcours">Parcours guidés</h2>
+        <p class="bib-sub">Trois étapes par joueur, du repérage tactique au plan de milieu de partie.</p>
+        <div class="bib-cards" id="bib-parcours"></div>
+      </section>
+
+      <section id="vue-sources" class="bib-view" aria-labelledby="titre-sources" hidden>
+        <h2 id="titre-sources">Sources et méthode</h2>
+        <p class="bib-sub">
+          Chaque partie provient d’une source libre, épinglée par version et créditée ci-dessous. La sélection
+          privilégie les joueurs de premier plan, les tournois et matchs qui ont compté, une partie par
+          confrontation. Les commentaires, titres et présentations sont écrits par le Club : ils décrivent la
+          position et la ligne jouée, jamais les intentions supposées des joueurs.
+        </p>
+        <ul class="bib-sources" id="bib-sources"></ul>
+        <p class="bib-sub">
+          Les huit premiers coups de chaque partie sont rejoués à la construction des données pour vérifier la
+          légalité du PGN ; une partie qui ne se rejoue pas n’est pas publiée.
+        </p>
+      </section>
+
+      <section id="vue-lecteur" class="bib-view" aria-labelledby="lecteur-titre" hidden>
+        <p><button type="button" class="bib-ghost" id="bib-back">← Retour au catalogue</button></p>
+        <header class="bib-reader-head">
+          <p class="club-kicker" id="lecteur-meta">Partie</p>
+          <h2 id="lecteur-titre">…</h2>
+          <p class="bib-sub" id="lecteur-sub"></p>
+        </header>
+        <div class="bib-reader">
+          <div class="bib-board-col">
+            <div id="board" class="bib-board" role="group" aria-label="Échiquier de la partie"></div>
+            <div class="bib-controls">
+              <button type="button" id="ply-first" aria-label="Position initiale">⏮</button>
+              <button type="button" id="ply-prev" aria-label="Demi-coup précédent">◀</button>
+              <span id="ply-label" aria-live="polite">0 / 0</span>
+              <button type="button" id="ply-next" aria-label="Demi-coup suivant">▶</button>
+              <button type="button" id="ply-last" aria-label="Position finale">⏭</button>
+              <button type="button" id="flip" aria-pressed="false">Retourner</button>
+            </div>
+            <input
+              type="range"
+              id="slider"
+              min="0"
+              max="0"
+              value="0"
+              step="1"
+              aria-label="Choisir un demi-coup"
+            />
+            <p class="bib-hint">Flèches ← → pour naviguer, Début et Fin pour les extrêmes.</p>
+          </div>
+          <div class="bib-reader-side">
+            <section class="bib-panel" id="dossier-panel" hidden>
+              <h3 id="dossier-title"></h3>
+              <p id="dossier-intro"></p>
+            </section>
+            <section class="bib-panel bib-comment" id="ply-note" hidden>
+              <h3>Sur cette position</h3>
+              <p id="ply-note-text"></p>
+            </section>
+            <section class="bib-panel">
+              <h3>Coups joués</h3>
+              <ol class="bib-moves" id="moves"></ol>
+            </section>
+            <div class="bib-actions">
+              <button type="button" id="copy-pgn">Copier le PGN</button>
+              <button type="button" id="download-pgn">Télécharger le PGN</button>
+              <button type="button" class="bib-solid" id="analyse">Analyser avec Stockfish</button>
+            </div>
+            <p class="bib-credit" id="lecteur-source"></p>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer class="lib-footer">
-      <strong>♞ Le Club<span>.</span></strong
-      ><span>Bibliothèque de parties</span
-      ><a href="/bibliotheque-sources">Sources, vérification et licences ↗</a>
+
+    <footer class="club-footer">
+      <p>
+        Le Club · Bibliothèque de parties. Contenus sous licences libres,
+        <a href="/bibliotheque?vue=sources">crédits et sources</a>.
+      </p>
+      <p><a href="/analyse">Analyse Stockfish</a><a href="/entrainement">Entraînement</a></p>
     </footer>
-    <script type="module" src="/library/ui.mjs"></script>
+
+    <script>
+      // La recherche du Club recentre la bibliothèque quand JavaScript est absent.
+      if (!('fetch' in window))
+        document.getElementById('bib-message').hidden = false,
+          (document.getElementById('bib-message').textContent =
+            'Active JavaScript pour parcourir les parties de la bibliothèque.');
+    </script>
   </body>
 </html>

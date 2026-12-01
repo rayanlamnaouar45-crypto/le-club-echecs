@@ -1,0 +1,196 @@
+/**
+ * Contrôles de la bibliothèque statique : données livrées, page et lecteur.
+ * Exécuter avec `npm run test:bibliotheque` (jsdom, développement uniquement).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+import { Chess } from '../chess.js';
+import { guides as portraits, dossiers as portraitDossiers } from '../editorial.mjs';
+
+const root = new URL('..', import.meta.url);
+const data = JSON.parse(await readFile(new URL('bibliotheque.json', root), 'utf8'));
+const page = await readFile(new URL('bibliotheque.html', root), 'utf8');
+const script = (await readFile(new URL('bibliotheque.js', root), 'utf8')).replace(
+  "import { Chess } from '/chess.js';",
+  'const Chess = window.Chess;'
+);
+
+const byId = new Map(data.games.map((game) => [game.id, game]));
+
+/* ---------------------------------------------------------------- les données */
+
+test('données : identifiants uniques, années cohérentes et sources connues', () => {
+  assert.equal(byId.size, data.games.length, 'un identifiant est utilisé deux fois');
+  assert.equal(data.stats.games, data.games.length);
+  const sources = new Set(data.sources.map((source) => source.id));
+  for (const game of data.games) {
+    assert.ok(sources.has(game.source), `source inconnue pour ${game.id}`);
+    assert.ok(Number.isInteger(game.year) && game.year >= 1475 && game.year <= 2100, game.id);
+    assert.match(game.result, /^(1-0|0-1|1\/2-1\/2|\*)$/, game.id);
+    assert.ok(game.w && game.b, game.id);
+  }
+  assert.equal(Math.min(...data.games.map((g) => g.year)), data.stats.first);
+  assert.equal(Math.max(...data.games.map((g) => g.year)), data.stats.last);
+});
+
+test('données : chaque PGN se rejoue légalement et le nombre de demi-coups est juste', () => {
+  for (const game of data.games) {
+    const chess = new Chess(game.fen ?? undefined);
+    chess.loadPgn(`[Result "*"]\n\n${game.pgn}`);
+    assert.equal(chess.history().length, game.plies, `demi-coups de ${game.id}`);
+    assert.ok(!/\[%|\{\s*$/.test(game.pgn), `le movetext de ${game.id} garde des annotations`);
+  }
+});
+
+test('données : collections et parcours ne pointent que sur des parties livrées', () => {
+  assert.ok(data.themes.length >= 4);
+  for (const theme of data.themes) {
+    assert.ok(theme.keys.length >= 3, `collection ${theme.id} trop courte`);
+    for (const key of theme.keys) assert.ok(byId.has(key), `clé absente ${key}`);
+  }
+  for (const guide of data.guides) {
+    assert.equal(guide.steps.length, 3, `parcours ${guide.id}`);
+    for (const [key] of guide.steps) assert.ok(byId.has(key), `étape absente ${key}`);
+  }
+  for (const key of data.featured) assert.ok(byId.has(key), `à la une ${key}`);
+});
+
+test('données : les commentaires du Club portent sur la bonne partie', () => {
+  const commented = data.games.filter((game) => game.dossier);
+  assert.equal(commented.length, 23);
+  for (const game of commented) {
+    assert.ok(game.dossier.title && game.dossier.intro, game.id);
+    assert.ok(/^[a-z0-9]+(-[A-Za-z0-9]+)+$/.test(game.id), `identifiant éditorial ${game.id}`);
+    for (const ply of Object.keys(game.dossier.notes ?? {})) {
+      const index = Number(ply);
+      assert.ok(Number.isInteger(index) && index >= 0 && index <= game.plies, `${game.id} note ${ply}`);
+    }
+    const start = game.dossier.start;
+    if (start !== undefined) assert.ok(start >= 0 && start <= game.plies, `${game.id} départ ${start}`);
+  }
+});
+
+test('données : les portraits de maîtres du site retrouvent leurs parties', () => {
+  for (const guide of portraits) {
+    const published = data.guides.find((item) => item.id === guide.id);
+    assert.ok(published, `parcours ${guide.id} absent de la bibliothèque`);
+    for (const [key] of guide.steps) assert.ok(byId.has(key), `portrait ${guide.id} → ${key}`);
+  }
+  for (const key of Object.keys(portraitDossiers)) {
+    assert.ok(byId.has(key), `dossier éditorial ${key} absent de la bibliothèque`);
+  }
+});
+
+/* ------------------------------------------------------------------- la page */
+
+async function boot(search = '') {
+  const dom = new JSDOM(page, {
+    url: `https://leclub.test/bibliotheque${search}`,
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  const { window } = dom;
+  window.Chess = Chess;
+  window.fetch = async () => ({ ok: true, json: async () => data });
+  window.HTMLElement.prototype.scrollIntoView = () => {};
+  window.scrollTo = () => {};
+  window.eval(script);
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  return { dom, window, document: window.document };
+}
+
+const click = (window, element) =>
+  element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+test('page : le catalogue s’affiche et la recherche filtre', async () => {
+  const { window, document } = await boot();
+  assert.equal(document.querySelectorAll('#bib-list li').length, 40);
+  assert.equal(document.querySelector('#bib-count').textContent, data.stats.games.toLocaleString('fr-FR'));
+  assert.match(document.querySelector('#bib-results').textContent, /441 parties/);
+
+  const search = document.querySelector('#bib-q');
+  search.value = 'morphy';
+  search.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 220));
+  const rows = document.querySelectorAll('#bib-list li');
+  assert.ok(rows.length > 0 && rows.length < 40, 'la recherche doit réduire la liste');
+  for (const row of rows) {
+    assert.match(row.textContent.toLowerCase(), /morphy/);
+  }
+
+  click(window, document.querySelector('#bib-reset'));
+  assert.equal(document.querySelectorAll('#bib-list li').length, 40);
+});
+
+test('page : un filtre de collection restreint le catalogue', async () => {
+  const { window, document } = await boot();
+  click(window, document.querySelector('.bib-tabs button[data-view="collections"]'));
+  assert.equal(document.querySelector('#vue-collections').hidden, false);
+  click(window, document.querySelector('[data-theme="matchs"]'));
+  assert.equal(document.querySelector('#vue-catalogue').hidden, false);
+  const theme = data.themes.find((item) => item.id === 'matchs');
+  assert.equal(document.querySelectorAll('#bib-list li').length, theme.keys.length);
+  assert.equal(document.querySelector('#bib-theme').hidden, false);
+});
+
+test('lecteur : ouverture, navigation et commentaire de position', async () => {
+  const { window, document } = await boot();
+  const search = document.querySelector('#bib-q');
+  search.value = 'immortelle';
+  search.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 220));
+  click(window, document.querySelector('#bib-list [data-game="pawn-f72b8151"]'));
+  assert.equal(document.querySelector('#vue-lecteur').hidden, false);
+  assert.match(document.querySelector('#lecteur-titre').textContent, /Anderssen.*Kieseritzky/);
+  assert.equal(document.querySelectorAll('#board .sq').length, 64);
+  assert.equal(document.querySelectorAll('#board .sq.mark').length, 0);
+  assert.equal(document.querySelector('#dossier-title').textContent, 'L’Immortelle');
+  assert.equal(document.querySelectorAll('#moves button').length, 45);
+  assert.equal(document.querySelector('#ply-label').textContent, '0 / 45');
+
+  click(window, document.querySelector('#ply-next'));
+  assert.equal(document.querySelector('#ply-label').textContent, '1 / 45');
+  assert.equal(document.querySelectorAll('#board .sq.mark').length, 2);
+
+  click(window, document.querySelector('#ply-last'));
+  assert.equal(document.querySelector('#ply-label').textContent, '45 / 45');
+  assert.equal(document.querySelectorAll('#moves button[aria-current="true"]').length, 1);
+
+  // Les notes du Club s'affichent sur les positions indiquées (43 = demi-coup commenté).
+  click(window, document.querySelector('#moves button[data-ply="43"]'));
+  assert.equal(document.querySelector('#ply-note').hidden, false);
+  assert.match(document.querySelector('#ply-note-text').textContent, /dame/);
+
+  window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+  assert.equal(document.querySelector('#ply-label').textContent, '0 / 45');
+  click(window, document.querySelector('#flip'));
+  assert.equal(document.querySelectorAll('#board .sq').length, 64);
+  assert.equal(document.querySelector('#flip').getAttribute('aria-pressed'), 'true');
+});
+
+test('lecteur : une partie peut être ouverte directement par son adresse', async () => {
+  const { document } = await boot('?jeu=reykjavik-1972');
+  assert.equal(document.querySelector('#vue-lecteur').hidden, false);
+  assert.equal(document.querySelector('#lecteur-titre').textContent, 'Bobby Fischer — Boris Spassky');
+  assert.equal(document.querySelector('#ply-label').textContent, '0 / 81');
+});
+
+test('lecteur : une position FEN transmise s’affiche sans partie', async () => {
+  const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';
+  const { document } = await boot(`?fen=${encodeURIComponent(fen)}`);
+  assert.equal(document.querySelector('#vue-lecteur').hidden, false);
+  assert.equal(document.querySelectorAll('#board .sq').length, 64);
+  assert.match(document.querySelector('#lecteur-titre').textContent, /Position libre/);
+  assert.equal(document.querySelector('#ply-label').textContent, 'Position importée');
+  assert.equal(document.querySelector('#copy-pgn').hidden, true);
+});
+
+test('page : les sources et les licences sont créditées', async () => {
+  const { document } = await boot('?vue=sources');
+  assert.equal(document.querySelector('#vue-sources').hidden, false);
+  const items = document.querySelectorAll('#bib-sources li');
+  assert.equal(items.length, data.sources.length);
+  for (const item of items) assert.match(item.textContent, /licence/);
+});
