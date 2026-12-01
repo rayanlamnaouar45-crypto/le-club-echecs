@@ -13,6 +13,17 @@ const root = new URL('../', import.meta.url);
 const read = (name) => readFile(new URL(name, root), 'utf8');
 const pages = (await readdir(root)).filter((name) => name.endsWith('.html') && !name.startsWith('google'));
 
+/** Adresse publique de chaque page (source : la table de routes d'online.mjs). */
+const routes = {
+  'home.html': '/', 'index.html': '/jouer', 'bibliotheque.html': '/bibliotheque',
+  'correspondance.html': '/correspondance', 'parametres.html': '/parametres', 'defis.html': '/defis',
+  'clubs.html': '/clubs', 'coach.html': '/coach', 'statistiques.html': '/statistiques', 'direct.html': '/direct',
+  'ouvertures.html': '/ouvertures', 'classements.html': '/classements', 'communaute.html': '/communaute',
+  'tournois.html': '/tournois', 'compte.html': '/compte', 'joueurs.html': '/joueurs',
+  'matchmaking.html': '/matchmaking', 'analyse.html': '/analyse', 'entrainement.html': '/entrainement',
+  'online.html': '/online.html',
+};
+
 test('pages : langue, titre, description et repères d’accessibilité', async () => {
   assert.ok(pages.length >= 19, 'toutes les pages sont inspectées');
   for (const page of pages) {
@@ -71,6 +82,26 @@ test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', as
       const ids = [...document.querySelectorAll('[id]')].map((node) => node.id);
       const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
       assert.deepEqual(duplicates, [], `${page} : identifiants uniques`);
+
+      const nav = document.querySelector('.club-nav');
+      if (nav) {
+        const route = routes[page];
+        assert.ok(route, `${page} : la page a une adresse connue`);
+        const current = [...nav.querySelectorAll('[aria-current="page"]')];
+        assert.ok(current.length, `${page} : la navigation signale la page courante`);
+        for (const link of current) {
+          assert.equal(new URL(link.getAttribute('href'), 'https://leclub.test').pathname, route,
+            `${page} : seule l’adresse de la page est marquée courante`);
+        }
+        for (const drop of nav.querySelectorAll('details.club-drop')) {
+          const inside = drop.querySelector('[aria-current="page"]');
+          assert.equal(drop.hasAttribute('data-current'), Boolean(inside),
+            `${page} : le menu déroulant qui contient la page courante est signalé`);
+        }
+        const desktop = [...nav.querySelectorAll('.club-drop-list a')].map((a) => a.getAttribute('href')).sort();
+        const mobile = [...nav.querySelectorAll('.mobile-links a')].map((a) => a.getAttribute('href')).sort();
+        assert.deepEqual(mobile, desktop, `${page} : le menu mobile propose les mêmes liens que le menu large`);
+      }
 
       for (const field of document.querySelectorAll('input,select,textarea')) {
         if (field.closest('[hidden]') || ['hidden', 'file'].includes(field.type)) continue;
