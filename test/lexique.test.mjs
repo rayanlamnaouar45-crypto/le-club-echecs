@@ -515,3 +515,21 @@ test('mise en page : l’index colle sur grand écran, pas sur téléphone', asy
   assert.equal(/\.lex-board[\s\S]*?display:none/.test(impression[1]), false,
     'les échiquiers s’impriment : c’est ce qu’on veut sur papier');
 });
+
+test('encadré : les mots confondus renvoient à leurs définitions', () => {
+  const { window, document } = boot();
+  try {
+    const liens = [...document.querySelectorAll('.lex-note a')];
+    assert.equal(liens.length, 6, `renvois de l’encadré : ${liens.length}`);
+    for (const lien of liens) {
+      const cible = lien.getAttribute('href');
+      assert.match(cible, /^#terme-[a-z0-9-]+$/);
+      const terme = document.getElementById(cible.slice(1));
+      assert.ok(terme, `${cible} existe`);
+      assert.ok(terme.textContent.toLowerCase().includes(lien.textContent.trim().toLowerCase().slice(0, 4)),
+        `${lien.textContent} mène à son terme`);
+    }
+  } finally {
+    window.close();
+  }
+});
