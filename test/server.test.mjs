@@ -429,3 +429,27 @@ test('méthode inattendue : 405 avec Allow, pas 404', async () => {
   assert.notEqual(api.status, 405, 'POST /create reste traité par la logique de jeu');
   await api.arrayBuffer();
 });
+
+test('moteur Stockfish : 7,3 Mo partent compressés, une seule fois', async () => {
+  const fichier = await readFile(new URL('../node_modules/stockfish/src/stockfish-18-lite-single.wasm', import.meta.url));
+  const clair = await fetch(`${base}/stockfish-18-lite-single.wasm`, { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(clair.status, 200);
+  assert.equal(clair.headers.get('content-encoding'), null, 'en clair si le client n’accepte rien');
+  assert.equal(Number(clair.headers.get('content-length')), fichier.length, 'la taille annoncée est celle du fichier');
+  await clair.arrayBuffer();
+
+  const comprime = await fetch(`${base}/stockfish-18-lite-single.wasm`, { headers: { 'Accept-Encoding': 'br' } });
+  assert.equal(comprime.headers.get('content-encoding'), 'br', 'brotli quand il est accepté');
+  const taille = Number(comprime.headers.get('content-length'));
+  assert.ok(taille > 0 && taille < fichier.length * 0.85, `poids compressé : ${taille} octets`);
+  const corps = new Uint8Array(await comprime.arrayBuffer());
+  assert.equal(corps[0], 0x00, 'l’en-tête magique du WebAssembly survit à la compression');
+  assert.equal(corps[1], 0x61);
+  assert.equal(corps[2], 0x73);
+  assert.equal(corps[3], 0x6d);
+
+  const revalide = await fetch(`${base}/stockfish-18-lite-single.wasm`, {
+    headers: { 'Accept-Encoding': 'br', 'If-None-Match': comprime.headers.get('etag') },
+  });
+  assert.equal(revalide.status, 304, 'le moteur se revalide comme le reste');
+});
