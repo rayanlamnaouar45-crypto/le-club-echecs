@@ -104,6 +104,7 @@ Les cosmétiques de progression sont autorisés côté serveur à partir du jour
 - Chaque tableau de données porte un nom (légende réservée aux lecteurs d’écran) et des en-têtes qui indiquent leur portée (`scope`), y compris les deux tableaux construits par le script de bilan et par les clubs.
 - Les adresses publiques sont lisibles et sans extension : le salon privé vit sur `/salon` (l’ancienne adresse `/online.html` continue de répondre), comme `/jouer`, `/analyse` ou `/bibliotheque`.
 - Chaque page déclare son adresse canonique et une carte de partage (`og:title`, `og:description`, image `club-hero.jpg`, `twitter:card`) : un lien envoyé sur un réseau affiche le bon titre et la bonne image.
+- Un test de bout en bout lance le serveur et vérifie les 20 adresses, les types de contenu des ressources, et le partage HTML / JSON de la page 404 (`npm run test:serveur`).
 - Les commandes natives suivent le thème : curseurs de portée hauts de 36 px (44 px sur téléphone), cases à cocher et boutons radio à 18 px (20 px) teintés violet, et bouton « Choisir un fichier » habillé en pastille (`::file-selector-button`) au lieu du gris du navigateur.
 - Les contrastes du thème sont vérifiés par un test (`npm run test:palette`) : chaque couple texte / fond employé atteint 4,5:1, y compris pour les composants ajoutés (raccourcis, page courante, message sans JavaScript).
 - Le lecteur de la bibliothèque se pilote au clavier comme le laboratoire d’analyse : ← → d’un demi-coup, Début et Fin aux extrémités, `F` pour retourner ; le rappel s’affiche sous les commandes (`.kbd-hint`, une seule définition dans `club-ui.css`).
@@ -134,6 +135,7 @@ npm test               # sons, pièces, échiquiers, bibliothèque, page de jeu 
 npm run test:ui        # pages : titres, descriptions, repères d’accessibilité et palette
 npm run test:analyse   # page /analyse : navigation clavier et retournement
 npm run test:palette   # contrastes du thème (seuil AA sur chaque couple texte / fond)
+npm run test:serveur   # routes, types de contenu et 404 HTML/JSON (lance un serveur)
 npm run test:jouer     # page /jouer : rendu, coups, refus, clavier
 npm run test:sons      # moteur audio synthétisé
 npm run test:prefs     # couche des échiquiers : sons, animations, glisser
