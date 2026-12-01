@@ -60,7 +60,7 @@ async function envoyerTexte(req,res,{code=200,type,corps,cache,clef}){
   if(cache)res.setHeader('Cache-Control',cache);
   res.setHeader('Content-Type',type);
   res.setHeader('Vary','Accept-Encoding');
-  if(brut.length<1024||!compressibles.test(type)||!encodage){res.writeHead(code);return res.end(brut);}
+  if(brut.length<1024||!compressibles.test(type)||!encodage){res.writeHead(code,{'Content-Length':brut.length});return res.end(brut);}
   const memo=clef&&clef+':'+encodage;
   let zippe=memo&&cacheZippes.get(memo);
   if(!zippe){
@@ -69,7 +69,9 @@ async function envoyerTexte(req,res,{code=200,type,corps,cache,clef}){
     if(memo){if(cacheZippes.size>60)cacheZippes.clear();cacheZippes.set(memo,zippe);}
   }
   res.setHeader('Content-Encoding',encodage);
-  res.writeHead(code);
+  // La taille est connue d'avance : la donner évite le transfert en morceaux
+  // et rend un HEAD aussi informatif qu'un GET.
+  res.writeHead(code,{'Content-Length':zippe.length});
   return res.end(zippe);
 }
 const pages={'/lexique':'lexique.html','/lexique.css':'lexique.css','/lexique.js':'lexique.js','/lexique-boards.mjs':'lexique-boards.mjs','/pieces-license':'PIECES.md','/library-pieces-license':'PIECES.md','/favicon.svg':'favicon.svg','/favicon.ico':'favicon.svg','/editorial.mjs':'editorial.mjs','/bibliotheque':'bibliotheque.html','/bibliotheque.css':'bibliotheque.css','/bibliotheque.js':'bibliotheque.js','/bibliotheque.json':'bibliotheque.json','/archive-hero.jpg':'assets/archive-hero.jpg','/club-refresh.mjs':'club-refresh.mjs','/correspondance':'correspondance.html','/correspondance.css':'correspondance.css','/correspondance-ui.mjs':'correspondance-ui.mjs','/correspondence-rules.mjs':'correspondence-rules.mjs','/parametres':'parametres.html','/board-sound.mjs':'board-sound.mjs','/chess-pieces.mjs':'chess-pieces.mjs','/preferences-core.mjs':'preferences-core.mjs','/preferences-ui.mjs':'preferences-ui.mjs','/preferences-page.mjs':'preferences-page.mjs','/preferences.css':'preferences.css','/jouer-ui.css':'jouer-ui.css','/defis':'defis.html','/defis-ui.mjs':'defis-ui.mjs','/defis.css':'defis.css','/clubs':'clubs.html','/clubs-ui.mjs':'clubs-ui.mjs','/clubs.css':'clubs.css','/coach':'coach.html','/coach.css':'coach.css','/coach-core.mjs':'coach-core.mjs','/coach-chat.mjs':'coach-chat.mjs','/coach-plan.mjs':'coach-plan.mjs','/statistiques':'statistiques.html','/stats-ui.mjs':'stats-ui.mjs','/stats-core.mjs':'stats-core.mjs','/stats.css':'stats.css','/direct':'direct.html','/live-ui.mjs':'live-ui.mjs','/live.css':'live.css','/club-atmosphere.css':'club-atmosphere.css','/club-nav.js':'club-nav.js','/club-lobby.mjs':'club-lobby.mjs','/club-daily.json':'club-daily.json','/club-hero.jpg':'club-hero.jpg','/ouvertures':'ouvertures.html','/opening-ui.mjs':'opening-ui.mjs','/opening-core.mjs':'opening-core.mjs','/bot-ui.mjs':'bot-ui.mjs','/bot-engine.mjs':'bot-engine.mjs','/bot-offline.js':'bot-offline.js','/classements':'classements.html','/rankings-ui.js':'rankings-ui.js','/':'home.html','/jouer':'index.html','/communaute':'communaute.html','/social-ui.js':'social-ui.js','/tournois':'tournois.html','/tournament-ui.js':'tournament-ui.js','/compte':'compte.html','/joueurs':'joueurs.html','/matchmaking':'matchmaking.html','/analyse':'analyse.html','/entrainement':'entrainement.html','/training.js':'training.js','/training-puzzles.json':'training-puzzles.json','/analysis.js':'analysis.js','/club-ui.css':'club-ui.css','/openings.json':'openings.json','/salon':'online.html','/online.html':'online.html','/chess.js':'chess.js'};
@@ -81,6 +83,13 @@ const privees=['/compte','/parametres','/salon'];
 
 createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.writableEnded)return;res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};try{
   const path=new URL(req.url,'http://local').pathname;
+  // HEAD suit GET : les surveillances, les vérificateurs de liens et les
+  // plateformes d'hébergement commencent souvent par un HEAD pour sonder une
+  // adresse. Répondre 404 à une page servie en GET est un mensonge, et le corps
+  // n'est de toute façon pas envoyé (Node l'omet pour HEAD).
+  // Seuls les flux du Direct gardent leur méthode : un HEAD ne doit pas ouvrir
+  // de flux d'événements.
+  if(req.method==='HEAD'&&!path.endsWith('/stream'))req.method='GET';
   // En-têtes de sécurité communs à toutes les réponses. Pas de CSP ni
   // d'X-Frame-Options pour l'instant : le site s'affiche aussi dans un cadre
   // d'aperçu, et ses pages embarquent des scripts en ligne.

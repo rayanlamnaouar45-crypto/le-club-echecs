@@ -346,3 +346,23 @@ test('compression : brotli d’abord, gzip ensuite, clair sinon', async () => {
   const image = await fetch(`${base}/club-hero.jpg`, { headers: gz });
   assert.equal(image.headers.get('content-encoding'), null, 'une JPEG n’est pas recompressée');
 });
+
+test('HEAD : une adresse servie en GET répond pareil, sans corps', async () => {
+  const adresses = ['/', '/lexique', '/club-ui.css', '/pieces-license', '/robots.txt', '/sitemap.xml', '/bibliotheque.json'];
+  for (const adresse of adresses) {
+    const get = await fetch(base + adresse, { headers: { 'Accept-Encoding': 'identity' } });
+    const tete = await fetch(base + adresse, { method: 'HEAD', headers: { 'Accept-Encoding': 'identity' } });
+    assert.equal(tete.status, get.status, `${adresse} : même code que GET`);
+    assert.equal(tete.headers.get('content-type'), get.headers.get('content-type'), `${adresse} : même type`);
+    assert.equal(tete.headers.get('cache-control'), get.headers.get('cache-control'), `${adresse} : même cache`);
+    assert.equal(await tete.text(), '', `${adresse} : pas de corps`);
+    assert.ok(Number(tete.headers.get('content-length') || 0) > 0, `${adresse} : la taille annoncée reste connue`);
+  }
+});
+
+test('HEAD : la page inexistante reste inexistante, et les flux ne s’ouvrent pas', async () => {
+  const absente = await fetch(`${base}/cette-adresse-nexiste-pas`, { method: 'HEAD' });
+  assert.equal(absente.status, 404, 'une adresse inconnue répond 404 en HEAD');
+  const flux = await fetch(`${base}/api/live/xyz/stream`, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+  assert.notEqual(flux.status, 200, 'un HEAD n’ouvre pas de flux d’événements');
+});
