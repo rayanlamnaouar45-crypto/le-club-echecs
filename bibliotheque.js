@@ -583,7 +583,7 @@ function bind() {
     state.page = 1;
     renderList();
   });
-  $('#bib-noted').addEventListener('change', (event) => {
+  $('#bib-only-noted').addEventListener('change', (event) => {
     state.noted = event.target.checked;
     state.page = 1;
     renderList();
@@ -595,7 +595,7 @@ function bind() {
     $('#bib-q').value = '';
     $('#bib-era').value = '';
     $('#bib-result').value = '';
-    $('#bib-noted').checked = false;
+    $('#bib-only-noted').checked = false;
     renderList();
   });
   $('#bib-more').addEventListener('click', () => {
