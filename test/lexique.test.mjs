@@ -41,7 +41,11 @@ test('contenu : chaque entrée est définie, classée et rangée sous sa lettre'
   const { window, document } = boot();
   try {
     const entrees = [...document.querySelectorAll('.lex-term')];
-    assert.ok(entrees.length >= 60, `lexique fourni : ${entrees.length} entrées`);
+    assert.ok(entrees.length >= 84, `lexique fourni : ${entrees.length} entrées`);
+
+    // Le compteur écrit dans la page reste juste sans JavaScript.
+    const compteur = document.querySelector('#lex-count').textContent.trim();
+    assert.equal(compteur, `${entrees.length} termes`, 'le compteur statique annonce le bon total');
 
     const ids = new Set();
     for (const entree of entrees) {
@@ -93,13 +97,22 @@ test('recherche : insensible aux accents, à la casse et aux espaces', () => {
     assert.ok(sansAccent.includes('terme-echec-mat'), '« echec » trouve « Échec et mat »');
     assert.ok(sansAccent.includes('terme-echec-perpetuel'), '« echec » trouve « Échec perpétuel »');
 
-    // Les groupes vidés disparaissent, les autres restent.
+    // Les groupes vidés disparaissent, les autres restent. « Zugzwang » est
+    // aussi cité par le trébuchet : le filtre suit le texte réel.
     taper(window, document, 'zugzwang');
-    assert.equal(visibles(document).length, 1);
-    const restants = [...document.querySelectorAll('.lex-group')].filter((g) => !g.hidden);
-    assert.deepEqual(restants.map((g) => g.id), ['lettre-z']);
+    const attendus = [...document.querySelectorAll('.lex-term')]
+      .filter((entree) => entree.textContent.toLocaleLowerCase('fr').includes('zugzwang'))
+      .map((entree) => entree.querySelector('dt').id);
+    assert.ok(attendus.includes('terme-zugzwang'), 'le terme lui-même est trouvé');
+    assert.deepEqual(visibles(document).map((n) => n.querySelector('dt').id).sort(), attendus.sort());
+    // Restent ouverts les groupes des termes trouvés, et eux seuls.
+    const groupesAttendus = [...new Set(attendus.map((id) =>
+      document.getElementById(id).closest('.lex-group').id))].sort();
+    const restants = [...document.querySelectorAll('.lex-group')].filter((g) => !g.hidden).map((g) => g.id).sort();
+    assert.deepEqual(restants, groupesAttendus);
     const indexVisible = [...document.querySelectorAll('.lex-index a')].filter((a) => !a.hidden);
-    assert.deepEqual(indexVisible.map((a) => a.textContent), ['Z']);
+    assert.deepEqual(indexVisible.map((a) => a.textContent),
+      groupesAttendus.map((id) => id.replace('lettre-', '').toUpperCase()));
   } finally {
     window.close();
   }
@@ -180,7 +193,8 @@ test('clavier : « / » ramène à la recherche, « Échap » la vide', () => {
     assert.equal(document.activeElement, champ, '« / » place le curseur dans la recherche');
 
     taper(window, document, 'zugzwang');
-    assert.equal(visibles(document).length, 1);
+    assert.ok(visibles(document).length >= 1, 'la recherche filtre bien quelque chose');
+    assert.ok(visibles(document).length < document.querySelectorAll('.lex-term').length, 'mais pas tout');
     champ.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     assert.equal(champ.value, '', '« Échap » vide le champ');
     assert.equal(visibles(document).length, document.querySelectorAll('.lex-term').length, 'toutes les entrées reviennent');
