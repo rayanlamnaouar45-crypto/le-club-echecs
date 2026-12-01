@@ -222,3 +222,27 @@ test('découvrabilité : les pages personnelles se déclarent hors index', async
   const html = await (await get('/lexique')).text();
   assert.equal(html.includes('name="robots"'), false, 'une page publique reste indexable');
 });
+
+test('cache : la page se revalide, les ressources se gardent un moment', async () => {
+  const html = await get('/lexique');
+  assert.equal(html.headers.get('cache-control'), 'no-cache', 'le HTML se revalide à chaque visite');
+
+  const attendus = [
+    ['/lexique.css', 'public, max-age=3600'],
+    ['/lexique.js', 'public, max-age=3600'],
+    ['/lexique-boards.mjs', 'public, max-age=3600'],
+    ['/bibliotheque.json', 'public, max-age=600'],
+    ['/club-hero.jpg', 'public, max-age=604800'],
+    ['/favicon.svg', 'public, max-age=604800'],
+    ['/pieces-license', 'public, max-age=3600'],
+  ];
+  for (const [chemin, cache] of attendus) {
+    const reponse = await get(chemin);
+    assert.equal(reponse.status, 200, `${chemin} répond 200`);
+    assert.equal(reponse.headers.get('cache-control'), cache, `${chemin} : ${cache}`);
+  }
+
+  // Une réponse d'API ne se met jamais en cache.
+  const api = await get('/api/rankings/list');
+  assert.match(api.headers.get('cache-control'), /no-store/, 'une réponse d’API ne se garde pas');
+});
