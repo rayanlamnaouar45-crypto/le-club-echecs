@@ -55,11 +55,26 @@ const overview=createClubOverview({pool,auth:ratedUser});
 const compressibles=/^(text\/|application\/(json|xml))/, cacheZippes=new Map();
 // Brotli d'abord : 12 à 19 % de mieux que gzip sur nos fichiers texte.
 const encodageAccepte=req=>{const a=String(req.headers['accept-encoding']||'');return /\bbr\b/.test(a)?'br':/\bgzip\b/.test(a)?'gzip':null;};
-async function envoyerTexte(req,res,{code=200,type,corps,cache,clef}){
+async function envoyerTexte(req,res,{code=200,type,corps,cache,clef,modifie,taille}){
   const brut=Buffer.isBuffer(corps)?corps:Buffer.from(corps),encodage=encodageAccepte(req);
   if(cache)res.setHeader('Cache-Control',cache);
   res.setHeader('Content-Type',type);
   res.setHeader('Vary','Accept-Encoding');
+  // Revalidation : le HTML est servi en no-cache, donc chaque navigation
+  // redemande la page. Sans étiquette, c'est 10 Ko renvoyés pour rien ; avec,
+  // c'est un 304 de quelques octets. L'étiquette dépend de l'encodage : deux
+  // représentations différentes ne doivent pas la partager.
+  let etag=null;
+  if(modifie&&taille){
+    const mp=Math.round(modifie);
+    etag='"'+taille.toString(16)+'-'+mp.toString(16)+(encodage?'-'+encodage:'')+'"';
+    res.setHeader('ETag',etag);
+    res.setHeader('Last-Modified',new Date(mp).toUTCString());
+    const inm=(req.headers['if-none-match']||'').split(',').map(v=>v.trim().replace(/^W\//,''));
+    const ims=Date.parse(req.headers['if-modified-since']||'');
+    const frais=inm.includes(etag.replace(/^W\//,''))||(!inm.some(Boolean)&&Number.isFinite(ims)&&ims>=Math.floor(mp/1000)*1000);
+    if(frais){res.writeHead(304);return res.end();}
+  }
   if(brut.length<1024||!compressibles.test(type)||!encodage){res.writeHead(code,{'Content-Length':brut.length});return res.end(brut);}
   const memo=clef&&clef+':'+encodage;
   let zippe=memo&&cacheZippes.get(memo);
@@ -112,8 +127,8 @@ if(req.method==='GET'&&path==='/stockfish-license'){res.setHeader('Content-Type'
   const fichier=new URL(pages[path],import.meta.url);
   // La date du fichier entre dans la clé : une modification ne sert jamais
   // une version compressée périmée, même sans redémarrer le serveur.
-  const {mtimeMs}=await stat(fichier);
-  return envoyerTexte(req,res,{type,corps:await readFile(fichier),cache,clef:path+':'+Math.round(mtimeMs)});
+  const {mtimeMs,size}=await stat(fichier);
+  return envoyerTexte(req,res,{type,corps:await readFile(fichier),cache,clef:path+':'+Math.round(mtimeMs),modifie:mtimeMs,taille:size});
 }if(req.method!=='POST'||!['/create','/join','/state','/move','/action','/queue'].includes(path)){
     const wantsHtml=(req.headers.accept||'').includes('text/html')&&!path.startsWith('/api/');
     if(wantsHtml){res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(notFoundPage);}

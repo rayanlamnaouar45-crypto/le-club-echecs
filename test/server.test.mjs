@@ -366,3 +366,41 @@ test('HEAD : la page inexistante reste inexistante, et les flux ne s’ouvrent p
   const flux = await fetch(`${base}/api/live/xyz/stream`, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
   assert.notEqual(flux.status, 200, 'un HEAD n’ouvre pas de flux d’événements');
 });
+
+test('revalidation : ETag et Last-Modified donnent un 304 sans corps', async () => {
+  const premier = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(premier.status, 200);
+  const etag = premier.headers.get('etag');
+  const modifie = premier.headers.get('last-modified');
+  assert.ok(etag, 'la page porte une étiquette');
+  assert.ok(modifie, 'la page porte sa date de modification');
+  const corps = await premier.text();
+  assert.ok(corps.includes('lex-board'), 'le contenu est bien servi');
+
+  const revalide = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'identity', 'If-None-Match': etag } });
+  assert.equal(revalide.status, 304, 'même étiquette : 304');
+  assert.equal(await revalide.text(), '', 'un 304 n’a pas de corps');
+  assert.equal(revalide.headers.get('etag'), etag, 'le 304 rappelle l’étiquette');
+
+  const parDate = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'identity', 'If-Modified-Since': modifie } });
+  assert.equal(parDate.status, 304, 'même date : 304');
+
+  const vieux = await fetch(`${base}/lexique`, {
+    headers: { 'Accept-Encoding': 'identity', 'If-Modified-Since': new Date(Date.now() - 86400000 * 30).toUTCString() },
+  });
+  assert.equal(vieux.status, 200, 'date plus ancienne que le fichier : contenu complet');
+});
+
+test('revalidation : l’étiquette distingue les encodages', async () => {
+  const clair = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'identity' } });
+  const comprime = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'br' } });
+  const etiquetteClaire = clair.headers.get('etag');
+  const etiquetteCompressee = comprime.headers.get('etag');
+  assert.notEqual(etiquetteClaire, etiquetteCompressee, 'deux représentations, deux étiquettes');
+  await clair.arrayBuffer();
+  await comprime.arrayBuffer();
+  const revalide = await fetch(`${base}/lexique`, {
+    headers: { 'Accept-Encoding': 'br', 'If-None-Match': etiquetteCompressee },
+  });
+  assert.equal(revalide.status, 304, 'l’étiquette compressée n’est pas servie en clair');
+});
