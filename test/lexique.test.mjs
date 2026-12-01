@@ -142,3 +142,24 @@ test('recherche : un mot inconnu laisse un message clair et rien d’autre', () 
     window.close();
   }
 });
+
+test('mot du jour : un terme défini, relié à sa définition', () => {
+  const { window, document } = boot();
+  try {
+    const carte = document.querySelector('#lex-daily');
+    assert.equal(carte.hidden, false, 'la carte du jour s’affiche');
+    const nom = document.querySelector('#lex-daily-name').textContent.trim();
+    const definition = document.querySelector('#lex-daily-def').textContent.trim();
+    assert.ok(nom.length > 2, `terme du jour : « ${nom} »`);
+    assert.ok(definition.length > 40, 'la définition accompagne le terme');
+
+    const lien = document.querySelector('#lex-daily-link');
+    const cible = lien.getAttribute('href').slice(1);
+    const dt = document.getElementById(cible);
+    assert.ok(dt, `le lien du jour pointe sur ${cible}`);
+    assert.match(dt.textContent, new RegExp(nom.split(' ')[0]), 'le lien mène au terme annoncé');
+    assert.match(lien.getAttribute('aria-label'), /Aller à la définition/);
+  } finally {
+    window.close();
+  }
+});

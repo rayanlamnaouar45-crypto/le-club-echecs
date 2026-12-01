@@ -159,3 +159,16 @@
 @media (prefers-reduced-motion: reduce){
   .lex-chip{transition:none}
 }
+
+.lex-daily{
+  margin:22px 0 0;
+  padding:16px 18px;
+  border:1px solid #644b7f;
+  border-radius:14px;
+  background:linear-gradient(135deg,#241b34,#2d2140);
+}
+.lex-daily .club-kicker{margin:0 0 4px}
+.lex-daily-term{margin:0;font:700 1.22rem/1.25 Georgia,serif}
+.lex-daily-term a{color:#f2e8ff;text-decoration:none;border-bottom:1px solid #7a5aa8}
+.lex-daily-term a:hover{border-bottom-color:#c9a9f7;color:#fff}
+.lex-daily-def{margin:8px 0 0;color:var(--muted);line-height:1.55;font-size:.93rem}
