@@ -102,6 +102,7 @@ Les cosmétiques de progression sont autorisés côté serveur à partir du jour
 - Sur téléphone, les boutons, sélecteurs et champs des pages font au moins 44 px de haut (les cases d’échiquier gardent leur carrure), et les raccourcis de page (entraînement, analyse, clubs) se présentent en pastilles nommées plutôt qu’en liens séparés par des points.
 - La page d’analyse se parcourt au clavier : `←` et `→` reculent ou avancent d’un demi-coup, `Début` et `Fin` vont aux extrémités, `F` retourne l’échiquier. Les flèches restent rendues à la saisie quand le curseur est dans un champ ; l’indice est écrit sous la rangée de navigation.
 - Chaque tableau de données porte un nom (légende réservée aux lecteurs d’écran) et des en-têtes qui indiquent leur portée (`scope`), y compris les deux tableaux construits par le script de bilan et par les clubs.
+- Les 20 pages et la page 404 déclarent la même icône d’onglet (`favicon.svg`, un pion violet servi en `image/svg+xml`).
 - Adresse inconnue : le serveur renvoie une page 404 en français aux navigateurs (et du JSON aux appels d’API), avec les raccourcis du site. Toutes les pages déclarent une couleur de thème pour la barre du navigateur mobile et un message clair si JavaScript est coupé.
 - Chaque page porte un titre au séparateur unique (« · Le Club »), une description, un seul titre de niveau 1 et un lien d’évitement vers le contenu.
 

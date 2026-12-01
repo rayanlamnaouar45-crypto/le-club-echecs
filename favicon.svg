@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Le Club">
+  <rect width="64" height="64" rx="14" fill="#1b1426"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#7a5cc4" stroke-width="3"/>
+  <g fill="#f5effc">
+    <circle cx="32" cy="20" r="7.5"/>
+    <path d="M32 28.5c-8 0-12.5 5.5-12.5 15.5h25C44.5 34 40 28.5 32 28.5Z"/>
+    <rect x="15.5" y="45" width="33" height="6.5" rx="2.5"/>
+  </g>
+</svg>
