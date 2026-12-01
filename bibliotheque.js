@@ -686,6 +686,20 @@ function bind() {
     }
   });
 
+  // « / » ramène à la recherche, « Échap » la vide : le réflexe des lecteurs.
+  const recherche = $('#bib-q');
+  document.addEventListener('keydown', (event) => {
+    const dansUnChamp = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (event.key === '/' && !dansUnChamp && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      recherche?.focus();
+      recherche?.select?.();
+    } else if (event.key === 'Escape' && event.target === recherche && recherche.value) {
+      recherche.value = '';
+      recherche.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+
   window.addEventListener('popstate', route);
 }
 

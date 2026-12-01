@@ -163,3 +163,26 @@ test('mot du jour : un terme défini, relié à sa définition', () => {
     window.close();
   }
 });
+
+test('clavier : « / » ramène à la recherche, « Échap » la vide', () => {
+  const { window, document } = boot();
+  try {
+    const champ = document.querySelector('#lex-q');
+    window.document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: '/', bubbles: true }));
+    assert.equal(document.activeElement, champ, '« / » place le curseur dans la recherche');
+
+    taper(window, document, 'zugzwang');
+    assert.equal(visibles(document).length, 1);
+    champ.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    assert.equal(champ.value, '', '« Échap » vide le champ');
+    assert.equal(visibles(document).length, document.querySelectorAll('.lex-term').length, 'toutes les entrées reviennent');
+
+    // Une barre oblique tapée dans un champ reste une barre oblique.
+    champ.focus();
+    const frappe = new window.KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
+    champ.dispatchEvent(frappe);
+    assert.equal(frappe.defaultPrevented, false, 'le raccourci ne capture pas la frappe dans un champ');
+  } finally {
+    window.close();
+  }
+});
