@@ -23,10 +23,13 @@ n’est pas concerné par cette licence.
 
 Ce fichier est servi en texte brut à l’adresse `/pieces-license` (et sous son
 ancien nom `/library-pieces-license`), pour que l’attribution accompagne les
-pages concernées : le pied de page de `/bibliotheque`, de `/analyse` et de
-`/lexique` y renvoie. Les pages `/`, `/entrainement` et `/parametres` dessinent
-aussi des pièces mais n’ont pas encore de pied de page ; leur crédit reste à
-ajouter le jour où elles en auront un.
+pages concernées. **Six pages dessinent ces pièces et portent le crédit** :
+`/jouer`, `/entrainement`, `/parametres`, `/analyse`, `/bibliotheque` et
+`/lexique`. Un test suit les imports de chaque page jusqu’à `chess-pieces.mjs`
+et refuse qu’une page qui s’en sert n’ait pas de lien vers sa licence.
+
+Les pages `/`, `/direct` et les autres n’affichent que des caractères d’échecs
+(♞, ♛), pris dans la police du système : aucune attribution n’est requise.
 
 Le jeu « Staunty » a été écarté : sa licence (CC BY-NC-SA 4.0) interdit un
 usage commercial.
