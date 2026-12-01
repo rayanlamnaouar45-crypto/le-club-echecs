@@ -210,3 +210,8 @@
 }
 .lex-see a{color:#e0cfff}
 .lex-see a:hover{color:#fff}
+
+/* Sans JavaScript, la grille reste vide : on la retire plutôt que d'afficher
+   douze cadres vides, et le repli .lex-board-alt prend le relais. */
+.lex-board-grid:empty{display:none}
+.lex-board-alt{margin:6px 0 0;color:#c2b2d6;font-size:.86rem;line-height:1.45}
