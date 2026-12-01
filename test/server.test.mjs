@@ -175,3 +175,50 @@ test('crédits : la licence des pièces est servie et reliée depuis les pages c
     assert.match(html, /href="\/pieces-license"/, `${chemin} crédite la licence des pièces`);
   }
 });
+
+test('découvrabilité : robots.txt et sitemap.xml décrivent le site réel', async () => {
+  const robots = await get('/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get('content-type'), /text\/plain; charset=utf-8/);
+  assert.match(robots.headers.get('cache-control'), /public/, 'le robots.txt se met en cache');
+  const regles = await robots.text();
+  assert.match(regles, /^User-agent: \*$/m);
+  assert.match(regles, /^Allow: \/$/m);
+  assert.match(regles, /^Disallow: \/api\/$/m);
+  assert.match(regles, /^Disallow: \/compte$/m, 'les pages personnelles restent hors index');
+  assert.match(regles, new RegExp(`^Sitemap: ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\.xml$`, 'm'),
+    'le sitemap est annoncé à l’adresse où on l’a demandé');
+
+  const sitemap = await get('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /application\/xml; charset=utf-8/);
+  const xml = await sitemap.text();
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(xml, /<\/urlset>\s*$/);
+
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((trouve) => trouve[1]);
+  assert.ok(locs.length >= 18, `adresses annoncées : ${locs.length}`);
+  assert.ok(locs.every((url) => url.startsWith(`${base}/`)), 'chaque adresse est absolue et sur ce serveur');
+  assert.ok(locs.some((url) => url === `${base}/lexique`), 'le lexique est annoncé');
+  for (const privee of ['/compte', '/parametres', '/salon']) {
+    assert.equal(locs.some((url) => url === `${base}${privee}`), false, `${privee} n’est pas annoncée`);
+  }
+  assert.ok([...xml.matchAll(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)].length === locs.length,
+    'chaque adresse porte sa date de dernière modification');
+
+  // Le sitemap ne doit annoncer que des pages qui répondent vraiment.
+  for (const url of locs) {
+    const reponse = await get(url.slice(base.length));
+    assert.equal(reponse.status, 200, `${url} répond 200`);
+  }
+});
+
+test('découvrabilité : les pages personnelles se déclarent hors index', async () => {
+  for (const chemin of ['/compte', '/parametres', '/salon']) {
+    const html = await (await get(chemin)).text();
+    assert.match(html, /<meta name="robots" content="noindex">/, `${chemin} se met hors index`);
+  }
+  const html = await (await get('/lexique')).text();
+  assert.equal(html.includes('name="robots"'), false, 'une page publique reste indexable');
+});
