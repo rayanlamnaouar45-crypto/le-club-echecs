@@ -510,3 +510,37 @@ test('vérification de propriété : le fichier Google est servi tel quel', asyn
   assert.equal(absent.status, 404, 'fichier absent : 404');
   await absent.arrayBuffer();
 });
+
+test('sitemap : les adresses annoncées suivent le domaine et le protocole publics', async () => {
+  // `fetch` interdit de fixer l'en-tête Host : on passe par http.request, qui
+  // permet de simuler exactement ce que voit le serveur derrière un proxy.
+  const { request } = await import('node:http');
+  const interroger = (entetes) =>
+    new Promise((resolve, reject) => {
+      const requete = request({ host: '127.0.0.1', port, path: '/sitemap.xml', headers: entetes }, (reponse) => {
+        let corps = '';
+        reponse.setEncoding('utf8');
+        reponse.on('data', (morceau) => (corps += morceau));
+        reponse.on('end', () => resolve({ status: reponse.statusCode, corps }));
+      });
+      requete.on('error', reject);
+      requete.end();
+    });
+  const adresses = (corps) => [...corps.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  // Hôte public, sans en-tête de proxy : le TLS est terminé en amont, le
+  // sitemap doit annoncer https, sinon les moteurs refusent les adresses.
+  const public_ = await interroger({ Host: 'exemple-club.test' });
+  assert.equal(public_.status, 200);
+  const locs = adresses(public_.corps);
+  assert.equal(locs.length, 18, `adresses annoncées : ${locs.length}`);
+  for (const loc of locs) assert.match(loc, /^https:\/\/exemple-club\.test\//, `adresse ${loc}`);
+
+  // L'en-tête du proxy fait foi quand il est présent.
+  const proxifie = await interroger({ Host: 'exemple-club.test', 'X-Forwarded-Proto': 'https' });
+  assert.match(proxifie.corps, /<loc>https:\/\/exemple-club\.test\//, 'en-tête de proxy respecté');
+
+  // En local, on reste en http : c'est ce que sert le serveur de test.
+  const local = await interroger({ Host: `127.0.0.1:${port}` });
+  assert.match(local.corps, new RegExp(`<loc>http://127\\.0\\.0\\.1:${port}/`), 'local : http conservé');
+});
