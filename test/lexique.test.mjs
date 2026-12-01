@@ -209,7 +209,7 @@ test('positions : chaque figure est une FEN valide, dessinée avec le sprite', (
   const { window, document } = boot();
   try {
     const figures = [...document.querySelectorAll('figure.lex-board')];
-    assert.ok(figures.length >= 9, `figures fournies : ${figures.length}`);
+    assert.ok(figures.length >= 12, `figures fournies : ${figures.length}`);
 
     for (const figure of figures) {
       const cases = echiquiers.casesDepuisFen(figure.dataset.fen);
@@ -363,6 +363,39 @@ test('recherche : les légendes des positions sont cherchables aussi', () => {
       '« cochons » mène à la septième rangée');
     assert.equal(visibles.every((t) => t.textContent.toLocaleLowerCase('fr').includes('cochon')), true,
       'chaque terme affiché contient bien le mot');
+  } finally {
+    window.close();
+  }
+});
+
+test('positions : les trois pions sont bien isolé, doublés et passé', () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+    const pions = (id, color) => echiquiers.casesDepuisFen(fens.get(id))
+      .filter((c) => c.piece?.type === 'p' && c.piece.color === color);
+
+    // Isolé : un pion sur d, et rien sur c ni e.
+    const isole = pions('terme-isole', 'w');
+    assert.deepEqual(isole.map((c) => c.square).sort(), ['b2', 'd4', 'f2']);
+    assert.equal(isole.some((c) => 'ce'.includes(c.square[0])), false,
+      'aucun pion blanc sur c ni e : le d4 est isolé');
+
+    // Doublés : deux pions blancs sur la même colonne, sans voisin.
+    const doubles = pions('terme-doubles', 'w');
+    assert.deepEqual(doubles.map((c) => c.square).sort(), ['d2', 'd3'], 'deux pions sur la colonne d');
+    assert.equal(new Set(doubles.map((c) => c.square[0])).size, 1, 'une seule colonne');
+
+    // Passé : aucun pion noir devant, ni sur la colonne ni sur les voisines.
+    const passe = pions('terme-pion-passe', 'w')[0];
+    assert.equal(passe.square, 'd5');
+    const bloqueurs = pions('terme-pion-passe', 'b')
+      .filter((c) => 'cde'.includes(c.square[0]) && Number(c.square[1]) > 5);
+    assert.deepEqual(bloqueurs, [], 'rien ne peut arrêter le pion passé');
+    assert.ok(pions('terme-pion-passe', 'b').length > 0, 'il reste bien des pions noirs ailleurs');
   } finally {
     window.close();
   }
