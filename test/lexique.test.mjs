@@ -20,9 +20,10 @@ const script = (await readFile(new URL('lexique.js', root), 'utf8'))
 
 const familles = new Set(['tactique', 'strategie', 'ouvertures', 'finales', 'regles', 'competition']);
 
-const boot = () => {
+const boot = (options = {}) => {
   const { window } = new JSDOM(html, { url: 'https://leclub.test/lexique', runScripts: 'outside-only' });
   window.__lexiqueBoards = echiquiers;
+  if (options.now) window.Date.now = () => options.now;
   window.eval(script);
   return { window, document: window.document };
 };
@@ -208,7 +209,7 @@ test('positions : chaque figure est une FEN valide, dessinée avec le sprite', (
   const { window, document } = boot();
   try {
     const figures = [...document.querySelectorAll('figure.lex-board')];
-    assert.ok(figures.length >= 6, `figures fournies : ${figures.length}`);
+    assert.ok(figures.length >= 9, `figures fournies : ${figures.length}`);
 
     for (const figure of figures) {
       const cases = echiquiers.casesDepuisFen(figure.dataset.fen);
@@ -290,6 +291,78 @@ test('positions : ce que raconte la légende est vrai sur l’échiquier', () =>
     const opposition = new Chess(fens.get('terme-opposition'));
     assert.equal(opposition.isCheckmate(), false);
     assert.ok(opposition.moves().length > 0);
+  } finally {
+    window.close();
+  }
+});
+
+test('positions : batterie, promotion et septième rangée disent vrai', () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+
+    // Promotion : le pion peut devenir les quatre pièces.
+    const promos = new Chess(fens.get('terme-promotion')).moves()
+      .filter((coup) => coup.startsWith('g8='))
+      .map((coup) => coup[3])
+      .sort();
+    assert.deepEqual(promos, ['B', 'N', 'Q', 'R'], 'les quatre promotions sont proposées');
+
+    // Batterie : la tour tape le pion, la dame attend derrière sur la colonne.
+    const batterie = new Chess(fens.get('terme-batterie'));
+    assert.ok(batterie.moves().includes('Rxd7'), 'la tour peut prendre le pion');
+    const colonneD = echiquiers.casesDepuisFen(fens.get('terme-batterie'))
+      .filter((c) => c.square.startsWith('d') && c.piece);
+    assert.deepEqual(colonneD.map((c) => `${c.square}:${c.piece.color}${c.piece.type}`), ['d7:bp', 'd3:wr', 'd1:wq'],
+      'sur la colonne d : le pion, la tour, puis la dame');
+
+    // Septième rangée : les deux tours blanches y sont bien.
+    const tours = echiquiers.casesDepuisFen(fens.get('terme-septieme'))
+      .filter((c) => c.piece?.type === 'r' && c.piece.color === 'w')
+      .map((c) => c.square)
+      .sort();
+    assert.deepEqual(tours, ['a7', 'h7'], 'les tours sont en a7 et h7');
+  } finally {
+    window.close();
+  }
+});
+
+test('mot du jour : la définition reste du texte, la légende de la position non', () => {
+  // On force la date pour tomber sur un terme illustré par une position.
+  const sonde = new JSDOM(html);
+  const termes = [...sonde.window.document.querySelectorAll('.lex-term')];
+  const index = termes.findIndex((terme) => terme.querySelector('dt#terme-batterie'));
+  sonde.window.close();
+  assert.ok(index >= 0, 'la batterie est dans le lexique');
+
+  const jour = index + termes.length * 1000;
+  const { window, document } = boot({ now: jour * 86_400_000 + 1000 });
+  try {
+    assert.equal(document.querySelector('#lex-daily').hidden, false, 'la carte est affichée');
+    assert.equal(document.querySelector('#lex-daily-name').textContent, 'Batterie');
+    const definition = document.querySelector('#lex-daily-def').textContent;
+    assert.ok(definition.startsWith('Deux pièces alignées'), definition.slice(0, 40));
+    assert.equal(definition.includes('attend derrière'), false,
+      'la légende de l’échiquier ne se retrouve pas dans la carte du jour');
+    assert.ok(definition.length < 320, 'la carte reste courte');
+  } finally {
+    window.close();
+  }
+});
+
+test('recherche : les légendes des positions sont cherchables aussi', () => {
+  const { window, document } = boot();
+  try {
+    taper(window, document, 'cochons');
+    const visibles = [...document.querySelectorAll('.lex-term')].filter((t) => !t.classList.contains('lex-hidden'));
+    assert.ok(visibles.length >= 1, 'la recherche trouve au moins un terme');
+    assert.ok(visibles.some((t) => t.querySelector('dt').id === 'terme-septieme'),
+      '« cochons » mène à la septième rangée');
+    assert.equal(visibles.every((t) => t.textContent.toLocaleLowerCase('fr').includes('cochon')), true,
+      'chaque terme affiché contient bien le mot');
   } finally {
     window.close();
   }
