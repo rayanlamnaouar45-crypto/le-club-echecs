@@ -1,0 +1,12 @@
+# Ce qui ne sert pas dans l'image : outils de développement, tests, historique.
+# Les pages, modules, données et licences restent : ils sont lus à l'exécution.
+.git
+.github
+.arena
+node_modules
+test
+tools
+Dockerfile
+.dockerignore
+render.yaml
+*.log

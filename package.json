@@ -11,7 +11,7 @@
     "build:bibliotheque": "node tools/build-bibliotheque.mjs",
     "verify:training": "node verify-training.mjs",
     "test:sons": "node --test test/board-sound.test.mjs",
-    "test": "node --test test/board-sound.test.mjs test/board-prefs.test.mjs test/pieces.test.mjs test/bibliotheque.test.mjs test/jouer.test.mjs test/analyse.test.mjs test/palette.test.mjs test/lexique.test.mjs test/server.test.mjs test/ui.test.mjs",
+    "test": "node --test test/board-sound.test.mjs test/board-prefs.test.mjs test/pieces.test.mjs test/bibliotheque.test.mjs test/jouer.test.mjs test/analyse.test.mjs test/palette.test.mjs test/lexique.test.mjs test/server.test.mjs test/ui.test.mjs test/docker.test.mjs",
     "test:prefs": "node --test test/board-prefs.test.mjs",
     "test:jouer": "node --test test/jouer.test.mjs",
     "test:pieces": "node --test test/pieces.test.mjs",
@@ -19,7 +19,8 @@
     "test:analyse": "node --test test/analyse.test.mjs",
     "test:palette": "node --test test/palette.test.mjs",
     "test:serveur": "node --test test/server.test.mjs",
-    "test:lexique": "node --test test/lexique.test.mjs"
+    "test:lexique": "node --test test/lexique.test.mjs",
+    "test:image": "node --test test/docker.test.mjs"
   },
   "dependencies": {
     "pg": "^8.16.3",

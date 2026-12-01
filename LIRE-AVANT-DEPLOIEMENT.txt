@@ -17,4 +17,10 @@ bibliotheque.json, versionné dans le dépôt, et la page le lit directement.
    immédiatement. Si la liste reste vide, vérifie que bibliotheque.json a bien été poussé et que
    l’onglet réseau du navigateur le charge sans erreur.
 
+4. L’image Docker (Dockerfile) copie tout le dépôt et laisse de côté ce qui ne sert pas à
+   l’exécution (tests, outils, historique) : voir .dockerignore. Le serveur lit ses pages et ses
+   modules à l’exécution, donc une liste de fichiers écrite à la main finit toujours par être en
+   retard — c’est ce qui était arrivé, et l’image ne démarrait pas. Trois tests vérifient désormais
+   que tout module importé et toute page servie restent présents dans l’image.
+
 Aucun mot de passe, jeton ou fichier .env ne doit être ajouté au dépôt.
