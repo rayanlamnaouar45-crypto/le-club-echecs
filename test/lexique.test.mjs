@@ -186,3 +186,13 @@ test('clavier : « / » ramène à la recherche, « Échap » la vide', () => {
     window.close();
   }
 });
+
+test('accueil : le lexique est accessible depuis les tuiles de progression', async () => {
+  const accueil = await readFile(new URL('home.html', root), 'utf8');
+  const tuile = /<a class="lobby-tile" href="\/lexique">[\s\S]*?<h3>([^<]+)<\/h3>/.exec(accueil);
+  assert.ok(tuile, 'une tuile mène au lexique');
+  assert.match(tuile[1], /lexique/i);
+  const css = await readFile(new URL('club-atmosphere.css', root), 'utf8');
+  assert.match(css, /lobby-tiles>\.lobby-tile:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/,
+    'une tuile seule en dernière ligne occupe la largeur');
+});
