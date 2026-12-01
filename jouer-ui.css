@@ -1,0 +1,168 @@
+/* Interface de la page « Jouer » — palette et jetons du site (club-atmosphere.css).
+   Les sélecteurs sont volontairement préfixés pour l'emporter sur les feuilles
+   générales sans recourir à !important. */
+
+html body main#contenu .layout{grid-template-columns:minmax(0,560px) minmax(258px,380px);gap:24px;align-items:start;justify-content:start}
+html body main#contenu .board-column{display:grid;gap:12px;align-content:start;min-width:0}
+html body main#contenu .board-shell{display:grid;gap:10px;min-width:0}
+html body main#contenu .board-shell #board{width:100%;max-width:none}
+html body main#contenu .layout .board-actions{display:flex;justify-content:flex-end;margin:0}
+html body main#contenu .layout .board-actions .action{min-height:44px;min-width:190px;font-size:14px}
+
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- horloges ---------- */
+html body main#contenu .layout #clocks{gap:10px;margin:0}
+html body main#contenu .layout #clocks:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
+html body main#contenu .layout .clock{position:relative;display:grid;gap:3px;padding:9px 13px 13px;border-radius:12px;background:var(--surface,#251d34);border:1px solid var(--line,#3c304c);overflow:hidden;transition:border-color .16s ease,background-color .16s ease}
+html body main#contenu .layout .clock-label{display:flex;align-items:center;gap:7px;font:700 10px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,#b8aec8)}
+html body main#contenu .layout .clock-dot{width:9px;height:9px;border-radius:50%;background:#fbf4ff;box-shadow:inset 0 0 0 1px #00000040}
+html body main#contenu .layout .clock[data-side=b] .clock-dot{background:#2a2038;box-shadow:inset 0 0 0 1px #ffffff5c}
+html body main#contenu .layout .clock-time{font:700 25px/1.15 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#f6f0ff;font-variant-numeric:tabular-nums}
+html body main#contenu .layout .clock-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#2f2542}
+html body main#contenu .layout .clock-bar i{display:block;height:100%;width:100%;background:#7b62a8;transition:width .25s linear,background-color .25s ease}
+html body main#contenu .layout .clock.active{background:#312448;border-color:var(--accent,#b688fa);box-shadow:0 0 0 1px #b688fa33}
+html body main#contenu .layout .clock.active .clock-label{color:#e6d5ff}
+html body main#contenu .layout .clock.active .clock-bar i{background:var(--accent,#b688fa)}
+html body main#contenu .layout .clock.low .clock-time{color:#f7cf91}
+html body main#contenu .layout .clock.low .clock-bar i{background:#dda94f}
+html body main#contenu .layout .clock.critical{background:#35202a;border-color:#a45559}
+html body main#contenu .layout .clock.critical .clock-time{color:#ffab9d}
+html body main#contenu .layout .clock.critical .clock-bar i{background:#e0685e}
+
+/* ---------- barre d'outils sous l'échiquier ---------- */
+html body main#contenu .layout .board-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+html body main#contenu .layout .tool{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border-radius:11px;border:1px solid #4a3a5d;background:var(--surface,#251d34);color:#ece2f8;font:650 11.5px/1 system-ui;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,transform .1s ease}
+html body main#contenu .layout .tool:hover{background:#31253f;border-color:#6b5285}
+html body main#contenu .layout .tool:active{transform:translateY(1px)}
+html body main#contenu .layout .tool[aria-pressed=false]{color:#a99fbb}
+html body main#contenu .layout .tool .icon-glyph{font-size:16px;line-height:1}
+html body main#contenu .layout .tool .tool-label{letter-spacing:.01em}
+html body main#contenu .layout .tool:disabled{opacity:.42;cursor:default}
+html body main#contenu .layout :is(.tool,button.action,summary,select):focus-visible{outline:2px solid #ddc0ff;outline-offset:2px}
+html body main#contenu .layout #hint-text{margin:0;padding:10px 12px;border-radius:10px;background:#2a2040;border:1px solid #57406f;color:#f0e5ff;font-size:13.5px}
+
+/* ---------- colonne latérale ---------- */
+html body main#contenu .layout>aside.game-side{display:grid;gap:14px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;min-width:0}
+html body main#contenu .layout .panel{background:#1e182c;border:1px solid #413352;border-radius:16px;padding:16px;box-shadow:0 9px 30px #0a071333}
+html body main#contenu .layout .panel .panel-title{margin:0;font:700 10.5px/1 system-ui;letter-spacing:.17em;text-transform:uppercase;color:var(--gold,#d9c1ff)}
+html body main#contenu .layout .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+html body main#contenu .layout .ply-badge{font:700 11.5px/1 system-ui;color:#21152e;background:var(--gold,#d9c1ff);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
+html body main#contenu .layout .ply-badge:empty{display:none}
+html body main#contenu .layout #status{margin:12px 0 10px;display:flex;align-items:flex-start;gap:10px;font:600 19px/1.32 Georgia,serif;color:var(--ink,#f5effc);letter-spacing:-.01em}
+html body main#contenu .layout #status::before{content:'';flex:0 0 auto;margin-top:5px;width:13px;height:13px;border-radius:50%;background:#fbf4ff;box-shadow:inset 0 0 0 1px #00000045,0 0 0 4px #ffffff14}
+html body main#contenu .layout #status[data-turn=b]::before{background:#2a2038;box-shadow:inset 0 0 0 1px #ffffff70,0 0 0 4px #ffffff0f}
+html body main#contenu .layout #status[data-check=true]::before{background:#e0685e;box-shadow:0 0 0 4px #e0685e3d}
+@keyframes club-wait{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.86)}}
+html body main#contenu .layout #status[data-thinking=true]::before{animation:club-wait 1.6s ease-in-out infinite}
+
+/* ---------- réglages ---------- */
+html body main#contenu .layout :is(.club-setup,.club-utilities){margin:0;padding:0;border:0}
+html body main#contenu .layout :is(.club-setup,.club-utilities)>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;margin:0;font:700 10.5px/1.3 system-ui;letter-spacing:.17em;text-transform:uppercase;color:var(--gold,#d9c1ff)}
+html body main#contenu .layout :is(.club-setup,.club-utilities)>summary::-webkit-details-marker{display:none}
+html body main#contenu .layout :is(.club-setup,.club-utilities)>summary::after{content:'▾';font-size:11px;color:#9b8cb5;transition:transform .16s ease}
+html body main#contenu .layout :is(.club-setup,.club-utilities)[open]>summary{margin-bottom:14px}
+html body main#contenu .layout :is(.club-setup,.club-utilities)[open]>summary::after{transform:rotate(180deg)}
+html body main#contenu .layout .fields{display:grid;gap:12px}
+html body main#contenu .layout .field{display:grid;gap:6px;min-width:0}
+html body main#contenu .layout .field label{color:var(--muted,#b8aec8);font:700 10px/1 system-ui;letter-spacing:.15em;text-transform:uppercase}
+html body main#contenu .layout select{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;margin:0;height:40px;padding:0 34px 0 12px;background-color:#171221;border:1px solid #554269;border-radius:10px;color:#f3ecfd;font:500 14px system-ui;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b8aec8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;transition:border-color .14s ease}
+html body main#contenu .layout select:hover{border-color:#6d5288}
+
+/* ---------- historique ---------- */
+html body main#contenu .layout #history{list-style:none;margin:0;padding:0;max-height:250px;min-height:0;overflow:auto;display:grid;gap:2px;color:var(--ink,#f5effc);font-variant-numeric:tabular-nums;scrollbar-width:thin;scrollbar-color:#5b4870 transparent}
+html body main#contenu .layout #history li{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;padding:2px 4px;border-radius:8px}
+html body main#contenu .layout #history li:nth-child(odd){background:#ffffff07}
+html body main#contenu .layout #history .num{font:600 11.5px system-ui;color:#9b8cb5;text-align:right;padding-right:3px}
+html body main#contenu .layout #history button{margin:0;padding:5px 8px;border-radius:7px;border:0;background:none;color:#f2eafd;font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;cursor:pointer}
+html body main#contenu .layout #history button:hover{background:#35284a;color:#fff}
+html body main#contenu .layout #history button[aria-current=true]{background:var(--accent,#b688fa);color:#21152e}
+html body main#contenu .layout #history:empty::after{content:'Aucun coup pour l’instant.';display:block;padding:6px 2px;color:#9b8cb5;font-size:13px}
+html body main#contenu .layout .review{border-top:1px solid #3c304c;margin-top:12px;padding:12px 0 0}
+html body main#contenu .layout .review label{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 10px/1 system-ui;letter-spacing:.15em;text-transform:uppercase;color:var(--muted,#b8aec8)}
+html body main#contenu .layout #review{width:100%;margin:10px 0 12px;height:24px;accent-color:var(--accent,#b688fa)}
+html body main#contenu .layout #review:disabled{opacity:.4}
+
+/* ---------- matériel et prises ---------- */
+html body main#contenu .layout .material{margin:0 0 8px;font-size:13px;color:var(--gold,#d9c1ff)}
+html body main#contenu .layout .material:empty{display:none}
+html body main#contenu .layout #captures{margin:0;padding:0;background:none;display:grid;gap:5px;font-size:12.5px;color:#cbbfd8;line-height:1.5}
+html body main#contenu .layout #captures>div{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+html body main#contenu .layout #captures .cap-label{color:#a294b8}
+
+/* ---------- boutons et rangées d'actions ---------- */
+html body main#contenu .layout button.action{min-height:40px;padding:0 13px;border-radius:9px;font:650 13.5px system-ui;letter-spacing:.005em}
+html body main#contenu .layout button.action:active{transform:translateY(1px)}
+html body main#contenu .layout button.action.secondary{background:#2c223d;border:1px solid #55406e;color:#eee2fb}
+html body main#contenu .layout button.action.secondary:hover{background:#3a2c50;border-color:#6f548c}
+html body main#contenu .layout button.action:disabled{opacity:.4;filter:none}
+html body main#contenu .layout .panel .actions{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+html body main#contenu .layout .panel .actions>button.action{flex:1 1 44%;min-width:0}
+html body main#contenu .layout .review .actions{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:8px}
+html body main#contenu .layout .review #prev,html body main#contenu .layout .review #next{padding:0;font-size:16px;line-height:1}
+html body main#contenu .layout .review #live{grid-column:3/4}
+html body main#contenu .layout .review #analyze{grid-column:1/3}
+html body main#contenu .layout .review #stockfish{grid-column:3/4}
+html body main#contenu .layout #bot-current,html body main#contenu .layout #challenge{display:grid;gap:10px;margin:12px 0 0}
+html body main#contenu .layout :is(#bot-current,#challenge):not([hidden]){padding:12px;border-radius:12px;border:1px solid #4d3a63;background:#251d34}
+html body main#contenu .layout :is(#bot-current,#challenge)[hidden]{display:none}
+html body main#contenu .layout :is(#bot-current,#challenge) p{margin:0;font-size:12.5px;color:#c6b8d8}
+html body main#contenu .layout :is(#bot-current,#challenge) p:empty{display:none}
+html body main#contenu .layout #bot-identity{font:700 13px system-ui;color:#f2e8fd;letter-spacing:.01em}
+html body main#contenu .layout :is(#bot-evaluation,#analysis-result,#import-status){margin:0;font-size:12.5px;color:#d9c1ff}
+
+/* ---------- dialogues ---------- */
+html body dialog{width:min(94vw,440px);max-height:min(86vh,640px);overflow:auto;padding:22px;border-radius:16px;border:1px solid #644b7f;background:#231a32;color:var(--ink,#f5effc);box-shadow:0 30px 60px -30px #000000e6}
+html body dialog h2{margin:0 0 14px;font:600 21px/1.25 Georgia,serif;color:#fbf4ff;letter-spacing:-.02em}
+html body dialog p{margin:0 0 14px;color:#c9bcd9;font-size:14px;line-height:1.55}
+html body dialog .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+html body dialog::backdrop{background:#0b0617cc}
+
+/* ---------- dialogues propres à la page ---------- */
+html body dialog :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select){background:#171221;border:1px solid #554269;border-radius:10px;color:#f3ecfd;font:500 14px system-ui;min-height:38px;max-width:100%}
+html body dialog select{-webkit-appearance:none;appearance:none;height:40px;padding:0 32px 0 11px;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b8aec8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+html body dialog :is(input,select):focus-visible{outline:2px solid #ddc0ff;outline-offset:2px}
+html body dialog form{margin:0}
+html body dialog input[type=range]{accent-color:var(--accent,#b688fa)}
+html body dialog .eyebrow{margin:14px 0 6px}
+
+html body dialog.bot-modal{background:#231a32;border-color:#644b7f;color:var(--ink,#f5effc)}
+html body dialog.bot-modal :is(h2,strong){color:#fbf4ff}
+html body dialog.bot-modal .club-kicker{color:var(--gold,#d9c1ff)}
+html body dialog.bot-modal :is(.bot-cards button,.bot-fields input,.bot-fields select,input,select){border-color:#554269;background:#1d1729;color:#f3ecfd}
+html body dialog.bot-modal .bot-cards button:hover{border-color:#8a6bb0;background:#2b2138}
+html body dialog.bot-modal .bot-cards button[aria-pressed=true]{border-color:var(--accent,#b688fa);box-shadow:inset 0 0 0 1px #b688fa;background:#312448}
+html body dialog.bot-modal .bot-cards button>span{color:#d9c1ff}
+html body dialog.bot-modal :is(p,li,summary){color:#c9bcd9}
+
+html body dialog .promo-actions{gap:10px}
+html body dialog .promo-choice{background:#251d34;border:2px solid #4a3a5d;border-radius:12px;color:#f2eafd;padding:10px 6px}
+html body dialog .promo-choice:hover,html body dialog .promo-choice:focus-visible{background:#33254a;border-color:var(--accent,#b688fa);transform:translateY(-1px)}
+html body dialog .promo-choice span{font-size:32px;line-height:1}
+html body dialog .promo-choice .piece{width:34px;height:34px}
+
+/* ---------- petits écrans ---------- */
+@media(max-width:860px){
+  html body main#contenu .layout{grid-template-columns:1fr;gap:16px;justify-content:stretch}
+  html body main#contenu .layout .panel{padding:14px}
+  html body main#contenu .layout .board-actions .action{width:100%;min-width:0}
+  html body main#contenu .layout :is(#bot-current,#challenge):not([hidden]){padding:11px}
+  html body main#contenu .layout #history{max-height:190px}
+  html body main#contenu .layout .review .actions{grid-template-columns:44px 44px minmax(0,1fr)}
+  html body dialog{width:min(94vw,420px);padding:18px}
+}
+@media(min-width:861px){
+  html body main#contenu .layout>aside.game-side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin;scrollbar-color:#5b4870 transparent;overscroll-behavior:contain}
+}
+
+@media (prefers-reduced-motion: reduce){
+  html body main#contenu .layout :is(.clock,.clock-bar i,.tool,button.action,summary::after){transition:none}
+  html body main#contenu .layout #status[data-thinking=true]::before{animation:none}
+}
+
+@media print{
+  .club-nav,html body main#contenu .eyebrow,html body main#contenu .board-toolbar,html body main#contenu .board-actions,html body main#contenu .layout .panel:not(:nth-of-type(3)),.skip-link{display:none!important}
+  html body main#contenu .layout{grid-template-columns:1fr}
+  html body main#contenu .layout .panel{background:none;border:0;box-shadow:none}
+  body{background:#fff;color:#000}
+}
