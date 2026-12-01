@@ -604,7 +604,27 @@
 }
 
 .bib-board .sq.mark {
+  background-image: linear-gradient(#d6a84b26, #d6a84b26);
   box-shadow: inset 0 0 0 3px #d6a84b;
+}
+
+.bib-board .sq:focus-visible {
+  outline: 3px solid #f0d79a;
+  outline-offset: -4px;
+}
+
+.bib-piece {
+  display: inline-block;
+  will-change: transform;
+}
+
+.bib-controls #sound-toggle {
+  min-width: 42px;
+}
+
+.bib-controls #sound-toggle[aria-pressed='true'] {
+  border-color: #d6a84b;
+  color: #f4dfa6;
 }
 
 .bib-controls {

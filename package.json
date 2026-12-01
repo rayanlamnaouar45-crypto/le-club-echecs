@@ -9,7 +9,11 @@
     "start": "node online.mjs",
     "test:bibliotheque": "node --test test/bibliotheque.test.mjs",
     "build:bibliotheque": "node tools/build-bibliotheque.mjs",
-    "verify:training": "node verify-training.mjs"
+    "verify:training": "node verify-training.mjs",
+    "test:sons": "node --test test/board-sound.test.mjs",
+    "test": "node --test test/board-sound.test.mjs test/board-prefs.test.mjs test/bibliotheque.test.mjs test/jouer.test.mjs",
+    "test:prefs": "node --test test/board-prefs.test.mjs",
+    "test:jouer": "node --test test/jouer.test.mjs"
   },
   "dependencies": {
     "pg": "^8.16.3",

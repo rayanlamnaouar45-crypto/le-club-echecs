@@ -12,10 +12,19 @@ import { guides as portraits, dossiers as portraitDossiers } from '../editorial.
 const root = new URL('..', import.meta.url);
 const data = JSON.parse(await readFile(new URL('bibliotheque.json', root), 'utf8'));
 const page = await readFile(new URL('bibliotheque.html', root), 'utf8');
-const script = (await readFile(new URL('bibliotheque.js', root), 'utf8')).replace(
-  "import { Chess } from '/chess.js';",
-  'const Chess = window.Chess;'
-);
+const soundImport = `import {
+  announce as announceSound,
+  play as playSound,
+  isEnabled as soundOn,
+  unlock as unlockSound,
+  toggle as toggleBoardSound,
+} from '/board-sound.mjs';`;
+const script = (await readFile(new URL('bibliotheque.js', root), 'utf8'))
+  .replace("import { Chess } from '/chess.js';", 'const Chess = window.Chess;')
+  .replace(
+    soundImport,
+    'const { announce: announceSound, play: playSound, isEnabled: soundOn, unlock: unlockSound, toggle: toggleBoardSound } = window.__boardSound;'
+  );
 
 const byId = new Map(data.games.map((game) => [game.id, game]));
 
@@ -93,6 +102,18 @@ async function boot(search = '') {
   });
   const { window } = dom;
   window.Chess = Chess;
+  window.__soundLog = [];
+  window.__boardSound = {
+    announce(move) {
+      window.__soundLog.push(move?.captured ? 'capture' : 'move');
+    },
+    play(kind) {
+      window.__soundLog.push(kind);
+    },
+    isEnabled: () => true,
+    unlock() {},
+    toggle: () => true,
+  };
   window.fetch = async () => ({ ok: true, json: async () => data });
   window.HTMLElement.prototype.scrollIntoView = () => {};
   window.scrollTo = () => {};
@@ -145,14 +166,20 @@ test('lecteur : ouverture, navigation et commentaire de position', async () => {
   assert.equal(document.querySelector('#vue-lecteur').hidden, false);
   assert.match(document.querySelector('#lecteur-titre').textContent, /Anderssen.*Kieseritzky/);
   assert.equal(document.querySelectorAll('#board .sq').length, 64);
+  assert.equal(document.querySelectorAll('#board button.sq[data-square]').length, 64, 'les cases sont des boutons nommés');
   assert.equal(document.querySelectorAll('#board .sq.mark').length, 0);
   assert.equal(document.querySelector('#dossier-title').textContent, 'L’Immortelle');
   assert.equal(document.querySelectorAll('#moves button').length, 45);
   assert.equal(document.querySelector('#ply-label').textContent, '0 / 45');
 
+  const sounds = () => window.__soundLog.length;
+  const before = sounds();
   click(window, document.querySelector('#ply-next'));
   assert.equal(document.querySelector('#ply-label').textContent, '1 / 45');
   assert.equal(document.querySelectorAll('#board .sq.mark').length, 2);
+  assert.equal(sounds(), before + 1, 'un demi-coup joue un son');
+  assert.equal(window.__soundLog.at(-1), 'move');
+  assert.equal(document.querySelector('#sound-toggle').getAttribute('aria-pressed'), 'true');
 
   click(window, document.querySelector('#ply-last'));
   assert.equal(document.querySelector('#ply-label').textContent, '45 / 45');

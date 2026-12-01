@@ -6,6 +6,13 @@
  * chess.js pour dessiner l'échiquier et vérifier la légalité des coups.
  */
 import { Chess } from '/chess.js';
+import {
+  announce as announceSound,
+  play as playSound,
+  isEnabled as soundOn,
+  unlock as unlockSound,
+  toggle as toggleBoardSound,
+} from '/board-sound.mjs';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -316,7 +323,10 @@ function drawBoard() {
   }
   board.replaceChildren(
     ...squares.map(({ name, file, rank }) => {
-      const cell = document.createElement('div');
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.tabIndex = -1;
+      cell.dataset.square = name;
       const piece = chess.get(name);
       const light = (file + rank) % 2 === 0;
       cell.className = `sq ${light ? 'light' : 'dark'}${piece ? ` ${piece.color}` : ''}`;
@@ -333,6 +343,31 @@ function drawBoard() {
   board.setAttribute(
     'aria-label',
     state.free ? 'Position importée' : `Échiquier, demi-coup ${state.ply} sur ${state.moves.length}`
+  );
+  if (last) animateLastMove(board, last);
+}
+
+/** La pièce qui vient de bouger glisse depuis sa case d'origine. */
+function animateLastMove(board, move) {
+  if (typeof move?.from !== 'string' || typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = board.querySelector(`[data-square="${move.from}"]`);
+  const to = board.querySelector(`[data-square="${move.to}"]`);
+  if (!from || !to || typeof to.animate !== 'function') return;
+  const dx = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
+  const dy = from.getBoundingClientRect().top - to.getBoundingClientRect().top;
+  if (!dx && !dy) return;
+  const glyph = [...to.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+  if (!glyph) return;
+  const wrap = document.createElement('span');
+  wrap.className = 'bib-piece';
+  glyph.replaceWith(wrap);
+  wrap.append(glyph);
+  wrap.animate(
+    [
+      { transform: `translate(${dx}px,${dy}px)` },
+      { transform: 'translate(0,0)' },
+    ],
+    { duration: 180, easing: 'cubic-bezier(.2,.7,.3,1)' }
   );
 }
 
@@ -356,8 +391,10 @@ function renderMoves() {
     .join('');
 }
 
-function update(ply) {
+function update(ply, { silent = false } = {}) {
+  const previous = state.ply;
   state.ply = Math.max(0, Math.min(ply, state.moves.length));
+  if (!silent && state.ply !== previous) soundForStep(previous, state.ply);
   drawBoard();
   $('#ply-label').textContent = state.free
     ? 'Position importée'
@@ -378,6 +415,16 @@ function update(ply) {
   const note = state.game?.dossier?.notes?.[state.ply];
   $('#ply-note').hidden = !note;
   if (note) $('#ply-note-text').textContent = note;
+}
+
+/** Un bruit discret à chaque demi-coup parcouru. */
+function soundForStep(previous, next) {
+  if (!soundOn()) return;
+  const forward = next > previous;
+  const move = forward ? state.moves[next - 1] : state.moves[previous - 1];
+  if (!move) return;
+  if (forward) announceSound(move);
+  else playSound('move');
 }
 
 /** Position FEN reçue d'une autre page (analyseur, par exemple). */
@@ -587,6 +634,22 @@ function bind() {
     event.currentTarget.setAttribute('aria-pressed', String(state.flip));
     drawBoard();
   });
+  const soundButton = $('#sound-toggle');
+  const paintSound = () => {
+    if (!soundButton) return;
+    const on = soundOn();
+    soundButton.setAttribute('aria-pressed', String(on));
+    soundButton.textContent = on ? '🔊' : '🔇';
+    soundButton.title = on ? 'Couper les sons de l’échiquier' : 'Activer les sons (coups et captures)';
+  };
+  soundButton?.addEventListener('click', () => {
+    const on = toggleBoardSound();
+    paintSound();
+    if (on) playSound('select');
+  });
+  paintSound();
+  document.addEventListener('pointerdown', () => { if (soundOn()) unlockSound(); }, { passive: true });
+  document.addEventListener('keydown', () => { if (soundOn()) unlockSound(); }, { passive: true });
   $('#copy-pgn').addEventListener('click', copyPgn);
   $('#download-pgn').addEventListener('click', downloadPgn);
   $('#analyse').addEventListener('click', analyseGame);
