@@ -50,3 +50,10 @@ body[data-view=accueil]{background:radial-gradient(ellipse at 26% 2%,#263632 0%,
 
 /* Entry to the public reading room, without displacing the playing lobby. */
 .club-home a.archive-invite{isolation:isolate;overflow:hidden;position:relative;display:flex;align-items:end;justify-content:space-between;gap:18px;margin:18px 0;border:1px solid #53634f;border-radius:14px;background:#19281d url('/archive-hero.jpg') center 59%/cover no-repeat;color:#fbf5e7;padding:clamp(17px,3vw,40px);text-decoration:none}.archive-invite:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10241af2,#17271cd6 35%,#14261b30 75%)}.invite-content{display:grid;gap:6px;max-width:55%}.invite-content small{color:#e0c69a;font-size:.64rem;letter-spacing:.17em;font-weight:700}.invite-content strong{font:normal clamp(27px,3.6vw,53px)/1.03 Georgia,serif;letter-spacing:-.045em}.invite-content>span{color:#e3e6d7;font-size:.88rem;line-height:1.5}.archive-invite>b{background:#f3eedc;color:#253f2d;white-space:nowrap;padding:9px 13px;border-radius:6px;font-size:.83rem}.archive-invite:hover>b{background:white}.archive-invite>b span{margin-left:9px}@media(max-width:600px){.club-home a.archive-invite{align-items:start;flex-direction:column;gap:12px;background-position:60% center}.invite-content{max-width:80%}.invite-content>span{font-size:.77rem}.archive-invite>b{font-size:.75rem;padding:6px 10px}}
+
+/* ---------- détails transverses (sélection, barres de défilement, mouvement) ---------- */
+::selection{background:#b688fa66;color:#fff}
+:root{scrollbar-color:#5b4870 #120e18;scrollbar-width:thin}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}

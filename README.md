@@ -94,6 +94,17 @@ Thèmes, pièces, coordonnées, surlignages, orientation, son et animations s’
 
 Les cosmétiques de progression sont autorisés côté serveur à partir du journal des Défis, sans achat ni impact sur l’Elo. Les polices sont embarquées dans la feuille de style ; `python scripts/build-preferences-pieces.py` permet de régénérer les deux variantes. Migration Neon additive à la première utilisation ; aucune variable Render supplémentaire. Pour mettre à jour les fichiers d’une copie hors ligne déjà préparée, relance « Préparer le jeu hors ligne » une fois connecté.
 
+### Cohérence visuelle du site
+
+- Les trois feuilles communes portent l’essentiel : `club-ui.css` (ossature, navigation, jeton de base), `club-atmosphere.css` (palette et ambiance par vue, sélection de texte, barres de défilement, respect de « réduire les animations ») et `preferences.css` (échiquiers, pièces, sons). Les anneaux de focus y sont unifiés en violet clair (`#ddc0ff`).
+- Les pages d’échiquier (`/jouer`, `/analyse`, `/entrainement`) et le lecteur de la bibliothèque partagent désormais le même cadre de plateau (bordure de 6 px, rayon 13 px, ombre portée) et les mêmes jetons de cases (`--board-light`, `--board-dark`) et de pièces (`--piece-light`, `--piece-dark`).
+- Les teintes vertes héritées des premières versions ont été retirées d’`analyse.html`, `entrainement.html`, `bibliotheque.css` et de la page de jeu : surfaces, bordures, textes et accents suivent la palette violette. Les graphiques rejouent la même chose : courbe d’évaluation, curseur et repère de la position courante en violet, barre d’évaluation légendée pour les lecteurs d’écran.
+- Chaque page porte un titre au séparateur unique (« · Le Club »), une description, un seul titre de niveau 1 et un lien d’évitement vers le contenu.
+
+```sh
+node --test test/ui.test.mjs
+```
+
 ### L’échiquier de jeu
 
 L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteur de sons et d’animations (`board-sound.mjs`, `preferences-ui.mjs`, `preferences.css`).
@@ -108,7 +119,8 @@ L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteu
 - **Mise en avant** : un bouton « Sons » dans la barre d’outils coupe ou rétablit le son sans passer par les Paramètres ; le lecteur de la bibliothèque a le même bouton.
 
 ```sh
-npm test               # sons, pièces, échiquiers, bibliothèque et page de jeu (jsdom)
+npm test               # sons, pièces, échiquiers, bibliothèque, page de jeu et interface
+npm run test:ui        # pages : titres, descriptions, repères d’accessibilité et palette
 npm run test:jouer     # page /jouer : rendu, coups, refus, clavier
 npm run test:sons      # moteur audio synthétisé
 npm run test:prefs     # couche des échiquiers : sons, animations, glisser
