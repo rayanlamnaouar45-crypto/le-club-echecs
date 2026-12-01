@@ -1,8 +1,9 @@
 # Pièces d’échecs du site
 
 L’échiquier local (`/jouer`), l’analyse, l’entraînement, le lecteur de la
-bibliothèque et l’aperçu des paramètres dessinent leurs pièces avec un sprite
-SVG livré dans `chess-pieces.mjs` : douze symboles, un par pièce et par
+bibliothèque, l’aperçu des paramètres et, depuis les positions d’exemple du
+lexique (`/lexique`, via `lexique-boards.mjs`), dessinent leurs pièces avec un
+sprite SVG livré dans `chess-pieces.mjs` : douze symboles, un par pièce et par
 couleur. Chaque case n’affiche qu’un `<use>`, le fichier complet pèse une
 vingtaine de kilo-octets, et il remplace les caractères Unicode utilisés avant.
 
@@ -19,6 +20,13 @@ vingtaine de kilo-octets, et il remplace les caractères Unicode utilisés avant
 Les dessins des pièces restent sous CC BY-SA 3.0 : ils peuvent être réutilisés
 avec la même attribution et le même partage à l’identique. Le reste du site
 n’est pas concerné par cette licence.
+
+Ce fichier est servi en texte brut à l’adresse `/pieces-license` (et sous son
+ancien nom `/library-pieces-license`), pour que l’attribution accompagne les
+pages concernées : le pied de page de `/bibliotheque`, de `/analyse` et de
+`/lexique` y renvoie. Les pages `/`, `/entrainement` et `/parametres` dessinent
+aussi des pièces mais n’ont pas encore de pied de page ; leur crédit reste à
+ajouter le jour où elles en auront un.
 
 Le jeu « Staunty » a été écarté : sa licence (CC BY-NC-SA 4.0) interdit un
 usage commercial.
