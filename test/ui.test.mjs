@@ -302,3 +302,49 @@ test('styles : tout fichier qui anime respecte « réduire les animations »', a
   assert.ok(animees >= 4, `feuilles animées : ${animees}`);
   assert.deepEqual(oublis, [], `animations non atténuées : ${oublis.join(', ')}`);
 });
+
+test('navigation : la même sur toutes les pages, avec la page courante marquée', async () => {
+  const serveur = await read('online.mjs');
+  const routesDuFichier = new Map();
+  for (const [, route, fichier] of serveur.matchAll(/'(\/[^']*)':\s*'([^']*)'/g)) {
+    routesDuFichier.set(fichier, [...(routesDuFichier.get(fichier) ?? []), route]);
+  }
+
+  const liens = new Map();
+  const actuels = new Map();
+  for (const nom of pages) {
+    const document = new JSDOM(await read(nom)).window.document;
+    const nav = [...document.querySelectorAll('nav')].find((element) => element.querySelector('.club-drop'));
+    assert.ok(nav, `${nom} : barre de navigation`);
+    liens.set(nom, [...nav.querySelectorAll('a')].map((lien) => lien.getAttribute('href')));
+    actuels.set(nom, [...nav.querySelectorAll('a[aria-current]')]);
+  }
+
+  const reference = liens.get('analyse.html');
+  assert.equal(reference.length, 20, `liens de la navigation : ${reference.length}`);
+  const ecarts = [];
+  for (const [nom, siens] of liens) {
+    const manquants = reference.filter((href) => !siens.includes(href));
+    const enPlus = siens.filter((href) => !reference.includes(href));
+    if (manquants.length || enPlus.length) {
+      ecarts.push(`${nom} (manquants : ${manquants.join(', ') || '—'} ; en plus : ${enPlus.join(', ') || '—'})`);
+    }
+  }
+  assert.deepEqual(ecarts, [], `navigations différentes : ${ecarts.join(' · ')}`);
+
+  // La page courante est marquée pour les lecteurs d'écran, une seule fois.
+  const fautes = [];
+  for (const [nom, marques] of actuels) {
+    const routes = routesDuFichier.get(nom) ?? [];
+    if (marques.length > 1) fautes.push(`${nom} : ${marques.length} marques`);
+    for (const marque of marques) {
+      const href = marque.getAttribute('href');
+      if (marque.getAttribute('aria-current') !== 'page') fautes.push(`${nom} : aria-current « ${marque.getAttribute('aria-current')} »`);
+      if (!routes.includes(href)) fautes.push(`${nom} : marque ${href}, page attendue ${routes.join(' ou ')}`);
+    }
+    if (routes.some((route) => reference.includes(route)) && marques.length === 0) {
+      fautes.push(`${nom} : présente dans la navigation mais non marquée`);
+    }
+  }
+  assert.deepEqual(fautes, [], fautes.join(' · '));
+});
