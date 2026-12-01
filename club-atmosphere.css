@@ -91,3 +91,15 @@ html body :is(.club-page,dialog) input[type=range]{height:36px;accent-color:var(
   html body :is(.club-page,dialog) input[type=range]{height:44px}
   html body :is(.club-page,dialog) :is(input[type=checkbox],input[type=radio]){width:20px;height:20px}
 }
+
+/* ---------- impression ---------- */
+@media print{
+  @page{margin:12mm}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html body{background:var(--bg);color:var(--ink)}
+  :is(.club-nav,.club-footer,.skip-link,.club-quicklinks,.kbd-hint,noscript,dialog,progress){display:none!important}
+  .club-page{width:auto;max-width:none;margin:0;padding:0}
+  :is(.panel,section,article,table,figure){break-inside:avoid}
+  :is(h1,h2,h3){break-after:avoid}
+  a{color:var(--gold);text-decoration:underline}
+}

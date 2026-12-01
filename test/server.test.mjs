@@ -7,13 +7,27 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 
-const port = 3200 + Math.floor(Math.random() * 1500);
+/** Demande au système un port libre, puis le rend au serveur du Club. */
+const portLibre = () =>
+  new Promise((resolve, reject) => {
+    const sonde = createServer();
+    sonde.once('error', reject);
+    sonde.listen(0, '127.0.0.1', () => {
+      const { port } = sonde.address();
+      sonde.close(() => resolve(port));
+    });
+  });
+
+const port = await portLibre();
 const base = `http://127.0.0.1:${port}`;
 let child;
+let sortie = null;
 
 const attendre = async () => {
   for (let essai = 0; essai < 120; essai += 1) {
+    if (sortie !== null) throw new Error(`le serveur s’est arrêté (code ${sortie}) sur le port ${port}`);
     try {
       const reponse = await fetch(`${base}/`);
       if (reponse.ok) return;
@@ -22,7 +36,7 @@ const attendre = async () => {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error('le serveur n’a pas répondu dans les 12 secondes');
+  throw new Error(`le serveur n’a pas répondu dans les 12 secondes (port ${port})`);
 };
 
 before(async () => {
@@ -30,6 +44,9 @@ before(async () => {
     cwd: new URL('..', import.meta.url),
     env: { ...process.env, PORT: String(port) },
     stdio: 'ignore',
+  });
+  child.once('exit', (code) => {
+    sortie = code ?? -1;
   });
   await attendre();
 });
