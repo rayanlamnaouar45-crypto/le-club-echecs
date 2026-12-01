@@ -52,7 +52,7 @@ const overview=createClubOverview({pool,auth:ratedUser});
 
 // Compression à la volée des réponses texte. Les gros JSON du site pèsent
 // plusieurs centaines de kilo-octets : gzip les divise par quatre environ.
-const compressibles=/^(text\/|application\/(json|xml|wasm))/, cacheZippes=new Map();
+const compressibles=/^(text\/|application\/(json|xml|wasm|manifest\+json))/, cacheZippes=new Map();
 // Brotli d'abord : 12 à 19 % de mieux que gzip sur nos fichiers texte.
 const encodageAccepte=req=>{const a=String(req.headers['accept-encoding']||'');return /\bbr\b/.test(a)?'br':/\bgzip\b/.test(a)?'gzip':null;};
 async function envoyerTexte(req,res,{code=200,type,corps,cache,clef,modifie,taille}){
