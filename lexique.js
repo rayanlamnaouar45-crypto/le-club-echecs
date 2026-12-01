@@ -1,6 +1,7 @@
 /**
  * Lexique du Club : recherche insensible aux accents, filtre par famille,
- * compteur de résultats. Sans JavaScript, toutes les entrées restent lisibles.
+ * compteur de résultats et mot du jour. Sans JavaScript, toutes les entrées
+ * restent lisibles et la carte du jour simplement absente.
  */
 
 const champ = document.querySelector('#lex-q');
@@ -22,13 +23,13 @@ const sansAccent = (texte) =>
 
 const total = entrees.length;
 
-// Texte de recherche préparé une fois : nom du terme, définition et famille.
+// Texte de recherche préparé une fois : terme, définition et famille.
 for (const entree of entrees) {
   const famille = entree.querySelector('.lex-tag')?.textContent ?? '';
   entree.dataset.search = sansAccent(`${entree.textContent} ${famille} ${entree.dataset.theme ?? ''}`);
 }
 
-let famille = 'tout';
+let familleActive = 'tout';
 
 const afficher = () => {
   const requete = sansAccent(champ?.value ?? '');
@@ -36,7 +37,7 @@ const afficher = () => {
 
   for (const entree of entrees) {
     const correspond = (!requete || entree.dataset.search.includes(requete)) &&
-      (famille === 'tout' || entree.dataset.theme === famille);
+      (familleActive === 'tout' || entree.dataset.theme === familleActive);
     entree.classList.toggle('lex-hidden', !correspond);
     if (correspond) visibles += 1;
   }
@@ -58,11 +59,32 @@ const afficher = () => {
   if (vide) vide.hidden = visibles > 0;
 };
 
+// Le mot du jour : un terme par date, pris dans l'ordre alphabétique.
+const montrerMotDuJour = () => {
+  const carte = document.querySelector('#lex-daily');
+  if (!carte || !entrees.length) return;
+  const jour = Math.floor(Date.now() / 86_400_000);
+  const entree = entrees[jour % entrees.length];
+  const terme = entree.querySelector('dt');
+  const definition = entree.querySelector('dd');
+  const nom = terme?.childNodes[0]?.textContent.trim() ?? '';
+  const nomAffiche = document.querySelector('#lex-daily-name');
+  const definitionAffichee = document.querySelector('#lex-daily-def');
+  const lien = document.querySelector('#lex-daily-link');
+  if (nomAffiche) nomAffiche.textContent = nom;
+  if (definitionAffichee) definitionAffichee.textContent = definition?.textContent.trim() ?? '';
+  if (lien && terme?.id) {
+    lien.href = `#${terme.id}`;
+    lien.setAttribute('aria-label', `Aller à la définition de ${nom}`);
+  }
+  carte.hidden = false;
+};
+
 champ?.addEventListener('input', afficher);
 
 for (const puce of puces) {
   puce.addEventListener('click', () => {
-    famille = puce.dataset.themeFilter ?? 'tout';
+    familleActive = puce.dataset.themeFilter ?? 'tout';
     for (const autre of puces) autre.setAttribute('aria-pressed', String(autre === puce));
     afficher();
   });
@@ -70,10 +92,11 @@ for (const puce of puces) {
 
 boutonReset?.addEventListener('click', () => {
   if (champ) champ.value = '';
-  famille = 'tout';
+  familleActive = 'tout';
   for (const puce of puces) puce.setAttribute('aria-pressed', String(puce.dataset.themeFilter === 'tout'));
   afficher();
   champ?.focus();
 });
 
+montrerMotDuJour();
 afficher();
