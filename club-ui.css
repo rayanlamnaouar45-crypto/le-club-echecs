@@ -30,3 +30,6 @@
 
 /* texte réservé aux lecteurs d'écran */
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* rappel des raccourcis clavier d'un lecteur */
+.kbd-hint{width:100%;color:#a294b8;font-size:.78rem;line-height:1.45}

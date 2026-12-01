@@ -217,6 +217,21 @@ test('lecteur : ouverture, navigation et commentaire de position', async () => {
   assert.equal(document.querySelector('#ply-note').hidden, false);
   assert.match(document.querySelector('#ply-note-text').textContent, /dame/);
 
+  // La touche F retourne l'échiquier, comme dans le laboratoire d'analyse.
+  const flipped = () => document.querySelector('#flip').getAttribute('aria-pressed');
+  const beforeFlip = flipped();
+  window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'f', bubbles: true }));
+  assert.notEqual(flipped(), beforeFlip, 'la touche F retourne l’échiquier');
+  window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'f', bubbles: true }));
+  assert.equal(flipped(), beforeFlip, 'la touche F est réversible');
+
+  // Les flèches restent inertes quand on écrit dans un champ.
+  document.querySelector('#ply-label').textContent = '0 / 45';
+  const field = document.querySelector('#bib-q');
+  field.focus();
+  field.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.equal(document.querySelector('#ply-label').textContent, '0 / 45', 'les flèches n’agissent pas dans un champ');
+
   window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
   assert.equal(document.querySelector('#ply-label').textContent, '0 / 45');
   click(window, document.querySelector('#flip'));
