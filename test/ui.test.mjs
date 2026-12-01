@@ -271,3 +271,34 @@ test('manifeste : chaque page le déclare, et il décrit bien le site', async ()
     assert.equal(lien.getAttribute('href'), '/manifest.webmanifest');
   }
 });
+
+test('structure : un seul h1 et un seul main par page, sans saut de niveau', async () => {
+  for (const nom of pages) {
+    const document = new JSDOM(await read(nom)).window.document;
+    assert.equal(document.querySelectorAll('main').length, 1, `${nom} : un seul main`);
+    assert.equal(document.querySelectorAll('h1').length, 1, `${nom} : un seul h1`);
+    let precedent = 0;
+    const sauts = [];
+    for (const titre of document.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
+      const niveau = Number(titre.tagName[1]);
+      if (precedent && niveau > precedent + 1) sauts.push(`h${precedent} → h${niveau} (${titre.textContent.trim().slice(0, 30)})`);
+      precedent = niveau;
+    }
+    assert.deepEqual(sauts, [], `${nom} : sauts de niveau ${sauts.join(' · ')}`);
+  }
+});
+
+test('styles : tout fichier qui anime respecte « réduire les animations »', async () => {
+  const feuilles = (await readdir(root)).filter((nom) => nom.endsWith('.css'));
+  assert.ok(feuilles.length >= 10, `feuilles examinées : ${feuilles.length}`);
+  const oublis = [];
+  let animees = 0;
+  for (const feuille of feuilles) {
+    const source = await read(feuille);
+    if (!/transition\s*:|animation\s*:/.test(source)) continue;
+    animees += 1;
+    if (!/prefers-reduced-motion/.test(source)) oublis.push(feuille);
+  }
+  assert.ok(animees >= 4, `feuilles animées : ${animees}`);
+  assert.deepEqual(oublis, [], `animations non atténuées : ${oublis.join(', ')}`);
+});
