@@ -232,3 +232,16 @@ test('boutons : chacun déclare son type, aucun ne peut soumettre par accident',
   assert.deepEqual(fautifs, [], fautifs.join(' · '));
   assert.ok(total >= 250, `boutons vérifiés : ${total}`);
 });
+
+test('titres : chacun est unique, court et propre à sa page', async () => {
+  const vus = new Map();
+  for (const nom of pages) {
+    const titre = new JSDOM(await read(nom)).window.document.title.trim();
+    assert.ok(titre.length <= 65, `${nom} : titre de ${titre.length} caractères`);
+    assert.ok(!/\s{2,}/.test(titre), `${nom} : pas de double espace dans le titre`);
+    assert.ok(!/\|\s*$|^\s*\|/.test(titre), `${nom} : pas de séparateur orphelin`);
+    assert.ok(vus.has(titre) === false, `${nom} : « ${titre} » est déjà le titre de ${vus.get(titre)}`);
+    vus.set(titre, nom);
+  }
+  assert.ok(vus.size >= 20, `titres distincts : ${vus.size}`);
+});
