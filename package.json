@@ -1,22 +1,21 @@
 {
   "name": "le-club-echecs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "engines": {
     "node": "22.x"
   },
   "scripts": {
     "start": "node online.mjs",
-    "test:library": "node --test test/library*.test.mjs",
-    "bench:library": "node tools/library/bench.mjs",
-    "test:library:browser": "node test/browser-library.mjs",
-    "verify:library": "node tools/library/verify.mjs"
+    "test:bibliotheque": "node --test test/bibliotheque.test.mjs",
+    "build:bibliotheque": "node tools/build-bibliotheque.mjs",
+    "verify:training": "node verify-training.mjs"
   },
   "dependencies": {
     "pg": "^8.16.3",
     "stockfish": "18.0.0"
   },
   "devDependencies": {
-    "playwright-core": "1.65.1"
+    "jsdom": "^31.0.1"
   }
 }

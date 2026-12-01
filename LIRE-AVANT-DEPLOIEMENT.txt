@@ -1,21 +1,20 @@
-LE CLUB — MISE EN PLACE
+LE CLUB — MISE EN LIGNE
 
-1. Télécharge les quatre ZIP numérotés. Extrais-les TOUS dans le même dossier vide.
-   Ce sont des ZIP indépendants, pas les morceaux d’une archive à recoller. Fusionne les
-   sous-dossiers. Si ton logiciel crée quatre dossiers enveloppes, réunis leur contenu.
-   À la racine tu dois voir package.json, online.mjs, render.yaml et opening-broadcasts.sqlite.
-   Garde library/catalog-v1.sqlite.gz tel quel : le site le prépare automatiquement.
+La bibliothèque de parties n’a plus de préparation à faire : le catalogue est le fichier
+bibliotheque.json, versionné dans le dépôt, et la page le lit directement.
 
-2. Sur GitHub, ouvre la racine de la branche main de ton dépôt le-club-echecs.
-   Utilise « Add file → Upload files » et importe le CONTENU extrait (en plusieurs lots
-   si nécessaire), pas les ZIP ni le dossier parent. Garde tous les sous-dossiers et le
-   fichier .gitignore. Valide les changements. Ce guide et l’inventaire sont facultatifs
-   dans le dépôt. Ne joins aucun fichier .env, mot de passe ou jeton.
+1. Sur GitHub, le dépôt le-club-echecs doit contenir TOUT le dossier du projet à sa racine :
+   package.json, online.mjs, render.yaml, bibliotheque.json, assets/archive-hero.jpg, etc.
+   Il n’y a plus de ZIP séparé à réassembler, ni de grosse base à téléverser.
 
-3. Dans le service Render existant, déploie le dernier commit de main si le déploiement
-   automatique n’est pas activé. Ne modifie PAS DATABASE_URL ; conserve la connexion
-   Neon existante. Une fois le déploiement terminé, ouvre /bibliotheque.
+2. Dans Render, déploie le dernier commit de la branche main. Commande de build :
+   npm ci --omit=dev && node --check online.mjs
+   Commande de démarrage : node online.mjs
+   Ne modifie pas DATABASE_URL : la connexion Neon existante sert aux comptes, aux tournois,
+   aux classements et à la communauté.
 
-Contenu : 1 = fichiers de la racine et ce guide ; 2 = sous-dossiers du projet hors gros
-   catalogue ; 3 = base des ouvertures ; 4 = catalogue compressé de la bibliothèque.
-   L’inventaire indique le ZIP, la taille et l’empreinte SHA-256 de chaque fichier du projet.
+3. Une fois le service indiqué « Live », ouvre /bibliotheque : la page doit lister les parties
+   immédiatement. Si la liste reste vide, vérifie que bibliotheque.json a bien été poussé et que
+   l’onglet réseau du navigateur le charge sans erreur.
+
+Aucun mot de passe, jeton ou fichier .env ne doit être ajouté au dépôt.

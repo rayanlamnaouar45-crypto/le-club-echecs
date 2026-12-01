@@ -9,7 +9,7 @@ async function requestExtra(id){try{const r=await fetch('/api/community/profile?
 $('#search').onsubmit=e=>{e.preventDefault();directory();};if(master){$('#directory').hidden=true;$('#title').textContent='Portrait de maître';}else if(!id)directory();else{$('#directory').hidden=true;$('#status').textContent='Chargement…';request('public?id='+encodeURIComponent(id)).then(({player:u,practice})=>{if(practice&&(practice.badges.length||practice.cosmetic)){const h=document.createElement('p');h.className='practice-profile';h.dataset.style=practice.style??'';h.textContent=[practice.cosmetic,...practice.badges].filter(Boolean).join(' · ');$('#title').after(h);}$('#title').textContent=avatar(u)+' '+u.name;const records='/classements?scope=league&player='+encodeURIComponent(id);$('#rank-records').href=records;fetch('/api/rankings/list?scope=league&player='+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(d=>{const a=d?.profileAward;if(!a)return;const el=$('#league-cosmetic');el.className=a.frame?'rank-cosmetic':'';el.textContent=[a.avatar,a.badge,a.title].filter(Boolean).join(' · ');}).catch(()=>{});$('#date').textContent=u.joinedAt?'Inscrit le '+new Date(u.joinedAt).toLocaleDateString('fr-FR'):'';$('#bio').textContent=u.bio===undefined?'':u.bio||'Aucune présentation.';const social=$('#social-profile');social.hidden=false;social.href='/communaute?player='+encodeURIComponent(u.id);requestExtra(u.id);for(const [key,label] of [['bullet','Bullet'],['blitz','Blitz'],['rapide','Rapide']]){const st=u.stats?.[key],w=st?.wins??0,l=st?.losses??0,d=st?.draws??0,n=w+l+d,tr=document.createElement('tr');for(const value of [label,u.ratings?.[key]??'—',u.stats?n:'—',u.stats?w:'—',u.stats?l:'—',u.stats?d:'—',u.stats&&n?new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:1}).format(w/n):'—']){const td=document.createElement('td');td.textContent=value;tr.append(td);}$('#stats').append(tr);}$('#profile').hidden=false;$('#status').textContent='';}).catch(e=>$('#status').textContent=e.message);}
 </script><script type="module">
 // Members and historical players deliberately have separate routes and data sources.
-import {guides,dossiers} from '/library/editorial.mjs';
+import {guides,dossiers} from '/editorial.mjs';
 const q=new URLSearchParams(location.search),byId=k=>document.getElementById(k);
 const text=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n;};
 const anchor=(s,url)=>{const a=text('a',s);a.href=url;return a;};
@@ -20,7 +20,7 @@ if(!q.get('id')){
     else{
       document.title=g.name+' — Portrait de maître · Le Club';byId('title').textContent=g.name;
       box.append(text('p','Bibliothèque de parties · '+g.years),text('p',g.about),text('h2',g.focus),text('p',g.intro));
-      const ol=document.createElement('ol');for(const [slug,step] of g.steps){const li=document.createElement('li');li.append(anchor(dossiers[slug].title,'/bibliotheque?game='+slug),' · '+step);ol.append(li);}box.append(ol);
+      const ol=document.createElement('ol');for(const [slug,step] of g.steps){const li=document.createElement('li');li.append(anchor(dossiers[slug].title,'/bibliotheque?jeu='+slug),' · '+step);ol.append(li);}box.append(ol);
       const actions=document.createElement('p');actions.append(anchor('Commencer le parcours','/bibliotheque?guide='+g.id),' · ',anchor('Rechercher ses parties','/bibliotheque?'+new URLSearchParams({player:g.query})));box.append(actions);
     }box.append(anchor('← Annuaire et portraits','/joueurs'));
   }else{
