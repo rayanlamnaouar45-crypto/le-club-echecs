@@ -680,6 +680,9 @@ function bind() {
     } else if (event.key === 'End') {
       update(state.moves.length);
       event.preventDefault();
+    } else if (event.key === 'f' || event.key === 'F') {
+      $('#flip').click();
+      event.preventDefault();
     }
   });
 
