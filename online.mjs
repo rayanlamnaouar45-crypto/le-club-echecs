@@ -11,7 +11,8 @@ import {createCommunity} from './community.mjs';
 import {createTournamentService} from './tournaments.mjs';
 import {accounts,ratedUser,settleElo,archiveOnline,pool,socialVisibility} from './accounts.mjs';
 import {createServer} from 'node:http';
-import {readFile,stat} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises'
+import {gzipSync} from 'node:zlib';
 import {randomBytes,randomInt} from 'node:crypto';
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {Chess} from './engine.mjs';
@@ -49,6 +50,20 @@ const correspondence=createCorrespondence({pool,auth:ratedUser});
 const overview=createClubOverview({pool,auth:ratedUser});
 // Only browser assets are routable; private services and the SQLite snapshot are not static files.
 
+// Compression à la volée des réponses texte. Les gros JSON du site pèsent
+// plusieurs centaines de kilo-octets : gzip les divise par quatre environ.
+const compressibles=/^(text\/|application\/(json|xml))/, zippes=new Map();
+const accepteGzip=req=>/\bgzip\b/.test(String(req.headers['accept-encoding']||''));
+async function envoyerTexte(req,res,{code=200,type,corps,cache}){
+  const brut=Buffer.isBuffer(corps)?corps:Buffer.from(corps);
+  if(cache)res.setHeader('Cache-Control',cache);
+  res.setHeader('Content-Type',type);
+  res.setHeader('Vary','Accept-Encoding');
+  if(brut.length<1024||!compressibles.test(type)||!accepteGzip(req)){res.writeHead(code);return res.end(brut);}
+  res.setHeader('Content-Encoding','gzip');
+  res.writeHead(code);
+  return res.end(gzipSync(brut,{level:6}));
+}
 const pages={'/lexique':'lexique.html','/lexique.css':'lexique.css','/lexique.js':'lexique.js','/lexique-boards.mjs':'lexique-boards.mjs','/pieces-license':'PIECES.md','/library-pieces-license':'PIECES.md','/favicon.svg':'favicon.svg','/favicon.ico':'favicon.svg','/editorial.mjs':'editorial.mjs','/bibliotheque':'bibliotheque.html','/bibliotheque.css':'bibliotheque.css','/bibliotheque.js':'bibliotheque.js','/bibliotheque.json':'bibliotheque.json','/archive-hero.jpg':'assets/archive-hero.jpg','/club-refresh.mjs':'club-refresh.mjs','/correspondance':'correspondance.html','/correspondance.css':'correspondance.css','/correspondance-ui.mjs':'correspondance-ui.mjs','/correspondence-rules.mjs':'correspondence-rules.mjs','/parametres':'parametres.html','/board-sound.mjs':'board-sound.mjs','/chess-pieces.mjs':'chess-pieces.mjs','/preferences-core.mjs':'preferences-core.mjs','/preferences-ui.mjs':'preferences-ui.mjs','/preferences-page.mjs':'preferences-page.mjs','/preferences.css':'preferences.css','/jouer-ui.css':'jouer-ui.css','/defis':'defis.html','/defis-ui.mjs':'defis-ui.mjs','/defis.css':'defis.css','/clubs':'clubs.html','/clubs-ui.mjs':'clubs-ui.mjs','/clubs.css':'clubs.css','/coach':'coach.html','/coach.css':'coach.css','/coach-core.mjs':'coach-core.mjs','/coach-chat.mjs':'coach-chat.mjs','/coach-plan.mjs':'coach-plan.mjs','/statistiques':'statistiques.html','/stats-ui.mjs':'stats-ui.mjs','/stats-core.mjs':'stats-core.mjs','/stats.css':'stats.css','/direct':'direct.html','/live-ui.mjs':'live-ui.mjs','/live.css':'live.css','/club-atmosphere.css':'club-atmosphere.css','/club-nav.js':'club-nav.js','/club-lobby.mjs':'club-lobby.mjs','/club-daily.json':'club-daily.json','/club-hero.jpg':'club-hero.jpg','/ouvertures':'ouvertures.html','/opening-ui.mjs':'opening-ui.mjs','/opening-core.mjs':'opening-core.mjs','/bot-ui.mjs':'bot-ui.mjs','/bot-engine.mjs':'bot-engine.mjs','/bot-offline.js':'bot-offline.js','/classements':'classements.html','/rankings-ui.js':'rankings-ui.js','/':'home.html','/jouer':'index.html','/communaute':'communaute.html','/social-ui.js':'social-ui.js','/tournois':'tournois.html','/tournament-ui.js':'tournament-ui.js','/compte':'compte.html','/joueurs':'joueurs.html','/matchmaking':'matchmaking.html','/analyse':'analyse.html','/entrainement':'entrainement.html','/training.js':'training.js','/training-puzzles.json':'training-puzzles.json','/analysis.js':'analysis.js','/club-ui.css':'club-ui.css','/openings.json':'openings.json','/salon':'online.html','/online.html':'online.html','/chess.js':'chess.js'};
 // Pages qu'un moteur de recherche peut indexer : le contenu public du Club.
 const indexables=['/','/jouer','/analyse','/entrainement','/ouvertures','/bibliotheque','/lexique','/defis',
@@ -66,22 +81,18 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');if(req.method==='GET'&&path==='/analysis-access'){const u=await ratedUser(req,false,true);return send(200,{allowed:!ratedActive(u),coachOwner:u??null});}if(req.method==='GET'&&/^\/stockfish-18-lite-single\.(js|wasm)$/.test(path)){res.setHeader('Content-Type',path.endsWith('.wasm')?'application/wasm':'text/javascript');res.setHeader('Cache-Control','public, max-age=31536000, immutable');return res.end(await readFile(new URL('./node_modules/stockfish/src'+path,import.meta.url)));}if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml')){
   const proto=(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim())||(req.socket.encrypted?'https':'http'),origine=proto+'://'+(req.headers.host||'localhost');
   if(path==='/robots.txt'){
-    res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600'});
-    return res.end(['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n'));
+    return envoyerTexte(req,res,{type:'text/plain; charset=utf-8',cache:'public, max-age=3600',corps:['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n')});
   }
   const jour=async route=>{try{const {mtime}=await stat(new URL(pages[route],import.meta.url));return mtime.toISOString().slice(0,10);}catch{return new Date().toISOString().slice(0,10);}};
   const url=[];
   for(const route of indexables)url.push('  <url><loc>'+origine+route+'</loc><lastmod>'+await jour(route)+'</lastmod></url>');
-  res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'});
-  return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+url.join('\n')+'\n</urlset>\n');
+  return envoyerTexte(req,res,{type:'application/xml; charset=utf-8',cache:'public, max-age=3600',corps:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+url.join('\n')+'\n</urlset>\n'});
 }
 if(req.method==='GET'&&path==='/stockfish-license'){res.setHeader('Content-Type','text/plain; charset=utf-8');return res.end(await readFile(new URL('./node_modules/stockfish/Copying.txt',import.meta.url)));}if(path.startsWith('/api/stats/'))return stats(req,res);if(path.startsWith('/api/live/'))return live(req,res);if(path.startsWith('/api/openings/'))return openingService(req,res);if(path==='/api/rankings/list'||path==='/api/rankings/review')return rankings(req,res);if(path.startsWith('/api/community/'))return community.handler(req,res);if(path.startsWith('/api/tournaments/'))return tournaments.handler(req,res);if(path==='/api/club-overview')return overview(req,res);if(path.startsWith('/api/correspondance/'))return correspondence.handler(req,res);if(path==='/api/preferences')return preferences(req,res);if(path.startsWith('/api/challenges/'))return challenges.handler(req,res);if(path.startsWith('/api/user/'))return accounts(req,res,path);if(req.method==='GET'&&path==='/bibliotheque-sources'){res.writeHead(302,{Location:'/bibliotheque?vue=sources'});return res.end();}if(req.method==='GET'&&Object.hasOwn(pages,path)){
   const type=path==='/favicon.ico'?'image/svg+xml':(path.endsWith('.js')||path.endsWith('.mjs'))?'text/javascript':path.endsWith('.json')?'application/json':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.svg')?'image/svg+xml':path==='/pieces-license'||path==='/library-pieces-license'?'text/plain; charset=utf-8':'text/html; charset=utf-8';
   // Le HTML se revalide toujours ; le reste se garde un moment, sans hachage dans les URL.
   const cache=type.startsWith('text/html')?'no-cache':path.endsWith('.json')?'public, max-age=600':(path.endsWith('.jpg')||path.endsWith('.svg')||path.endsWith('.ico'))?'public, max-age=604800':'public, max-age=3600';
-  res.setHeader('Content-Type',type);
-  res.setHeader('Cache-Control',cache);
-  return res.end(await readFile(new URL(pages[path],import.meta.url)));
+  return envoyerTexte(req,res,{type,corps:await readFile(new URL(pages[path],import.meta.url)),cache});
 }if(req.method!=='POST'||!['/create','/join','/state','/move','/action','/queue'].includes(path)){
     const wantsHtml=(req.headers.accept||'').includes('text/html')&&!path.startsWith('/api/');
     if(wantsHtml){res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(notFoundPage);}

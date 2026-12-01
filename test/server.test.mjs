@@ -311,3 +311,27 @@ test('types de contenu : chaque fichier servi a le type de son contenu', async (
     assert.match(reponse.headers.get('content-type'), attendu, `${route} sert ${fichier} avec son type`);
   }
 });
+
+test('compression : le texte part compressé, et se décompresse juste', async () => {
+  const gz = { 'Accept-Encoding': 'gzip' };
+  const html = await fetch(`${base}/lexique`, { headers: gz });
+  assert.equal(html.status, 200);
+  assert.equal(html.headers.get('content-encoding'), 'gzip', 'la page part en gzip');
+  assert.match(html.headers.get('vary') || '', /Accept-Encoding/, 'les caches savent que la réponse varie');
+  assert.match(await html.text(), /<h1[\s>]/, 'fetch décompresse et le contenu est intact');
+
+  const json = await fetch(`${base}/openings.json`, { headers: gz });
+  assert.equal(json.headers.get('content-encoding'), 'gzip', 'le gros JSON est compressé aussi');
+  const donnees = await json.json();
+  assert.ok(donnees && typeof donnees === 'object', 'le JSON reste lisible');
+
+  // Sans en-tête, rien n'est compressé ; les petites réponses non plus.
+  const clair = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(clair.headers.get('content-encoding'), null, 'sans gzip accepté, réponse en clair');
+  const petit = await fetch(`${base}/robots.txt`, { headers: gz });
+  assert.equal(petit.headers.get('content-encoding'), null, 'un petit fichier part tel quel');
+
+  // Les images ne se compressent pas : elles le sont déjà.
+  const image = await fetch(`${base}/club-hero.jpg`, { headers: gz });
+  assert.equal(image.headers.get('content-encoding'), null, 'une JPEG n’est pas recompressée');
+});
