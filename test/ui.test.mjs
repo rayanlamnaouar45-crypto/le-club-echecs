@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { notFoundPage } from '../not-found.mjs';
 
@@ -244,4 +244,30 @@ test('titres : chacun est unique, court et propre à sa page', async () => {
     vus.set(titre, nom);
   }
   assert.ok(vus.size >= 20, `titres distincts : ${vus.size}`);
+});
+
+test('manifeste : chaque page le déclare, et il décrit bien le site', async () => {
+  const manifeste = JSON.parse(await read('manifest.webmanifest'));
+  assert.equal(manifeste.name, 'Le Club · Échecs en ligne');
+  assert.equal(manifeste.short_name, 'Le Club', 'un nom court pour l’écran d’accueil');
+  assert.equal(manifeste.lang, 'fr');
+  assert.equal(manifeste.start_url, '/');
+  assert.equal(manifeste.scope, '/');
+  assert.equal(manifeste.display, 'standalone');
+  assert.equal(manifeste.theme_color, manifeste.background_color, 'la couleur de thème suit celle du fond');
+  assert.ok(manifeste.icons.length >= 1, 'au moins une icône');
+  for (const icone of manifeste.icons) {
+    await access(new URL(icone.src.slice(1), new URL('../', import.meta.url)));
+    assert.equal(icone.type, 'image/svg+xml');
+  }
+  for (const raccourci of manifeste.shortcuts ?? []) {
+    assert.ok(raccourci.url.startsWith('/'), `${raccourci.name} : adresse interne`);
+    assert.ok(raccourci.name.length <= 12, `${raccourci.name} : nom court`);
+  }
+  for (const nom of pages) {
+    const document = new JSDOM(await read(nom)).window.document;
+    const lien = document.querySelector('link[rel="manifest"]');
+    assert.ok(lien, `${nom} : lien vers le manifeste`);
+    assert.equal(lien.getAttribute('href'), '/manifest.webmanifest');
+  }
 });

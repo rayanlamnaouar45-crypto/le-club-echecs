@@ -1,0 +1,43 @@
+{
+  "name": "Le Club · Échecs en ligne",
+  "short_name": "Le Club",
+  "description": "Jouer, s’entraîner et explorer les échecs : parties, ouvertures commentées, lexique, progression.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#110e1a",
+  "theme_color": "#110e1a",
+  "categories": ["games", "education", "sports"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Jouer",
+      "short_name": "Jouer",
+      "url": "/jouer",
+      "description": "Une partie contre le bot ou un joueur."
+    },
+    {
+      "name": "Lexique",
+      "short_name": "Lexique",
+      "url": "/lexique",
+      "description": "84 mots du jeu, avec leurs positions."
+    },
+    {
+      "name": "Ouvertures",
+      "short_name": "Ouvertures",
+      "url": "/ouvertures",
+      "description": "Explorer les ouvertures commentées."
+    }
+  ]
+}

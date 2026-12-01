@@ -79,6 +79,7 @@ test('serveur : ressources statiques et anciennes adresses', async () => {
     ['/club-atmosphere.css', /text\/css/],
     ['/club-nav.js', /javascript/],
     ['/favicon.svg', /image\/svg\+xml/],
+    ['/manifest.webmanifest', /application\/manifest\+json/],
     ['/club-hero.jpg', /image\/jpeg/],
     ['/lexique.css', /text\/css/],
     ['/lexique.js', /javascript/],
