@@ -66,8 +66,60 @@ test('échiquier : 64 cases, coordonnées et pièces nommées', async () => {
   }
 });
 
+test('feuille d’interface : dédiée, servie et équilibrée', async () => {
+  const [css, server] = await Promise.all([
+    readFile(new URL('../jouer-ui.css', import.meta.url), 'utf8'),
+    readFile(new URL('../online.mjs', import.meta.url), 'utf8')
+  ]);
+  assert.match(html, /<link rel="stylesheet" href="\/jouer-ui\.css">/, 'la feuille est liée après le style de la page');
+  assert.ok(html.indexOf('/jouer-ui.css') > html.indexOf('</style>'), 'elle passe en dernier dans la cascade');
+  assert.match(server, /'\/jouer-ui\.css':'jouer-ui\.css'/, 'le serveur sert la feuille');
+  for (const token of ['.board-toolbar', '.clock', '#history', 'main#contenu .layout .panel', 'prefers-reduced-motion', '@media print']) {
+    assert.ok(css.includes(token), `la feuille contient ${token}`);
+  }
+  assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, 'accolades équilibrées');
+  assert.ok((css.match(/!important/g) || []).length <= 4, 'pas de !important en cascade');
+  assert.match(html, /<div id="board"[^>]*aria-describedby="board-help"/, 'l’échiquier décrit son mode clavier');
+  assert.match(html, /id="board-help"[^>]*>[^<]*Flèches/, 'l’aide clavier est présente pour les lecteurs d’écran');
+});
+
+test('interface : barre d’outils, horloges et historique numéroté', async () => {
+  const { window, document, press } = await boot();
+  try {
+    const toolbar = document.querySelector('#board-toolbar');
+    assert.ok(toolbar, 'la barre d’outils est sous l’échiquier');
+    assert.deepEqual(
+      [...toolbar.querySelectorAll('button')].map((button) => button.id),
+      ['undo', 'flip', 'hint', 'sound-toggle']
+    );
+    assert.equal(document.querySelector('#sound-toggle').getAttribute('aria-pressed'), 'true');
+    assert.match(document.querySelector('#sound-toggle').getAttribute('aria-label'), /sons/i);
+    assert.equal(document.querySelector('#clocks').hidden, true, 'pas d’horloge sans cadence');
+    assert.equal(document.querySelector('#status').dataset.turn, 'w');
+    assert.equal(document.querySelector('#status').getAttribute('aria-live'), 'polite');
+
+    const tempo = document.querySelector('#tempo');
+    tempo.value = '5';
+    tempo.dispatchEvent(new window.Event('change', { bubbles: true }));
+    assert.equal(document.querySelector('#clocks').hidden, false);
+    const clocks = [...document.querySelectorAll('#clocks .clock')];
+    assert.deepEqual(clocks.map((clock) => clock.id), ['clock-w', 'clock-b']);
+    assert.deepEqual(clocks.map((clock) => clock.querySelector('.clock-time').textContent), ['5:00', '5:00']);
+    assert.equal(clocks[0].classList.contains('active'), true, 'le camp au trait est mis en avant');
+    assert.equal(clocks[1].classList.contains('active'), false);
+    assert.match(clocks[0].getAttribute('aria-label'), /Blancs : 5 minutes/);
+    assert.ok(clocks[0].querySelector('.clock-bar i').style.width);
+
+    press('#undo');
+    assert.equal(document.querySelector('#undo').disabled, true, 'rien à annuler au départ');
+  } finally {
+    window.close();
+  }
+});
+
 test('jeu : sélection, points de coup légal, refus secoué et capture', async () => {
   const { window, document, square, click, press } = await boot();
+  const san = () => [...document.querySelectorAll('#history button')].map((button) => button.textContent);
   try {
     click('e2');
     assert.equal(document.querySelector('#board .selected')?.dataset.square, 'e2');
@@ -83,7 +135,8 @@ test('jeu : sélection, points de coup légal, refus secoué et capture', async 
 
     click('e2');
     click('e4');
-    assert.equal(document.querySelector('#history').textContent.trim(), 'e4');
+    assert.deepEqual(san(), ['e4'], 'le coup est enregistré');
+    assert.equal(document.querySelector('#history .num').textContent, '1.', 'chaque ligne porte son numéro');
     assert.deepEqual(
       [...document.querySelectorAll('#board .last')].map((cell) => cell.dataset.square).sort(),
       ['e2', 'e4']
@@ -95,16 +148,16 @@ test('jeu : sélection, points de coup légal, refus secoué et capture', async 
     click('d7');
     assert.equal(document.querySelector('#board .selected')?.dataset.square, 'd7', 'les noirs peuvent jouer');
     click('d5');
-    assert.match(document.querySelector('#history').textContent, /d5/);
+    assert.ok(san().includes('d5'), 'le coup des noirs est enregistré');
 
     click('e4');
     assert.equal(document.querySelector('#board .selected')?.dataset.square, 'e4');
     assert.ok(square('d5').classList.contains('target-capture'), 'la case occupée porte un anneau');
     click('d5');
-    assert.match(document.querySelector('#history').textContent, /exd5/);
+    assert.ok(san().includes('exd5'), 'la capture est enregistrée');
 
     press('#undo');
-    assert.doesNotMatch(document.querySelector('#history').textContent, /exd5/);
+    assert.equal(san().includes('exd5'), false, 'l’annulation retire le coup');
     press('#flip');
     assert.match(square('h1').getAttribute('aria-label'), /tour \(blanc\)/, 'l’échiquier retourné garde ses pièces');
   } finally {
@@ -131,7 +184,7 @@ test('clavier : les flèches déplacent le curseur et Entrée joue le coup', asy
     assert.equal(document.activeElement.dataset.square, 'e4');
 
     key(document.activeElement, 'Enter');
-    assert.equal(document.querySelector('#history').textContent.trim(), 'e4');
+    assert.equal(document.querySelector('#history button').textContent, 'e4');
     assert.equal(document.activeElement.dataset.square, 'e4');
   } finally {
     window.close();

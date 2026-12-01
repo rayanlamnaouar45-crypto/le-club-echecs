@@ -103,7 +103,9 @@ L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteu
 - **Pièces** : les échiquiers jouables dessinent désormais des pièces vectorielles (sprite SVG de 12 symboles, 20 Kio) au lieu de caractères Unicode ; les variantes de la préférence « pièces » restent disponibles. Origine, licence CC BY-SA 3.0 et régénération : voir [PIECES.md](PIECES.md).
 - **Repères** : point sur les cases vides accessibles, anneau autour des pièces prenables, anneau sur le dernier coup, case rouge bordée pour le roi en échec, coordonnées dans les cases et cadre ombré.
 - **Animations** : la pièce glisse depuis sa case d’origine, la pièce prise s’efface, la promotion brille. Elles suivent la préférence « animations » et la réduction du mouvement du système.
-- **Mise en avant** : un bouton « Sons » à côté de « Retourner l’échiquier » coupe ou rétablit le son sans passer par les Paramètres ; le lecteur de la bibliothèque a le même bouton.
+- **Habillage** : la page est découpée en panneaux clairs — réglages, partie en cours, coups, fichiers — dans une feuille dédiée (`jouer-ui.css`) qui reprend la palette du site et passe après les styles communs. L’échiquier et sa barre d’outils (annuler, retourner, indice, sons) tiennent la colonne de gauche ; les horloges apparaissent en deux cartes lisibles dès qu’une cadence est choisie, avec le camp au trait mis en avant et un avertissement de temps bas puis critique. L’historique est numéroté et cliquable, la frise de relecture garde ses flèches et « Revenir à la partie ».
+- **Accessibilité de la page** : aide clavier annoncée aux lecteurs d’écran, états `aria-pressed` sur le son, pastille de trait et d’échec dans le statut, anneaux de focus visibles, cibles tactiles de 40 à 44 px, respect de « réduire les animations » et feuille d’impression qui ne garde que l’échiquier et les coups.
+- **Mise en avant** : un bouton « Sons » dans la barre d’outils coupe ou rétablit le son sans passer par les Paramètres ; le lecteur de la bibliothèque a le même bouton.
 
 ```sh
 npm test               # sons, pièces, échiquiers, bibliothèque et page de jeu (jsdom)
