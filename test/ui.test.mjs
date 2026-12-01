@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import { notFoundPage } from '../not-found.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (name) => readFile(new URL(name, root), 'utf8');
@@ -30,6 +31,8 @@ test('pages : langue, titre, description et repères d’accessibilité', async 
       `${page} : description de ${description[1].length} caractères (60 à 170 attendus)`
     );
 
+    assert.match(html, /<meta name="theme-color" content="#110e1a">/, `${page} : couleur de thème pour la barre du navigateur`);
+    assert.match(html, /<noscript><p class="club-noscript">[^<]*JavaScript/, `${page} : message sans JavaScript`);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${page} : un seul titre de niveau 1`);
     assert.match(html, /class="skip-link" href="#contenu"/, `${page} : lien d’évitement`);
     assert.match(html, /id="contenu"/, `${page} : cible du lien d’évitement`);
@@ -105,5 +108,25 @@ test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', as
     } finally {
       window.close();
     }
+  }
+});
+
+test('page 404 : autonome, en français et reliée au site', () => {
+  const { window } = new JSDOM(notFoundPage, { url: 'https://leclub.test/inconnu' });
+  const document = window.document;
+  try {
+    assert.equal(document.documentElement.lang, 'fr');
+    assert.match(document.title, /Page introuvable · Le Club/);
+    assert.match(document.querySelector('h1').textContent, /n’existe pas/);
+    assert.equal(document.querySelectorAll('h1').length, 1);
+    assert.equal(document.querySelector('main').id, 'contenu');
+    const links = [...document.querySelectorAll('nav a')].map((node) => node.getAttribute('href'));
+    assert.deepEqual(links, ['/', '/jouer', '/bibliotheque', '/entrainement']);
+    assert.ok(document.querySelector('nav').getAttribute('aria-label'), 'la navigation est nommée');
+    assert.equal(document.querySelectorAll('script').length, 0, 'aucun script sur la page d’erreur');
+    assert.match(notFoundPage, /href="\/club-ui\.css"/);
+    assert.match(notFoundPage, /href="\/club-atmosphere\.css"/);
+  } finally {
+    window.close();
   }
 });
