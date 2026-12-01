@@ -312,7 +312,13 @@ test('types de contenu : chaque fichier servi a le type de son contenu', async (
   }
 });
 
-test('compression : le texte part compressé, et se décompresse juste', async () => {
+test('compression : brotli d’abord, gzip ensuite, clair sinon', async () => {
+  // Le client qui accepte brotli le reçoit, et le contenu est intact.
+  const br = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'br, gzip' } });
+  assert.equal(br.headers.get('content-encoding'), 'br', 'brotli est préféré quand il est accepté');
+  assert.match(await br.text(), /<h1[\s>]/, 'le contenu brotli se décompresse juste');
+  assert.match(br.headers.get('vary') || '', /Accept-Encoding/);
+
   const gz = { 'Accept-Encoding': 'gzip' };
   const html = await fetch(`${base}/lexique`, { headers: gz });
   assert.equal(html.status, 200);
@@ -324,6 +330,11 @@ test('compression : le texte part compressé, et se décompresse juste', async (
   assert.equal(json.headers.get('content-encoding'), 'gzip', 'le gros JSON est compressé aussi');
   const donnees = await json.json();
   assert.ok(donnees && typeof donnees === 'object', 'le JSON reste lisible');
+
+  // Même contenu, deux encodages : le cache de buffers ne mélange pas.
+  const jsonBr = await fetch(`${base}/openings.json`, { headers: { 'Accept-Encoding': 'br' } });
+  assert.equal(jsonBr.headers.get('content-encoding'), 'br');
+  assert.equal(JSON.stringify(await jsonBr.json()), JSON.stringify(donnees), 'brotli et gzip rendent le même JSON');
 
   // Sans en-tête, rien n'est compressé ; les petites réponses non plus.
   const clair = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': 'identity' } });
