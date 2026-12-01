@@ -202,3 +202,11 @@
   font-size:.8rem;
   line-height:1.45;
 }
+
+.lex-see{
+  margin:8px 0 0;
+  font-size:.86rem;
+  color:#c2b2d6;
+}
+.lex-see a{color:#e0cfff}
+.lex-see a:hover{color:#fff}

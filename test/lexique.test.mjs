@@ -98,11 +98,14 @@ test('recherche : insensible aux accents, à la casse et aux espaces', () => {
     assert.ok(sansAccent.includes('terme-echec-perpetuel'), '« echec » trouve « Échec perpétuel »');
 
     // Les groupes vidés disparaissent, les autres restent. « Zugzwang » est
-    // aussi cité par le trébuchet : le filtre suit le texte réel.
+    // aussi défini par le trébuchet, qui le cite : le filtre suit le texte réel
+    // indexé, renvois exclus — l'opposition renvoie vers le zugzwang sans en parler.
     taper(window, document, 'zugzwang');
     const attendus = [...document.querySelectorAll('.lex-term')]
-      .filter((entree) => entree.textContent.toLocaleLowerCase('fr').includes('zugzwang'))
+      .filter((entree) => entree.dataset.search.includes('zugzwang'))
       .map((entree) => entree.querySelector('dt').id);
+    assert.equal(visibles(document).some((n) => n.querySelector('dt').id === 'terme-opposition'), false,
+      'un renvoi ne suffit pas à faire remonter un terme');
     assert.ok(attendus.includes('terme-zugzwang'), 'le terme lui-même est trouvé');
     assert.deepEqual(visibles(document).map((n) => n.querySelector('dt').id).sort(), attendus.sort());
     // Restent ouverts les groupes des termes trouvés, et eux seuls.
@@ -361,6 +364,8 @@ test('mot du jour : la définition reste du texte, la légende de la position no
     assert.ok(definition.startsWith('Deux pièces alignées'), definition.slice(0, 40));
     assert.equal(definition.includes('attend derrière'), false,
       'la légende de l’échiquier ne se retrouve pas dans la carte du jour');
+    assert.equal(definition.includes('Voir aussi'), false,
+      'les renvois « voir aussi » restent dans la page, pas dans la carte');
     assert.ok(definition.length < 320, 'la carte reste courte');
   } finally {
     window.close();
@@ -410,6 +415,36 @@ test('positions : les trois pions sont bien isolé, doublés et passé', () => {
       .filter((c) => 'cde'.includes(c.square[0]) && Number(c.square[1]) > 5);
     assert.deepEqual(bloqueurs, [], 'rien ne peut arrêter le pion passé');
     assert.ok(pions('terme-pion-passe', 'b').length > 0, 'il reste bien des pions noirs ailleurs');
+  } finally {
+    window.close();
+  }
+});
+
+test('renvois : chaque « voir aussi » mène à un terme existant, jamais à lui-même', () => {
+  const { window, document } = boot();
+  try {
+    const liens = [...document.querySelectorAll('.lex-see a')];
+    assert.ok(liens.length >= 40, `renvois fournis : ${liens.length}`);
+
+    for (const lien of liens) {
+      const cible = lien.getAttribute('href');
+      assert.match(cible, /^#terme-[a-z0-9-]+$/, `${cible} suit la convention`);
+      const vise = document.getElementById(cible.slice(1));
+      assert.ok(vise, `${cible} existe`);
+      const origine = lien.closest('.lex-term').querySelector('dt').id;
+      assert.notEqual(vise.id, origine, `${origine} ne se renvoie pas à lui-même`);
+      assert.equal(lien.textContent.trim(), vise.childNodes[0].textContent.trim(),
+        `${cible} porte le nom du terme visé`);
+    }
+
+    // Un renvoi par terme au plus, et deux cibles au plus par renvoi.
+    const parTerme = new Map();
+    for (const bloc of document.querySelectorAll('.lex-see')) {
+      const id = bloc.closest('.lex-term').querySelector('dt').id;
+      assert.equal(parTerme.has(id), false, `${id} n’a qu’un renvoi`);
+      parTerme.set(id, bloc.querySelectorAll('a').length);
+    }
+    assert.ok([...parTerme.values()].every((n) => n === 1 || n === 2), 'un ou deux renvois par terme');
   } finally {
     window.close();
   }
