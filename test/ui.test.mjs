@@ -83,6 +83,9 @@ test('palette : les jetons du thème portent les surfaces communes', async () =>
   assert.match(atmosphere, /scrollbar-color/, 'barres de défilement accordées');
   const ui = await read('club-ui.css');
   assert.match(ui, /:focus-visible\{outline:2px solid #ddc0ff/, 'anneau de focus unique');
+  assert.match(atmosphere, /::file-selector-button/, 'les champs de fichier sont habillés');
+  assert.match(atmosphere, /input\[type=range\]\{height:36px/, 'curseur confortable sur grand écran');
+  assert.match(atmosphere, /max-width: 860px\)\{[\s\S]*input\[type=range\]\{height:44px/, 'curseur tactile sur téléphone');
 });
 
 test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', async () => {
