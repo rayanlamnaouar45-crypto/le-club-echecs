@@ -470,3 +470,22 @@ test('compression : aucune ressource texte de plus d’un kilo ne part en clair'
   }
   assert.deepEqual(oublis, [], `ressources non compressées : ${oublis.join(' · ')}`);
 });
+
+test('négociation d’encodage : les facteurs de qualité sont respectés', async () => {
+  const cas = [
+    ['br', 'br', 'brotli seul'],
+    ['gzip', 'gzip', 'gzip seul'],
+    ['br;q=0, gzip', 'gzip', 'brotli refusé, gzip accepté'],
+    ['br;q=0.4, gzip;q=0.9', 'gzip', 'gzip préféré'],
+    ['br;q=0.9, gzip;q=0.4', 'br', 'brotli préféré'],
+    ['*', 'br', 'joker : brotli par défaut'],
+    ['gzip;q=0', null, 'gzip refusé : clair'],
+    ['identity', null, 'identité seulement'],
+  ];
+  for (const [entete, attendu, nom] of cas) {
+    const reponse = await fetch(`${base}/lexique`, { headers: { 'Accept-Encoding': entete } });
+    assert.equal(reponse.headers.get('content-encoding'), attendu, `${nom} (${entete})`);
+    assert.ok(Number(reponse.headers.get('content-length')) > 0, `${nom} : corps annoncé`);
+    await reponse.arrayBuffer();
+  }
+});

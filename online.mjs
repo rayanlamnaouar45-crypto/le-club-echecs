@@ -54,7 +54,30 @@ const overview=createClubOverview({pool,auth:ratedUser});
 // plusieurs centaines de kilo-octets : gzip les divise par quatre environ.
 const compressibles=/^(text\/|application\/(json|xml|wasm|manifest\+json))/, cacheZippes=new Map();
 // Brotli d'abord : 12 à 19 % de mieux que gzip sur nos fichiers texte.
-const encodageAccepte=req=>{const a=String(req.headers['accept-encoding']||'');return /\bbr\b/.test(a)?'br':/\bgzip\b/.test(a)?'gzip':null;};
+// Négociation d'encodage. Une simple recherche de « br » dans l'en-tête ne
+// suffit pas : RFC 9110 donne à chaque encodage un facteur de qualité, et
+// « br;q=0 » veut dire « surtout pas brotli ». Le client le plus exigeant est
+// le proxy d'entreprise, et il se plaint en octets illisibles.
+const encodageAccepte=(req)=>{
+  const qualites=new Map();
+  for(const partie of String(req.headers['accept-encoding']||'').split(',')){
+    const [nomBrut,...parametres]=partie.trim().split(';');
+    const nom=nomBrut.trim().toLowerCase();
+    if(!nom)continue;
+    let q=1;
+    for(const parametre of parametres){
+      const m=/^\s*q\s*=\s*([0-9.]+)\s*$/i.exec(parametre);
+      if(m)q=Number(m[1]);
+    }
+    qualites.set(nom,q);
+  }
+  // « * » vaut pour tout ce qui n'est pas nommé ; l'absence de mention vaut 0.
+  const note=nom=>qualites.has(nom)?qualites.get(nom):(qualites.has('*')?qualites.get('*'):0);
+  const br=note('br'),gzip=note('gzip');
+  if(br>0&&br>=gzip)return 'br';
+  if(gzip>0)return 'gzip';
+  return null;
+};
 async function envoyerTexte(req,res,{code=200,type,corps,cache,clef,modifie,taille}){
   const brut=Buffer.isBuffer(corps)?corps:Buffer.from(corps),encodage=encodageAccepte(req);
   if(cache)res.setHeader('Cache-Control',cache);
