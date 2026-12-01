@@ -82,6 +82,8 @@ test('serveur : ressources statiques et anciennes adresses', async () => {
     ['/lexique.css', /text\/css/],
     ['/lexique.js', /javascript/],
     ['/bibliotheque.json', /application\/json/],
+    ['/pieces-license', /text\/plain/],
+    ['/library-pieces-license', /text\/plain/],
     ['/online.html', /text\/html/],
   ];
   for (const [chemin, type] of attendus) {
@@ -155,4 +157,21 @@ test('serveur : les modules du lexique se chargent et exposent de quoi dessiner'
   assert.match(source, /from '\.\/chess-pieces\.mjs'/, 'il réutilise le sprite des pièces');
   const reponse = await get('/lexique-boards.mjs');
   assert.match(reponse.headers.get('content-type'), /javascript/, 'servi comme du JavaScript');
+});
+
+test('crédits : la licence des pièces est servie et reliée depuis les pages concernées', async () => {
+  const reponse = await get('/pieces-license');
+  assert.equal(reponse.status, 200);
+  assert.match(reponse.headers.get('content-type'), /text\/plain; charset=utf-8/);
+  const texte = await reponse.text();
+  assert.match(texte, /CC BY-SA 3\.0/, 'la licence est nommée');
+  assert.match(texte, /Colin M\. L\. Burnett/, 'les auteurs sont nommés');
+  assert.match(texte, /commons\.wikimedia\.org/, 'la source est citée');
+  assert.match(texte, /lexique/, 'le lexique figure parmi les pages qui utilisent le sprite');
+
+  // Toute page qui dessine des pièces et possède un pied de page y renvoie.
+  for (const chemin of ['/bibliotheque', '/analyse', '/lexique']) {
+    const html = await (await get(chemin)).text();
+    assert.match(html, /href="\/pieces-license"/, `${chemin} crédite la licence des pièces`);
+  }
 });
