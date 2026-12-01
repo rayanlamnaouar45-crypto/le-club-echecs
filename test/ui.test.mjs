@@ -91,6 +91,16 @@ test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', as
         }
       }
 
+      for (const table of document.querySelectorAll('table')) {
+        assert.ok(
+          table.querySelector('caption') || table.getAttribute('aria-label') || table.getAttribute('aria-labelledby'),
+          `${page} : chaque tableau porte un nom`
+        );
+        for (const th of table.querySelectorAll('th')) {
+          assert.ok(th.getAttribute('scope'), `${page} : chaque en-tête de tableau indique sa portée`);
+        }
+      }
+
       for (const nav of document.querySelectorAll('nav')) {
         assert.ok(
           nav.getAttribute('aria-label') || nav.getAttribute('aria-labelledby'),
