@@ -74,7 +74,16 @@ const montrerMotDuJour = () => {
   const definitionAffichee = document.querySelector('#lex-daily-def');
   const lien = document.querySelector('#lex-daily-link');
   if (nomAffiche) nomAffiche.textContent = nom;
-  if (definitionAffichee) definitionAffichee.textContent = definition?.textContent.trim() ?? '';
+  if (definitionAffichee) {
+    // Le texte de la définition, sans la légende de la position illustrée.
+    const texte = [...(definition?.childNodes ?? [])]
+      .filter((noeud) => noeud.nodeName !== 'FIGURE')
+      .map((noeud) => noeud.textContent)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    definitionAffichee.textContent = texte;
+  }
   if (lien && terme?.id) {
     lien.href = `#${terme.id}`;
     lien.setAttribute('aria-label', `Aller à la définition de ${nom}`);
