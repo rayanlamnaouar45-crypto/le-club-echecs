@@ -160,7 +160,19 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
     const fichier=new URL('./node_modules/stockfish/src'+path,import.meta.url);
     const {mtimeMs,size}=await stat(fichier);
     return envoyerTexte(req,res,{type:path.endsWith('.wasm')?'application/wasm':'text/javascript',corps:await readFile(fichier),cache:'public, max-age=31536000, immutable',clef:path,modifie:mtimeMs,taille:size});
-  }if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml')){
+  }
+  // Fichier de vérification de propriété d'un moteur (Google Search Console,
+  // Bing Webmaster). Il doit être servi tel quel à la racine du domaine :
+  // présent dans le dépôt ne suffit pas, le moteur interroge l'adresse et
+  // n'accepte qu'une réponse 200. Le motif est strict : aucune traversée de
+  // chemin possible, et un fichier absent retombe sur la 404 habituelle.
+  if(req.method==='GET'&&/^\/google[0-9a-z]+\.html$/i.test(path)){
+    try{
+      const corps=await readFile(new URL('.'+path,import.meta.url));
+      return envoyerTexte(req,res,{type:'text/html; charset=utf-8',cache:'no-cache',corps});
+    }catch{/* fichier absent : la suite du routage répond 404 */ }
+  }
+  if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml')){
   const proto=(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim())||(req.socket.encrypted?'https':'http'),origine=proto+'://'+(req.headers.host||'localhost');
   if(path==='/robots.txt'){
     return envoyerTexte(req,res,{type:'text/plain; charset=utf-8',cache:'public, max-age=3600',corps:['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n')});

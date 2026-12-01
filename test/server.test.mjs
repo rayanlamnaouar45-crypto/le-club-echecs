@@ -489,3 +489,24 @@ test('négociation d’encodage : les facteurs de qualité sont respectés', asy
     await reponse.arrayBuffer();
   }
 });
+
+test('vérification de propriété : le fichier Google est servi tel quel', async () => {
+  // Le fichier qui traîne à la racine du dépôt doit être joignable à la même
+  // adresse : c'est ce que Google interroge, pas le dépôt.
+  const { readdir } = await import('node:fs/promises');
+  const fichiers = (await readdir(new URL('../', import.meta.url))).filter((nom) => /^google[0-9a-z]+\.html$/i.test(nom));
+  assert.ok(fichiers.length >= 1, 'un fichier de vérification est présent dans le dépôt');
+  for (const fichier of fichiers) {
+    const attendu = (await readFile(new URL(`../${fichier}`, import.meta.url), 'utf8')).trim();
+    const reponse = await fetch(`${base}/${fichier}`);
+    assert.equal(reponse.status, 200, `${fichier} répond 200`);
+    assert.match(reponse.headers.get('content-type') || '', /text\/html/, 'servi comme du HTML');
+    assert.equal((await reponse.text()).trim(), attendu, 'contenu servi identique au fichier');
+    const tete = await fetch(`${base}/${fichier}`, { method: 'HEAD' });
+    assert.equal(tete.status, 200, 'HEAD aussi');
+  }
+  // Un fichier de vérification absent ne devient pas une page blanche.
+  const absent = await fetch(`${base}/google0000000000000000.html`);
+  assert.equal(absent.status, 404, 'fichier absent : 404');
+  await absent.arrayBuffer();
+});
