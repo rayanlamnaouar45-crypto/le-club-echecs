@@ -173,7 +173,15 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
     }catch{/* fichier absent : la suite du routage répond 404 */ }
   }
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml')){
-  const proto=(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim())||(req.socket.encrypted?'https':'http'),origine=proto+'://'+(req.headers.host||'localhost');
+  // Sur une plateforme qui termine le TLS (Render, Fly…), le socket arrive en
+  // clair alors que le visiteur est en https : se fier au socket annoncerait
+  // http:// pour des adresses publiques, et un sitemap qui annonce http pour un
+  // site en https est refusé par les moteurs. On tranche donc ainsi : l'en-tête
+  // du proxy s'il existe, sinon https dès que l'hôte n'est pas local.
+  const enteteProto=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();
+  const hote=String(req.headers.host||'localhost');
+  const local=/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hote);
+  const proto=enteteProto||(req.socket.encrypted||!local?'https':'http'),origine=proto+'://'+hote;
   if(path==='/robots.txt'){
     return envoyerTexte(req,res,{type:'text/plain; charset=utf-8',cache:'public, max-age=3600',corps:['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n')});
   }
