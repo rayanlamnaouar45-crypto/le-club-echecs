@@ -91,6 +91,14 @@ test('pages : structure accessible (identifiants, contrôles, renvois ARIA)', as
         }
       }
 
+      for (const field of document.querySelectorAll('input,select,textarea')) {
+        const type = (field.getAttribute('type') || '').toLowerCase();
+        if (['hidden', 'submit', 'button', 'reset'].includes(type) || field.hidden) continue;
+        const labelled = field.getAttribute('aria-label') || field.getAttribute('aria-labelledby') ||
+          (field.id && document.querySelector(`label[for="${field.id}"]`)) || field.closest('label');
+        assert.ok(labelled, `${page} : chaque champ a une étiquette (${field.id || field.tagName})`);
+      }
+
       for (const table of document.querySelectorAll('table')) {
         assert.ok(
           table.querySelector('caption') || table.getAttribute('aria-label') || table.getAttribute('aria-labelledby'),
