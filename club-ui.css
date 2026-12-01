@@ -24,3 +24,6 @@
 .club-quicklinks a:hover{background:#31253f;border-color:var(--view-tone,#bda2ec);color:#fff}
 .club-quicklinks a:focus-visible{outline:2px solid #ddc0ff;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.club-quicklinks a{transition:none}}
+
+/* message affiché quand JavaScript est désactivé */
+.club-noscript{margin:0 0 18px;padding:14px 16px;border:1px solid #644b7f;border-radius:12px;background:#2a1f3a;color:var(--ink,#f5effc);font-size:.92rem;line-height:1.5}
