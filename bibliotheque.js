@@ -6,6 +6,7 @@
  * chess.js pour dessiner l'échiquier et vérifier la légalité des coups.
  */
 import { Chess } from '/chess.js';
+import { pieceMarkup, ensureSprite } from '/chess-pieces.mjs';
 import {
   announce as announceSound,
   play as playSound,
@@ -63,6 +64,7 @@ const message = (text) => {
 /* ------------------------------------------------------------------ démarrage */
 
 async function init() {
+  ensureSprite(document);
   try {
     const res = await fetch('/bibliotheque.json', { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -331,7 +333,12 @@ function drawBoard() {
       const light = (file + rank) % 2 === 0;
       cell.className = `sq ${light ? 'light' : 'dark'}${piece ? ` ${piece.color}` : ''}`;
       if (last && (last.from === name || last.to === name)) cell.classList.add('mark');
-      cell.textContent = piece ? GLYPH[piece.type] : '';
+      if (piece) {
+        cell.dataset.piece = piece.color + piece.type;
+        cell.innerHTML = pieceMarkup(piece.type, piece.color);
+      } else {
+        cell.textContent = '';
+      }
       cell.title = name;
       cell.setAttribute(
         'aria-label',
@@ -356,12 +363,16 @@ function animateLastMove(board, move) {
   const dx = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
   const dy = from.getBoundingClientRect().top - to.getBoundingClientRect().top;
   if (!dx && !dy) return;
-  const glyph = [...to.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
-  if (!glyph) return;
-  const wrap = document.createElement('span');
-  wrap.className = 'bib-piece';
-  glyph.replaceWith(wrap);
-  wrap.append(glyph);
+  const svg = to.querySelector('svg.piece');
+  let wrap = svg;
+  if (!wrap) {
+    const glyph = [...to.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+    if (!glyph) return;
+    wrap = document.createElement('span');
+    wrap.className = 'bib-piece';
+    glyph.replaceWith(wrap);
+    wrap.append(glyph);
+  }
   wrap.animate(
     [
       { transform: `translate(${dx}px,${dy}px)` },

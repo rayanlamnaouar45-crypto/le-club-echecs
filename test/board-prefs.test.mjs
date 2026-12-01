@@ -103,8 +103,10 @@ Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', { get: () => 
 Object.defineProperty(window.HTMLElement.prototype, 'clientHeight', { get: () => 48 });
 
 let animations = 0;
+const animatedTags = [];
 window.Element.prototype.animate = function animate() {
   animations += 1;
+  animatedTags.push(this.tagName?.toLowerCase?.() ?? 'inconnu');
   return { finished: Promise.resolve(), cancel() {}, play() {}, pause() {} };
 };
 
@@ -226,4 +228,108 @@ test('une capture est animée : glissement et disparition de la pièce prise', a
   await repaint();
   assert.ok(animations >= before + 2, 'la pièce glisse et la pièce capturée s’efface');
   assert.ok(document.querySelectorAll('.pref-piece').length >= 1, 'la pièce qui bouge est enveloppée');
+});
+
+/* --------------------------------------------- échiquier aux pièces vectorielles */
+
+const piecesModule = await import('../chess-pieces.mjs');
+const { pieceMarkup, ensureSprite } = piecesModule;
+
+const layout = [
+  'rnbqkbnr',
+  'pppppppp',
+  '........',
+  '........',
+  '........',
+  '........',
+  'PPPPPPPP',
+  'RNBQKBNR',
+];
+const svgBoard = document.createElement('div');
+svgBoard.id = 'svg-board';
+document.body.append(svgBoard);
+ensureSprite(document);
+const svgCells = [];
+for (let row = 0; row < 8; row += 1) {
+  for (let col = 0; col < 8; col += 1) {
+    const name = `${'abcdefgh'[col]}${8 - row}`;
+    const square = document.createElement('button');
+    square.type = 'button';
+    square.className = 'sq';
+    square.dataset.square = name;
+    const letter = layout[row][col];
+    if (letter !== '.') {
+      const color = letter === letter.toUpperCase() ? 'w' : 'b';
+      square.dataset.piece = color + letter.toLowerCase();
+      square.innerHTML = pieceMarkup(letter.toLowerCase(), color, 'club');
+    }
+    svgBoard.append(square);
+    svgCells.push(square);
+  }
+}
+const svgAt = (name) => svgCells.find((square) => square.dataset.square === name);
+const setPiece = (name, key) => {
+  const square = svgAt(name);
+  if (!key) {
+    delete square.dataset.piece;
+    square.innerHTML = '';
+    return;
+  }
+  square.dataset.piece = key;
+  square.innerHTML = pieceMarkup(key[1], key[0], 'club');
+};
+const repaintSvg = async () => {
+  svgBoard.replaceChildren(...svgCells);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+};
+
+prefsUI.registerPieceFactory((color, type, variant) => pieceMarkup(type, color, variant));
+prefsUI.registerBoard(svgBoard);
+await repaintSvg();
+
+test('pièces vectorielles : une case porte data-piece et un svg', () => {
+  assert.ok(svgBoard.classList.contains('prefs-board'));
+  assert.equal(svgBoard.querySelectorAll('button.sq').length, 64);
+  assert.equal(svgAt('e1').dataset.piece, 'wk');
+  assert.ok(svgAt('e1').querySelector('svg.piece'));
+  assert.equal(document.querySelectorAll('#club-pieces-sprite symbol').length, 12);
+});
+
+test('pièces vectorielles : une capture anime le svg et l’ancienne pièce s’efface', async () => {
+  setPiece('e4', 'wp');
+  setPiece('d5', 'bp');
+  await repaintSvg();
+  const before = animations;
+  setPiece('e4', '');
+  setPiece('d5', 'wp');
+  await repaintSvg();
+  assert.ok(animations > before, 'une animation est lancée');
+  assert.ok(animatedTags.includes('svg'), 'c’est la pièce vectorielle qui se déplace');
+  const fades = document.querySelectorAll('#svg-board .pref-capture svg.piece');
+  assert.equal(fades.length <= 1, true, 'la pièce prise est dessinée puis effacée');
+});
+
+test('pièces vectorielles : le glisser emporte une copie du dessin', () => {
+  const from = svgAt('g1');
+  const to = svgAt('f3');
+  svgBoard.setPointerCapture = () => {};
+  document.elementFromPoint = () => to;
+  const pointer = (type, target, x, y) => {
+    const event = new window.Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperties(event, {
+      pointerId: { value: 9 },
+      isPrimary: { value: true },
+      button: { value: 0 },
+      clientX: { value: x },
+      clientY: { value: y },
+    });
+    target.dispatchEvent(event);
+  };
+  pointer('pointerdown', from, 10, 10);
+  pointer('pointermove', svgBoard, 60, 60);
+  const ghost = document.querySelector('.pref-drag-ghost');
+  assert.ok(ghost, 'un fantôme suit le pointeur');
+  assert.ok(ghost.querySelector('svg.piece'), 'le fantôme montre la pièce vectorielle');
+  pointer('pointerup', svgBoard, 60, 60);
+  assert.equal(document.querySelector('.pref-drag-ghost'), null);
 });

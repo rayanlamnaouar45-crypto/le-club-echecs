@@ -12,6 +12,7 @@ import { guides as portraits, dossiers as portraitDossiers } from '../editorial.
 const root = new URL('..', import.meta.url);
 const data = JSON.parse(await readFile(new URL('bibliotheque.json', root), 'utf8'));
 const page = await readFile(new URL('bibliotheque.html', root), 'utf8');
+const piecesImport = `import { pieceMarkup, ensureSprite } from '/chess-pieces.mjs';`;
 const soundImport = `import {
   announce as announceSound,
   play as playSound,
@@ -21,6 +22,10 @@ const soundImport = `import {
 } from '/board-sound.mjs';`;
 const script = (await readFile(new URL('bibliotheque.js', root), 'utf8'))
   .replace("import { Chess } from '/chess.js';", 'const Chess = window.Chess;')
+  .replace(
+    piecesImport,
+    'const { pieceMarkup, ensureSprite } = window.__clubPieces;'
+  )
   .replace(
     soundImport,
     'const { announce: announceSound, play: playSound, isEnabled: soundOn, unlock: unlockSound, toggle: toggleBoardSound } = window.__boardSound;'
@@ -102,6 +107,7 @@ async function boot(search = '') {
   });
   const { window } = dom;
   window.Chess = Chess;
+  window.__clubPieces = await import('../chess-pieces.mjs');
   window.__soundLog = [];
   window.__boardSound = {
     announce(move) {
@@ -167,6 +173,9 @@ test('lecteur : ouverture, navigation et commentaire de position', async () => {
   assert.match(document.querySelector('#lecteur-titre').textContent, /Anderssen.*Kieseritzky/);
   assert.equal(document.querySelectorAll('#board .sq').length, 64);
   assert.equal(document.querySelectorAll('#board button.sq[data-square]').length, 64, 'les cases sont des boutons nommés');
+  assert.equal(document.querySelectorAll('#board svg.piece').length, 32, 'les pièces sont vectorielles');
+  assert.equal(document.querySelector('#board [data-square="e1"]').dataset.piece, 'wk');
+  assert.equal(document.querySelectorAll('#club-pieces-sprite symbol').length, 12);
   assert.equal(document.querySelectorAll('#board .sq.mark').length, 0);
   assert.equal(document.querySelector('#dossier-title').textContent, 'L’Immortelle');
   assert.equal(document.querySelectorAll('#moves button').length, 45);
