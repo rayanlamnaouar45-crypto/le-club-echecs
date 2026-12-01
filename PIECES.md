@@ -31,14 +31,23 @@ ajouter le jour où elles en auront un.
 Le jeu « Staunty » a été écarté : sa licence (CC BY-NC-SA 4.0) interdit un
 usage commercial.
 
-## Un fichier de licence à trier
+## Le texte GPLv2 a été retiré
 
-`PIECES-LICENSE`, à la racine du dépôt, contient un texte **GPLv2** qui ne
-correspond pas aux dessins : il vient de l’import initial, n’est référencé par
-aucun code et n’est servi à aucune adresse. Aucune dépendance du projet n’est
-sous GPLv2 (Stockfish est en GPLv3 et a sa propre page, `/stockfish-license`).
-Le fichier est laissé en place, faute de savoir ce qu’il devait couvrir ;
-c’est `PIECES.md` qui fait foi pour les pièces.
+Un fichier `PIECES-LICENSE` traînait à la racine : un texte **GPLv2** complet,
+sans un mot sur ce qu’il couvrait. Il venait de l’import initial, n’était
+référencé par aucun code et n’était servi à aucune adresse. Aucune dépendance
+du projet n’est sous GPLv2 — Stockfish est en GPLv3 et a sa propre page,
+`/stockfish-license`.
+
+Un fichier de licence qui ne couvre rien est pire que pas de fichier : il
+laisse croire qu’une partie du dépôt est sous GPLv2. Il a donc été supprimé.
+Il reste récupérable dans l’historique si un besoin apparaissait :
+
+```sh
+git show a0d8a82:PIECES-LICENSE > PIECES-LICENSE
+```
+
+C’est ce fichier-ci, `PIECES.md`, qui fait foi pour les pièces.
 
 ## Variantes de la préférence « pièces »
 
