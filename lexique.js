@@ -82,6 +82,19 @@ const montrerMotDuJour = () => {
 
 champ?.addEventListener('input', afficher);
 
+// « / » ramène à la recherche, « Échap » la vide.
+document.addEventListener('keydown', (event) => {
+  const dansUnChamp = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
+  if (event.key === '/' && !dansUnChamp && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    champ?.focus();
+    champ?.select?.();
+  } else if (event.key === 'Escape' && event.target === champ && champ.value) {
+    champ.value = '';
+    afficher();
+  }
+});
+
 for (const puce of puces) {
   puce.addEventListener('click', () => {
     familleActive = puce.dataset.themeFilter ?? 'tout';

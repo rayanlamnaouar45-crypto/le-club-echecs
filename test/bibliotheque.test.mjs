@@ -263,3 +263,24 @@ test('page : les sources et les licences sont créditées', async () => {
   assert.equal(items.length, data.sources.length);
   for (const item of items) assert.match(item.textContent, /licence/);
 });
+
+test('recherche : « / » y ramène et « Échap » l’efface', async () => {
+  const { window, document } = await boot();
+  try {
+    const champ = document.querySelector('#bib-q');
+    window.document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: '/', bubbles: true }));
+    assert.equal(document.activeElement, champ, '« / » place le curseur dans la recherche');
+
+    champ.value = 'immortelle';
+    champ.dispatchEvent(new window.Event('input', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    assert.ok(document.querySelectorAll('#bib-list [data-game]').length >= 1);
+
+    champ.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    assert.equal(champ.value, '');
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    assert.ok(document.querySelectorAll('#bib-list [data-game]').length > 1, 'le catalogue revient');
+  } finally {
+    window.close();
+  }
+});
