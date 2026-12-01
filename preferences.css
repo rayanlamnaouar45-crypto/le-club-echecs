@@ -40,7 +40,7 @@ body[data-preferences][data-pref-pieces=silver] .club-page .prefs-board> :is(but
 .corr-nav-count{margin-left:.35rem;padding:.08rem .3rem;border-radius:999px;background:#c4a2f9;color:#261837;font-weight:750;font-variant-numeric:tabular-nums}
 
 /* --- déplacement des pièces : la pièce suit le doigt ou la souris --- */
-.pref-drag-ghost{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;line-height:1;color:#141a16;filter:drop-shadow(0 10px 14px #0000006b);will-change:transform;transform:translate3d(-999px,-999px,0)}
+.pref-drag-ghost{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;line-height:1;color:#1b1220;filter:drop-shadow(0 10px 14px #0000006b);will-change:transform;transform:translate3d(-999px,-999px,0)}
 .pref-hover{box-shadow:inset 0 0 0 4px #f2be53b8!important}
 .pref-capture{pointer-events:none}
 .prefs-board.prefs-dragging{touch-action:none;user-select:none}
