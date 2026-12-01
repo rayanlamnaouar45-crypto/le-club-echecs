@@ -42,6 +42,18 @@ test('pages : langue, titre, description et repères d’accessibilité', async 
       `${page} : description de ${description[1].length} caractères (60 à 170 attendus)`
     );
 
+    const canonical = /<link rel="canonical" href="([^"]+)">/.exec(html);
+    assert.ok(canonical, `${page} : adresse canonique`);
+    assert.equal(canonical[1], routes[page], `${page} : l’adresse canonique est celle de la page`);
+    const ogTitle = /<meta property="og:title" content="([^"]+)">/.exec(html);
+    assert.ok(ogTitle, `${page} : titre de partage`);
+    assert.equal(ogTitle[1], title[1], `${page} : le titre de partage reprend le titre de la page`);
+    const ogDescription = /<meta property="og:description" content="([^"]+)">/.exec(html);
+    assert.ok(ogDescription, `${page} : description de partage`);
+    assert.equal(ogDescription[1], description[1], `${page} : la description de partage reprend celle de la page`);
+    assert.match(html, /<meta property="og:image" content="\/club-hero\.jpg">/, `${page} : image de partage`);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, `${page} : carte de partage large`);
+
     assert.match(html, /<link rel="icon" href="\/favicon.svg" type="image\/svg\+xml">/, `${page} : icône d’onglet`);
     assert.match(html, /<meta name="theme-color" content="#110e1a">/, `${page} : couleur de thème pour la barre du navigateur`);
     assert.match(html, /<noscript><p class="club-noscript">[^<]*JavaScript/, `${page} : message sans JavaScript`);
