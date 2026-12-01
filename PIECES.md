@@ -31,6 +31,15 @@ ajouter le jour où elles en auront un.
 Le jeu « Staunty » a été écarté : sa licence (CC BY-NC-SA 4.0) interdit un
 usage commercial.
 
+## Un fichier de licence à trier
+
+`PIECES-LICENSE`, à la racine du dépôt, contient un texte **GPLv2** qui ne
+correspond pas aux dessins : il vient de l’import initial, n’est référencé par
+aucun code et n’est servi à aucune adresse. Aucune dépendance du projet n’est
+sous GPLv2 (Stockfish est en GPLv3 et a sa propre page, `/stockfish-license`).
+Le fichier est laissé en place, faute de savoir ce qu’il devait couvrir ;
+c’est `PIECES.md` qui fait foi pour les pièces.
+
 ## Variantes de la préférence « pièces »
 
 `club`, `classic`, `ink` et `silver` partagent le même dessin ; `ink` et
