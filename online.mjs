@@ -105,6 +105,18 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
   // Seuls les flux du Direct gardent leur méthode : un HEAD ne doit pas ouvrir
   // de flux d'événements.
   if(req.method==='HEAD'&&!path.endsWith('/stream'))req.method='GET';
+  // Deux politesses d'HTTP que le site ignorait : une adresse connue suivie
+  // d'une barre oblique mène à l'adresse canonique, et une méthode inattendue
+  // sur une page répond 405 avec Allow, pas 404 (« cette page n'existe pas »
+  // serait faux : elle existe, c'est la méthode qui ne s'applique pas).
+  if(path.length>1&&path.endsWith('/')&&Object.hasOwn(pages,path.slice(0,-1))){
+    res.writeHead(301,{Location:path.slice(0,-1)+(new URL(req.url,'http://local').search||''),'Cache-Control':'public, max-age=3600'});
+    return res.end();
+  }
+  if(req.method!=='GET'&&Object.hasOwn(pages,path)){
+    res.writeHead(405,{'Allow':'GET, HEAD','Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+    return res.end(JSON.stringify({error:'Méthode non autorisée.'}));
+  }
   // En-têtes de sécurité communs à toutes les réponses. Pas de CSP ni
   // d'X-Frame-Options pour l'instant : le site s'affiche aussi dans un cadre
   // d'aperçu, et ses pages embarquent des scripts en ligne.
