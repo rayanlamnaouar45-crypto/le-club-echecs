@@ -84,6 +84,9 @@ test('palette : les jetons du thème portent les surfaces communes', async () =>
   const ui = await read('club-ui.css');
   assert.match(ui, /:focus-visible\{outline:2px solid #ddc0ff/, 'anneau de focus unique');
   assert.match(atmosphere, /::file-selector-button/, 'les champs de fichier sont habillés');
+  assert.match(atmosphere, /@media print\{[\s\S]*@page\{margin:12mm\}/, 'marges d’impression');
+  assert.match(atmosphere, /@media print\{[\s\S]*print-color-adjust:exact/, 'couleurs conservées à l’impression');
+  assert.match(atmosphere, /@media print\{[\s\S]*\.club-nav,[^}]*display:none!important/, 'navigation retirée à l’impression');
   assert.match(atmosphere, /input\[type=range\]\{height:36px/, 'curseur confortable sur grand écran');
   assert.match(atmosphere, /max-width: 860px\)\{[\s\S]*input\[type=range\]\{height:44px/, 'curseur tactile sur téléphone');
 });
