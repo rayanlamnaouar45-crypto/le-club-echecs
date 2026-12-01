@@ -1,0 +1,161 @@
+/* Lexique du Club : index alphabétique, filtres et définitions. */
+
+.lex-page{--lex-card:#1d1729}
+
+.lex-hero{max-width:70ch}
+.lex-hero h1{margin:.6rem 0 .5rem}
+.lex-hero p{color:var(--muted);line-height:1.6}
+
+.lex-tools{
+  display:grid;
+  gap:14px;
+  margin:22px 0 8px;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--lex-card,#1d1729);
+}
+
+.lex-search{display:grid;gap:6px}
+.lex-search label{font-size:.82rem;font-weight:650;color:var(--ink)}
+.lex-search input{
+  width:100%;
+  min-height:44px;
+  padding:0 14px;
+  border:1px solid #554269;
+  border-radius:11px;
+  background:#171221;
+  color:var(--ink);
+  font:500 .95rem/1.4 system-ui;
+}
+.lex-search input::placeholder{color:#a294b8}
+
+.lex-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lex-chip{
+  min-height:38px;
+  padding:6px 13px;
+  border:1px solid #554269;
+  border-radius:999px;
+  background:#241c33;
+  color:#e6d9f6;
+  font:600 .8rem/1.2 system-ui;
+  cursor:pointer;
+}
+.lex-chip:hover{border-color:#8a63b8;background:#31253f;color:#fff}
+.lex-chip[aria-pressed="true"]{background:#4b3570;border-color:#a583d6;color:#fff}
+.lex-chip:focus-visible{outline:2px solid #ddc0ff;outline-offset:2px}
+
+.lex-meta{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;justify-content:space-between}
+.lex-count{font-size:.84rem;color:var(--muted)}
+.lex-reset{
+  min-height:36px;
+  padding:5px 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:transparent;
+  color:var(--muted);
+  font:600 .8rem/1.2 system-ui;
+  cursor:pointer;
+}
+.lex-reset:hover{color:var(--ink);border-color:#8a63b8}
+
+.lex-index{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin:14px 0 26px;
+  padding:0;
+  list-style:none;
+}
+.lex-index a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:700;
+  font-size:.86rem;
+}
+.lex-index a:hover{color:#fff;border-color:#8a63b8;background:#31253f}
+.lex-index a[hidden]{display:none}
+
+.lex-group{margin:0 0 26px;scroll-margin-top:18px}
+.lex-group h2{
+  margin:0 0 12px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+  font:700 1.05rem/1.3 Georgia,serif;
+  color:var(--view-tone,#bda2ec);
+  letter-spacing:.02em;
+}
+
+.lex-list{display:grid;gap:14px;margin:0}
+.lex-term{
+  margin:0;
+  padding:2px 0 2px 14px;
+  border-left:2px solid #3f3152;
+}
+.lex-term dt{
+  font-weight:700;
+  color:var(--ink);
+  font-size:1rem;
+  scroll-margin-top:18px;
+}
+.lex-term dt .lex-tag{
+  margin-left:9px;
+  padding:2px 8px;
+  border:1px solid #4d3a67;
+  border-radius:999px;
+  color:#c9a9f7;
+  font:700 .66rem/1.4 system-ui;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  vertical-align:1px;
+}
+.lex-term dd{margin:5px 0 0;color:var(--muted);line-height:1.55;font-size:.94rem}
+.lex-term dd a{color:#dcc6ff}
+
+.lex-hidden{display:none}
+
+.lex-empty{
+  margin:8px 0 0;
+  padding:18px;
+  border:1px dashed #554269;
+  border-radius:12px;
+  color:var(--muted);
+  text-align:center;
+}
+
+.lex-note{
+  margin:30px 0 0;
+  padding:18px 20px;
+  border:1px solid #644b7f;
+  border-radius:14px;
+  background:#241b34;
+}
+.lex-note h2{margin:0 0 10px;font:700 1rem/1.3 Georgia,serif;color:var(--ink)}
+.lex-note dl{display:grid;gap:10px;margin:0}
+.lex-note dt{font-weight:700;color:#f0e4ff}
+.lex-note dd{margin:2px 0 0;color:var(--muted);line-height:1.5;font-size:.93rem}
+
+.lex-next{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:26px 0 0;
+}
+
+@media (max-width: 640px){
+  .lex-tools{padding:14px}
+  .lex-index{gap:3px}
+  .lex-index a{width:40px;height:40px;font-size:.9rem}
+  .lex-term{padding-left:11px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .lex-chip{transition:none}
+}

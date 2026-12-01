@@ -58,7 +58,7 @@ after(() => {
 const get = (chemin, entetes = {}) => fetch(`${base}${chemin}`, { headers: entetes });
 
 test('serveur : chaque page répond en HTML français', async () => {
-  const pages = ['/', '/jouer', '/analyse', '/entrainement', '/bibliotheque', '/ouvertures', '/defis',
+  const pages = ['/', '/jouer', '/analyse', '/entrainement', '/bibliotheque', '/ouvertures', '/lexique', '/defis',
     '/coach', '/classements', '/joueurs', '/direct', '/clubs', '/communaute', '/tournois',
     '/statistiques', '/compte', '/matchmaking', '/correspondance', '/parametres', '/salon'];
   for (const chemin of pages) {
@@ -78,6 +78,8 @@ test('serveur : ressources statiques et anciennes adresses', async () => {
     ['/club-nav.js', /javascript/],
     ['/favicon.svg', /image\/svg\+xml/],
     ['/club-hero.jpg', /image\/jpeg/],
+    ['/lexique.css', /text\/css/],
+    ['/lexique.js', /javascript/],
     ['/bibliotheque.json', /application\/json/],
     ['/online.html', /text\/html/],
   ];
