@@ -404,3 +404,27 @@ test('revalidation : l’étiquette distingue les encodages', async () => {
   });
   assert.equal(revalide.status, 304, 'l’étiquette compressée n’est pas servie en clair');
 });
+
+test('barre oblique finale : redirection vers l’adresse canonique', async () => {
+  const simple = await fetch(`${base}/lexique/`, { redirect: 'manual' });
+  assert.equal(simple.status, 301, '/lexique/ redirige');
+  assert.equal(simple.headers.get('location'), '/lexique', 'vers /lexique');
+  const avecParametre = await fetch(`${base}/lexique/?m=clouage`, { redirect: 'manual' });
+  assert.equal(avecParametre.status, 301, 'la redirection garde les paramètres');
+  assert.equal(avecParametre.headers.get('location'), '/lexique?m=clouage');
+  const inconnue = await fetch(`${base}/adresse-inconnue/`, { redirect: 'manual' });
+  assert.equal(inconnue.status, 404, 'une adresse inconnue reste inconnue');
+});
+
+test('méthode inattendue : 405 avec Allow, pas 404', async () => {
+  for (const methode of ['POST', 'PUT', 'DELETE']) {
+    const reponse = await fetch(`${base}/lexique`, { method: methode });
+    assert.equal(reponse.status, 405, `${methode} /lexique : 405`);
+    assert.equal(reponse.headers.get('allow'), 'GET, HEAD', `${methode} : méthodes autorisées annoncées`);
+    await reponse.arrayBuffer();
+  }
+  // Les routes d'API gardent leur propre gestion des méthodes.
+  const api = await fetch(`${base}/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.notEqual(api.status, 405, 'POST /create reste traité par la logique de jeu');
+  await api.arrayBuffer();
+});
