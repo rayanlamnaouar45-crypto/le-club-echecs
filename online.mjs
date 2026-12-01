@@ -153,7 +153,14 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
   // d'aperçu, et ses pages embarquent des scripts en ligne.
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');if(req.method==='GET'&&path==='/analysis-access'){const u=await ratedUser(req,false,true);return send(200,{allowed:!ratedActive(u),coachOwner:u??null});}if(req.method==='GET'&&/^\/stockfish-18-lite-single\.(js|wasm)$/.test(path)){
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');// Sonde de disponibilité, volontairement minuscule : un service gratuit
+// s'endort, et une surveillance externe doit pouvoir le réveiller sans
+// télécharger une page de 157 Ko. Réponse : trois octets, sans cache.
+  if(req.method==='GET'&&(path==='/ping'||path==='/healthz')){
+    res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});
+    return res.end('ok');
+  }
+  if(req.method==='GET'&&path==='/analysis-access'){const u=await ratedUser(req,false,true);return send(200,{allowed:!ratedActive(u),coachOwner:u??null});}if(req.method==='GET'&&/^\/stockfish-18-lite-single\.(js|wasm)$/.test(path)){
     // Le moteur pèse 7,3 Mo : brotli en retire 1,8 Mo, une fois pour toutes
     // (le buffer compressé est gardé). Le fichier ne change jamais dans une
     // version donnée, d'où le cache immuable.
