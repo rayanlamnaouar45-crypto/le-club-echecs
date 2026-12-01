@@ -226,7 +226,7 @@ test('positions : chaque figure est une FEN valide, dessinée avec le sprite', (
   const { window, document } = boot();
   try {
     const figures = [...document.querySelectorAll('figure.lex-board')];
-    assert.ok(figures.length >= 12, `figures fournies : ${figures.length}`);
+    assert.ok(figures.length >= 13, `figures fournies : ${figures.length}`);
 
     for (const figure of figures) {
       const cases = echiquiers.casesDepuisFen(figure.dataset.fen);
@@ -303,6 +303,11 @@ test('positions : ce que raconte la légende est vrai sur l’échiquier', () =>
     for (const id of ['terme-mat-couloir', 'terme-mat-etouffe']) {
       assert.equal(new Chess(fens.get(id)).isCheckmate(), true, `${id} est bien mat`);
     }
+
+    // Le pat : pas d'échec, aucun coup légal, partie nulle.
+    const pat = new Chess(fens.get('terme-pat'));
+    assert.equal(pat.isStalemate(), true, 'la position est bien un pat');
+    assert.equal(pat.isCheck(), false, 'un pat n’est pas un échec');
 
     // L’opposition n’est pas un mat : le roi doit simplement céder.
     const opposition = new Chess(fens.get('terme-opposition'));
