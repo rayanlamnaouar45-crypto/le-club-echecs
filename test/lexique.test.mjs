@@ -486,3 +486,27 @@ test('compteurs : le total annoncé ne dérive pas d’une page à l’autre', a
     window.close();
   }
 });
+
+test('mise en page : l’index colle sur grand écran, pas sur téléphone', async () => {
+  const css = await readFile(new URL('lexique.css', root), 'utf8');
+
+  // La règle collante est enfermée dans un bloc min-width : jamais sur mobile.
+  const large = /@media \(min-width:\s*760px\)\{([\s\S]*?)\n\}/.exec(css);
+  assert.ok(large, 'un bloc min-width:760px existe');
+  assert.match(large[1], /\.lex-index\{[^}]*position:\s*sticky/, 'l’index colle sur grand écran');
+  assert.match(large[1], /\.lex-index\{[^}]*top:\s*0/, 'il colle en haut de la fenêtre');
+  assert.match(large[1], /\.lex-index\{[^}]*background:\s*var\(--bg\)/, 'il a un fond opaque');
+  assert.match(large[1], /\.lex-group\{scroll-margin-top:\s*64px\}/, 'les ancres tiennent compte de la barre');
+
+  // Hors du bloc large, l'index ne colle pas : il garde son décalage d'origine.
+  const commun = /\.lex-group\{margin:0 0 26px;scroll-margin-top:18px\}/.exec(css);
+  assert.ok(commun, 'sur téléphone, l’ancre garde son petit décalage');
+
+  // À l'impression : les outils et l'index partent, les positions restent.
+  const impression = /@media print\{([\s\S]*?)\n\}/.exec(css);
+  assert.ok(impression, 'un bloc print existe');
+  assert.match(impression[1], /\.lex-index[\s\S]*?display:none/, 'l’index ne s’imprime pas');
+  assert.match(impression[1], /\.lex-tools[\s\S]*?display:none/, 'les outils ne s’impriment pas');
+  assert.equal(/\.lex-board[\s\S]*?display:none/.test(impression[1]), false,
+    'les échiquiers s’impriment : c’est ce qu’on veut sur papier');
+});
