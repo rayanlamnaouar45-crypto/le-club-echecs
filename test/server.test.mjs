@@ -57,11 +57,12 @@ after(() => {
 
 const get = (chemin, entetes = {}) => fetch(`${base}${chemin}`, { headers: entetes });
 
+const PAGES = ['/', '/jouer', '/analyse', '/entrainement', '/bibliotheque', '/ouvertures', '/lexique', '/defis',
+  '/coach', '/classements', '/joueurs', '/direct', '/clubs', '/communaute', '/tournois',
+  '/statistiques', '/compte', '/matchmaking', '/correspondance', '/parametres', '/salon'];
+
 test('serveur : chaque page répond en HTML français', async () => {
-  const pages = ['/', '/jouer', '/analyse', '/entrainement', '/bibliotheque', '/ouvertures', '/lexique', '/defis',
-    '/coach', '/classements', '/joueurs', '/direct', '/clubs', '/communaute', '/tournois',
-    '/statistiques', '/compte', '/matchmaking', '/correspondance', '/parametres', '/salon'];
-  for (const chemin of pages) {
+  for (const chemin of PAGES) {
     const reponse = await get(chemin);
     assert.equal(reponse.status, 200, `${chemin} répond 200`);
     assert.match(reponse.headers.get('content-type'), /text\/html; charset=utf-8/, `${chemin} est du HTML`);
@@ -109,4 +110,49 @@ test('serveur : adresse inconnue en HTML pour un navigateur, en JSON pour une AP
   const apiSousChemin = await get('/api/inconnu', { Accept: 'text/html' });
   assert.equal(apiSousChemin.status, 404);
   assert.match(apiSousChemin.headers.get('content-type'), /application\/json/, '/api n’est jamais servi en HTML');
+});
+
+test('serveur : chaque lien, script et import interne existe', async () => {
+  const vus = new Set();
+  const adresses = [];
+  // Les balises des pages : liens, scripts, styles, images, imports dynamiques.
+  for (const chemin of PAGES) {
+    const html = await (await get(chemin)).text();
+    for (const trouve of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) adresses.push([chemin, trouve[1]]);
+    for (const trouve of html.matchAll(/import\(\s*'(\/[^'#?]+)/g)) adresses.push([chemin, trouve[1]]);
+  }
+
+  // Puis les imports des modules servis en JavaScript, relatifs compris.
+  const resoudre = (specifieur, depuis) => {
+    if (!/^\.{1,2}\//.test(specifieur) && !specifieur.startsWith('/')) return null; // paquet nu
+    return new URL(specifieur, `${base}${depuis}`).pathname;
+  };
+  const aVisiter = [...new Set(adresses.map(([, url]) => url).filter((url) => /\.m?js$/.test(url)))];
+  while (aVisiter.length) {
+    const module = aVisiter.shift();
+    const source = await (await get(module)).text();
+    for (const trouve of source.matchAll(/from\s+'([^'#?]+)'/g)) {
+      const cible = resoudre(trouve[1], module);
+      if (!cible) continue;
+      adresses.push([module, cible]);
+      if (/\.m?js$/.test(cible) && !vus.has(cible)) aVisiter.push(cible);
+    }
+  }
+
+  for (const [origine, url] of adresses) {
+    if (url.startsWith('//') || vus.has(url)) continue;
+    vus.add(url);
+    const reponse = await get(url);
+    assert.equal(reponse.status, 200, `${origine} référence ${url}, qui répond ${reponse.status}`);
+  }
+  assert.ok(vus.size >= 25, `adresses contrôlées : ${vus.size}`);
+});
+
+test('serveur : les modules du lexique se chargent et exposent de quoi dessiner', async () => {
+  const source = await (await get('/lexique-boards.mjs')).text();
+  assert.match(source, /export function casesDepuisFen/, 'le module exporte le lecteur de FEN');
+  assert.match(source, /export function dessinerPositions/, 'le module exporte le dessin des positions');
+  assert.match(source, /from '\.\/chess-pieces\.mjs'/, 'il réutilise le sprite des pièces');
+  const reponse = await get('/lexique-boards.mjs');
+  assert.match(reponse.headers.get('content-type'), /javascript/, 'servi comme du JavaScript');
 });
