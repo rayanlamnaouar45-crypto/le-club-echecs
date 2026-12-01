@@ -544,3 +544,18 @@ test('sitemap : les adresses annoncées suivent le domaine et le protocole publi
   const local = await interroger({ Host: `127.0.0.1:${port}` });
   assert.match(local.corps, new RegExp(`<loc>http://127\\.0\\.0\\.1:${port}/`), 'local : http conservé');
 });
+
+test('sonde de disponibilité : /ping répond en trois octets, sans cache', async () => {
+  for (const chemin of ['/ping', '/healthz']) {
+    const reponse = await fetch(base + chemin);
+    assert.equal(reponse.status, 200, `${chemin} : 200`);
+    assert.match(reponse.headers.get('content-type') || '', /text\/plain/, `${chemin} : texte brut`);
+    assert.equal(reponse.headers.get('cache-control'), 'no-store', `${chemin} : jamais mis en cache`);
+    assert.equal((await reponse.text()).trim(), 'ok', `${chemin} : corps minimal`);
+    const tete = await fetch(base + chemin, { method: 'HEAD' });
+    assert.equal(tete.status, 200, `${chemin} : HEAD aussi`);
+  }
+  // La sonde n'est pas une page : elle n'entre pas dans le sitemap.
+  const plan = await (await fetch(`${base}/sitemap.xml`)).text();
+  assert.ok(!plan.includes('/ping'), 'la sonde ne figure pas au sitemap');
+});

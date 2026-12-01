@@ -23,4 +23,13 @@ bibliotheque.json, versionné dans le dépôt, et la page le lit directement.
    retard — c’est ce qui était arrivé, et l’image ne démarrait pas. Trois tests vérifient désormais
    que tout module importé et toute page servie restent présents dans l’image.
 
+5. Sur le plan gratuit, Render endort le service après une quinzaine de minutes sans
+   visite. La première requête prend alors 30 à 60 secondes — et un robot comme celui de
+   Google abandonne bien avant. Pire : si Google ne peut pas lire /robots.txt, il considère
+   TOUT le site comme interdit pendant 24 heures. Un service qui dort se fait donc
+   déréférencer sans qu'on comprenne pourquoi.
+   Remède : une surveillance externe gratuite (UptimeRobot ou équivalent) qui appelle
+   https://<domaine>/ping toutes les 10 minutes. Cette adresse répond « ok » en trois
+   octets, sans base de données ni page à charger.
+
 Aucun mot de passe, jeton ou fichier .env ne doit être ajouté au dépôt.
