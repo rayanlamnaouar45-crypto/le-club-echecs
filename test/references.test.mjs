@@ -114,3 +114,45 @@ test('modules : chaque import local vise un fichier présent', async () => {
   assert.ok(total >= 50, `imports locaux : ${total}`);
   assert.deepEqual(absents, [], `imports sans fichier : ${absents.join(', ')}`);
 });
+
+test('licence des pièces : toute page qui les dessine porte le crédit', async () => {
+  const modules = new Map();
+  const fichiers = (await readdir(racine)).filter((nom) => /\.(mjs|js)$/.test(nom));
+  for (const fichier of fichiers) {
+    const source = await lire(fichier);
+    // Les modules du navigateur s'importent en absolu (« /chess-pieces.mjs »)
+    // autant qu'en relatif : les deux formes comptent.
+    modules.set(
+      fichier,
+      [...source.matchAll(/(?:from|import)\s*\(?\s*['"](?:\.\/|\/)([^'"]+)['"]/g)].map((m) => m[1]),
+    );
+  }
+  // Fermeture des imports depuis un point d'entrée.
+  const utilise = (depart) => {
+    const vus = new Set();
+    const pile = [depart];
+    while (pile.length) {
+      const module = pile.pop();
+      if (vus.has(module)) continue;
+      vus.add(module);
+      for (const suivant of modules.get(module) ?? []) pile.push(suivant);
+    }
+    return vus.has('chess-pieces.mjs');
+  };
+
+  const sansCredit = [];
+  let concernes = 0;
+  for (const nom of pages) {
+    const html = await lire(nom);
+    const document = new JSDOM(html).window.document;
+    const scripts = [...document.querySelectorAll('script[src]')].map((e) => e.getAttribute('src').replace(/^\//, ''));
+    // Les scripts en ligne peuvent importer des modules : on lit leur texte aussi.
+    const enLigne = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const importe = scripts.some(utilise) || enLigne.some((code) => /chess-pieces\.mjs/.test(code));
+    if (!importe) continue;
+    concernes += 1;
+    if (!html.includes('href="/pieces-license"')) sansCredit.push(nom);
+  }
+  assert.ok(concernes >= 6, `pages qui dessinent les pièces : ${concernes}`);
+  assert.deepEqual(sansCredit, [], `pages sans crédit : ${sansCredit.join(', ')}`);
+});
