@@ -99,6 +99,7 @@ Les cosmétiques de progression sont autorisés côté serveur à partir du jour
 - Les trois feuilles communes portent l’essentiel : `club-ui.css` (ossature, navigation, jeton de base), `club-atmosphere.css` (palette et ambiance par vue, sélection de texte, barres de défilement, respect de « réduire les animations ») et `preferences.css` (échiquiers, pièces, sons). Les anneaux de focus y sont unifiés en violet clair (`#ddc0ff`).
 - Les pages d’échiquier (`/jouer`, `/analyse`, `/entrainement`) et le lecteur de la bibliothèque partagent désormais le même cadre de plateau (bordure de 6 px, rayon 13 px, ombre portée) et les mêmes jetons de cases (`--board-light`, `--board-dark`) et de pièces (`--piece-light`, `--piece-dark`).
 - Les teintes vertes héritées des premières versions ont été retirées d’`analyse.html`, `entrainement.html`, `bibliotheque.css` et de la page de jeu : surfaces, bordures, textes et accents suivent la palette violette. Les graphiques rejouent la même chose : courbe d’évaluation, curseur et repère de la position courante en violet, barre d’évaluation légendée pour les lecteurs d’écran.
+- La page d’analyse se parcourt au clavier : `←` et `→` reculent ou avancent d’un demi-coup, `Début` et `Fin` vont aux extrémités, `F` retourne l’échiquier. Les flèches restent rendues à la saisie quand le curseur est dans un champ ; l’indice est écrit sous la rangée de navigation.
 - Chaque page porte un titre au séparateur unique (« · Le Club »), une description, un seul titre de niveau 1 et un lien d’évitement vers le contenu.
 
 ```sh
@@ -121,6 +122,7 @@ L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteu
 ```sh
 npm test               # sons, pièces, échiquiers, bibliothèque, page de jeu et interface
 npm run test:ui        # pages : titres, descriptions, repères d’accessibilité et palette
+npm run test:analyse   # page /analyse : navigation clavier et retournement
 npm run test:jouer     # page /jouer : rendu, coups, refus, clavier
 npm run test:sons      # moteur audio synthétisé
 npm run test:prefs     # couche des échiquiers : sons, animations, glisser
