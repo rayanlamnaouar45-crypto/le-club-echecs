@@ -21,7 +21,7 @@ const routes = {
   'ouvertures.html': '/ouvertures', 'classements.html': '/classements', 'communaute.html': '/communaute',
   'tournois.html': '/tournois', 'compte.html': '/compte', 'joueurs.html': '/joueurs',
   'matchmaking.html': '/matchmaking', 'analyse.html': '/analyse', 'entrainement.html': '/entrainement',
-  'online.html': '/salon',
+  'online.html': '/salon', 'lexique.html': '/lexique',
 };
 
 test('pages : langue, titre, description et repères d’accessibilité', async () => {
