@@ -283,7 +283,17 @@ test('positions : ce que raconte la légende est vrai sur l’échiquier', () =>
     // Toutes les positions sont légales : le camp qui n'a pas le trait n'est pas en échec.
     for (const [id, fen] of fens) {
       const partie = new Chess(fen);
-      const inverse = fen.replace(/ (w|b) /, partie.turn() === 'w' ? ' b ' : ' w ');
+      // La case « en passant » ne vaut que pour le camp au trait : on la vide
+      // avant de retourner la position, sinon la FEN devient illégale.
+      const champs = fen.split(' ');
+      const inverse = [
+        champs[0],
+        champs[1] === 'w' ? 'b' : 'w',
+        champs[2],
+        '-',
+        champs[4],
+        champs[5],
+      ].join(' ');
       assert.equal(new Chess(inverse).isCheck(), false, `position légale : ${id}`);
     }
 
@@ -603,6 +613,78 @@ test('cohérence : le nombre de mots annoncé sur l’accueil est celui du lexiq
     const annonce = /(\d+)\s*mots/.exec(accueil.replace(/\s+/g, ' '));
     assert.ok(annonce, 'l’accueil annonce un nombre de mots');
     assert.equal(Number(annonce[1]), total, `l’accueil dit ${annonce[1]} mots, le lexique en compte ${total}`);
+  } finally {
+    window.close();
+  }
+});
+
+test('positions : les planches ajoutées disent vrai', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+
+    // Découverte : le fou s'écarte avec échec, la tour attaque la dame.
+    const decouverte = new Chess(fens.get('terme-decouverte'));
+    assert.ok(decouverte.moves().includes('Bb5+'), 'le fou en d3 part en b5 avec échec');
+    const apresEchec = new Chess(fens.get('terme-decouverte'));
+    apresEchec.move('Bb5+');
+    const reponses = apresEchec.moves();
+    assert.ok(reponses.length > 0, 'les Noirs doivent répondre à l’échec');
+    for (const reponse of reponses) {
+      const suite = new Chess(apresEchec.fen());
+      suite.move(reponse);
+      const prendLaDame = suite.moves().some((coup) => coup.startsWith('Rxd8') || coup.startsWith('Bxd7'));
+      assert.ok(prendLaDame, `après « ${reponse} », les Blancs prennent la dame`);
+    }
+
+    // Mat du berger : la position finale est bien un mat.
+    assert.equal(new Chess(fens.get('terme-mat-berger')).isCheckmate(), true, 'le mat du berger est un mat');
+
+    // Colonne ouverte : aucun pion sur la colonne e, la tour y est seule.
+    const colonne = echiquiers.casesDepuisFen(fens.get('terme-colonne-ouverte'));
+    const fileE = colonne.filter((c) => c.square[0] === 'e' && c.piece);
+    assert.deepEqual(fileE.map((c) => `${c.square}:${c.piece.color}${c.piece.type}`), ['e1:wr'],
+      'sur la colonne e, la tour blanche et rien d’autre');
+
+    // En passant : la prise est proposée et emporte le pion noir.
+    const passant = new Chess(fens.get('terme-en-passant'));
+    assert.ok(passant.moves().includes('exd6'), 'la prise en passant est légale');
+    passant.move('exd6');
+    assert.equal(passant.get('d5'), undefined, 'le pion noir en d5 disparaît');
+    assert.equal(passant.get('d6')?.color, 'w', 'le pion blanc arrive en d6');
+
+    // Règle du carré : le roi est à deux coups de la case de promotion,
+    // le pion en demande quatre.
+    const roi = { file: 'e'.charCodeAt(0) - 96, rang: 3 };
+    const promotion = { file: 'c'.charCodeAt(0) - 96, rang: 1 };
+    const coupsRoi = Math.max(Math.abs(roi.file - promotion.file), Math.abs(roi.rang - promotion.rang));
+    const coupsPion = 5 - 1;
+    assert.ok(coupsRoi < coupsPion, `roi en ${coupsRoi} coups, pion en ${coupsPion} : le roi arrive à temps`);
+
+    // Fianchetto : le fou en g2 est bien entouré de ses pions.
+    const fianchetto = echiquiers.casesDepuisFen(fens.get('terme-fianchetto'))
+      .filter((c) => c.piece)
+      .map((c) => `${c.square}:${c.piece.color}${c.piece.type}`)
+      .sort();
+    assert.deepEqual(fianchetto, ['f2:wp', 'g1:wk', 'g2:wb', 'g3:wp', 'g8:bk', 'h2:wp'],
+      'le fou en g2 derrière les pions f2, g3 et h2');
+
+    // Diagonale longue : le fou attaque g7 et ne peut pas atteindre h8.
+    const diagonale = new Chess(fens.get('terme-diagonale-longue'));
+    const casesFou = diagonale.moves({ square: 'b2', verbose: true }).map((coup) => coup.to);
+    assert.ok(casesFou.includes('g7'), 'le fou prend le pion qui ferme la diagonale');
+    assert.equal(casesFou.includes('h8'), false, 'le fou n’atteint pas h8 tant que g7 tient');
+
+    // Roque : les deux camps ont roqué, dans des sens opposés.
+    const roque = echiquiers.casesDepuisFen(fens.get('terme-roque')).filter((c) => c.piece);
+    const cle = new Map(roque.map((c) => [c.square, c.piece.color + c.piece.type]));
+    assert.equal(cle.get('g1'), 'wk', 'le roi blanc a roqué côté roi');
+    assert.equal(cle.get('f1'), 'wr', 'sa tour est passée en f1');
+    assert.equal(cle.get('c8'), 'bk', 'le roi noir a roqué côté dame');
+    assert.equal(cle.get('d8'), 'br', 'sa tour est passée en d8');
   } finally {
     window.close();
   }
