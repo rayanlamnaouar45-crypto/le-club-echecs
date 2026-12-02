@@ -142,6 +142,8 @@ L’échiquier de `/jouer` et celui de la bibliothèque partagent un même moteu
 - **Accessibilité de la page** : aide clavier annoncée aux lecteurs d’écran, états `aria-pressed` sur le son, pastille de trait et d’échec dans le statut, anneaux de focus visibles, cibles tactiles de 40 à 44 px, respect de « réduire les animations » et feuille d’impression qui ne garde que l’échiquier et les coups.
 - **Mise en avant** : un bouton « Sons » dans la barre d’outils coupe ou rétablit le son sans passer par les Paramètres ; le lecteur de la bibliothèque a le même bouton.
 
+Deux documents pour s'y retrouver : ce README décrit **ce que fait le site**, et [GUIDE.md](GUIDE.md) décrit **où se trouve quoi** — une page et ses fichiers, quoi modifier pour changer un texte, comment vérifier et publier sans casser. Le guide est lui-même testé : chaque page du dépôt doit y figurer, et chaque fichier qu'il cite doit exister.
+
 ```sh
 npm test               # sons, pièces, échiquiers, bibliothèque, page de jeu et interface
 npm run test:ui        # pages : titres, descriptions, repères d’accessibilité et palette

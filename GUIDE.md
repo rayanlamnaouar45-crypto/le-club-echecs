@@ -1,0 +1,96 @@
+# Modifier le site sans le casser
+
+Ce fichier s'adresse à qui tient le dépôt, pas aux visiteurs. Le README décrit ce que fait le site ; ici, on explique **où se trouve quoi** et **comment vérifier avant de publier**.
+
+---
+
+## 1. Une page = trois fichiers
+
+Chaque adresse a son HTML, sa feuille de style et son script. Le tableau ci-dessous les recense : si tu ajoutes une page, ajoute-la aussi ici, un test refuse l'oubli.
+
+| Adresse | Fichier HTML | Ce qu'on y trouve |
+|---|---|---|
+| `/` | `home.html` | l'accueil, la carte du jour |
+| `/jouer` | `index.html` | l'échiquier local, les bots, les fichiers PGN |
+| `/analyse` | `analyse.html` | Stockfish dans le navigateur |
+| `/matchmaking` | `matchmaking.html` | la recherche de partie en ligne |
+| `/salon` | `online.html` | le salon privé et son adresse d'invitation |
+| `/correspondance` | `correspondance.html` | les parties à la journée |
+| `/entrainement` | `entrainement.html` | les exercices tactiques |
+| `/ouvertures` | `ouvertures.html` | l'explorateur et les répertoires |
+| `/bibliotheque` | `bibliotheque.html` | les parties commentées du Club |
+| `/lexique` | `lexique.html` | les 84 termes et leurs positions |
+| `/defis` | `defis.html` | XP, badges, succès |
+| `/coach` | `coach.html` | le coach et son plan de travail |
+| `/clubs` | `clubs.html` | les clubs et les interclubs |
+| `/communaute` | `communaute.html` | les échanges entre membres |
+| `/tournois` | `tournois.html` | les tournois du Club |
+| `/classements` | `classements.html` | les ligues et le Elo |
+| `/joueurs` | `joueurs.html` | les fiches des joueurs |
+| `/statistiques` | `statistiques.html` | le bilan personnel |
+| `/direct` | `direct.html` | les retransmissions |
+| `/compte` | `compte.html` | la connexion, l'inscription |
+| `/parametres` | `parametres.html` | les préférences d'affichage |
+
+Les feuilles de style portent le nom de leur page (`lexique.css`, `jouer-ui.css`…) sauf `club-ui.css` et `club-atmosphere.css`, qui s'appliquent partout. Les scripts aussi : `lexique.js`, `training.js`, `preferences-page.mjs`…
+
+**Le serveur** est `online.mjs`. C'est lui qui décide, pour chaque adresse, quel fichier envoyer : la table `pages` en haut du fichier en fait la liste. Une page absente de cette table répond 404 même si son fichier existe — c'est l'erreur qui a coûté le plus cher dans l'histoire du projet.
+
+---
+
+## 2. Où changer quoi
+
+| Je veux… | Je touche à… |
+|---|---|
+| corriger un texte | le `.html` de la page |
+| changer une couleur, un espacement | la `.css` de la page, ou `club-atmosphere.css` pour tout le site |
+| ajouter un mot au lexique | `lexique.html` — et vérifier les compteurs, ils sont testés |
+| ajouter une position illustrée | `lexique.html` (`figure.lex-board`) — le test rejoue la FEN |
+| changer le titre ou la description d'une page | `<title>` et `<meta name="description">` du `.html` |
+| modifier le menu | dans **chaque** page : barre large **et** menu mobile. Un test compare les 21 navigations |
+| toucher aux ouvertures, aux exercices | les `.json`, avec `npm test` derrière |
+| changer une règle du jeu en ligne | `online.mjs` (les routes `/create`, `/move`…) |
+
+---
+
+## 3. Vérifier avant de publier
+
+```sh
+npm test              # toute la suite hors ligne, une vingtaine de secondes
+npm run test:serveur  # routes, compression, cache et en-têtes, avec le vrai serveur
+```
+
+**Lance-les avant chaque publication.** Ils attrapent ce que l'œil ne voit pas : un lien mort, une ressource servie sans compression, une page qui perd son crédit de licence, un bouton qui soumet par accident, une page absente de la navigation.
+
+Un test rouge n'est pas un détail à contourner : c'est presque toujours un vrai défaut, et le message dit lequel.
+
+## 4. Publier
+
+```sh
+git add -A
+git commit -m "ce que tu as changé"
+git push
+```
+
+Render reconstruit et redéploie tout seul sur la branche `main`. Le site peut répondre 502 pendant une à deux minutes : c'est normal, pas une panne.
+
+Deux règles apprises à la dure :
+
+- **une seule publication à la fois**, avec les tests au vert ;
+- **ne pas publier pendant qu'un moteur parcourt le site** : un `robots.txt` illisible lui fait considérer tout le site comme interdit pendant 24 h. La sonde `/ping` et une surveillance externe évitent le gros du problème.
+
+## 5. Ce qui n'est pas dans le dépôt
+
+- **La base de données** : les comptes, les tournois, la communauté et les classements vivent dans Postgres (Neon), via `DATABASE_URL`. Sans elle, ces pages répondent 503 — le reste du site fonctionne.
+- **Les parties Stockfish** : `node_modules`, réinstallé au déploiement.
+- **Les secrets** : aucun mot de passe ni jeton ne doit entrer dans le dépôt.
+
+## 6. Les trois pièges déjà payés
+
+1. **`<button>` sans `type`** dans un formulaire envoie le formulaire. Les 267 boutons du site déclarent leur type ; un test y veille.
+2. **Le HTML est servi en `no-cache`** : c'est voulu, pour qu'une correction soit visible tout de suite. Les étiquettes `ETag` évitent de renvoyer la page entière.
+3. **La compression ne touche jamais les images**, et les flux du Direct restent en clair.
+
+---
+
+*Guide vérifié par les tests : chaque page du tableau doit exister dans le dépôt, et chaque page du dépôt doit figurer dans le tableau.*

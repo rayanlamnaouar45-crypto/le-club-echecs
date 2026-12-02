@@ -190,7 +190,7 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
   const local=/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hote);
   const proto=enteteProto||(req.socket.encrypted||!local?'https':'http'),origine=proto+'://'+hote;
   if(path==='/robots.txt'){
-    return envoyerTexte(req,res,{type:'text/plain; charset=utf-8',cache:'public, max-age=3600',corps:['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n')});
+    return envoyerTexte(req,res,{type:'text/plain; charset=utf-8',cache:'public, max-age=300',corps:['User-agent: *','Allow: /','Disallow: /api/',...privees.map(r=>'Disallow: '+r),'','Sitemap: '+origine+'/sitemap.xml',''].join('\n')});
   }
   const jour=async route=>{try{const {mtime}=await stat(new URL(pages[route],import.meta.url));return mtime.toISOString().slice(0,10);}catch{return new Date().toISOString().slice(0,10);}};
   const url=[];
