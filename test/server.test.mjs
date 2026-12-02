@@ -559,3 +559,15 @@ test('sonde de disponibilité : /ping répond en trois octets, sans cache', asyn
   const plan = await (await fetch(`${base}/sitemap.xml`)).text();
   assert.ok(!plan.includes('/ping'), 'la sonde ne figure pas au sitemap');
 });
+
+test('robots.txt : cache court, pour qu’une correction se propage vite', async () => {
+  const reponse = await fetch(`${base}/robots.txt`);
+  assert.equal(reponse.status, 200);
+  const cache = reponse.headers.get('cache-control') || '';
+  const secondes = Number(/max-age=(\d+)/.exec(cache)?.[1] ?? 0);
+  assert.ok(secondes > 0 && secondes <= 600, `cache de robots.txt : ${cache}`);
+  const corps = await reponse.text();
+  assert.match(corps, /^User-agent: \*$/m, 'groupe par défaut');
+  assert.match(corps, /^Allow: \/$/m, 'tout autorisé');
+  assert.match(corps, /^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m, 'sitemap annoncé');
+});
