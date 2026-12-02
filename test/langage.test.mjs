@@ -214,3 +214,17 @@ test('langage : une recherche de joueur sans résultat propose une piste', async
     'la liste vide dit quoi essayer'
   );
 });
+
+test('langage : le Direct dit où regarder quand il n’y a rien', async () => {
+  const source = await lire('live-ui.mjs');
+  assert.match(
+    source,
+    /Aucune retransmission en cours\. Le prochain tournoi apparaîtra ici dès son départ\./,
+    'onglet « En direct » : la suite est annoncée'
+  );
+  assert.match(
+    source,
+    /Aucune retransmission dans cette catégorie\. Regarde « En direct » ou « À venir »\./,
+    'autre onglet : les onglets voisins sont indiqués'
+  );
+});
