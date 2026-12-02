@@ -101,18 +101,37 @@ test('styles : chaque url() des feuilles de style est servie', async () => {
   assert.deepEqual(absentes, [], `cibles absentes : ${absentes.join(', ')}`);
 });
 
-test('modules : chaque import local vise un fichier présent', async () => {
+test('modules : chaque import local vise un fichier présent et servi', async () => {
   const fichiers = (await readdir(racine)).filter((nom) => /\.(mjs|js)$/.test(nom));
   const absents = [];
+  const nonServis = [];
   let total = 0;
   for (const fichier of fichiers) {
-    for (const [, cible] of (await lire(fichier)).matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
+    const source = await lire(fichier);
+    // Seuls les modules réellement envoyés au navigateur doivent être joignables ;
+    // les modules du serveur (services, moteur) ne sont pas des fichiers publics.
+    const servi = connue(`/${fichier}`);
+    for (const [, cible] of source.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
       total += 1;
-      if (!(await existe(join(fichier, '..', cible)))) absents.push(`${fichier} → ${cible}`);
+      if (!(await existe(join(fichier, '..', cible)))) {
+        absents.push(`${fichier} → ${cible}`);
+        continue;
+      }
+      // Un fichier présent sur le disque ne suffit pas : s'il manque dans la
+      // table `pages` du serveur, le navigateur reçoit un 404 et la page tombe.
+      const nom = cible.replace(/^\.\//, '');
+      if (servi && !connue(`/${nom}`)) nonServis.push(`${fichier} → ${cible} (absent de la table pages)`);
+    }
+    // Les modules du navigateur s'importent aussi en absolu (« /chess-pieces.mjs »).
+    for (const [, cible] of source.matchAll(/(?:from|import)\s*\(?\s*['"](\/[^'"]+)['"]/g)) {
+      if (!/\.(mjs|js)$/.test(cible)) continue;
+      total += 1;
+      if (!connue(cible)) nonServis.push(`${fichier} → ${cible} (absent de la table pages)`);
     }
   }
   assert.ok(total >= 50, `imports locaux : ${total}`);
   assert.deepEqual(absents, [], `imports sans fichier : ${absents.join(', ')}`);
+  assert.deepEqual(nonServis, [], `imports non servis : ${nonServis.join(', ')}`);
 });
 
 test('licence des pièces : toute page qui les dessine porte le crédit', async () => {
