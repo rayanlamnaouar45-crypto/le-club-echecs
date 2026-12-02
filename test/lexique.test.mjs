@@ -463,6 +463,12 @@ test('renvois : chaque « voir aussi » mène à un terme existant, jamais à lu
       parTerme.set(id, bloc.querySelectorAll('a').length);
     }
     assert.ok([...parTerme.values()].every((n) => n === 1 || n === 2), 'un ou deux renvois par terme');
+    // Chaque terme renvoie vers au moins un voisin : le lexique se parcourt.
+    assert.equal(
+      parTerme.size,
+      document.querySelectorAll('.lex-term').length,
+      `termes avec un renvoi : ${parTerme.size} sur ${document.querySelectorAll('.lex-term').length}`
+    );
   } finally {
     window.close();
   }
