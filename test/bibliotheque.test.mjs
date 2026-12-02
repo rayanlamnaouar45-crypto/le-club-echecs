@@ -414,3 +414,29 @@ test('commentaires : les présentations disent vrai sur les parties', () => {
     assert.ok(chess.history().length > 100);
   }
 });
+
+test('collections : « Les rois sans roque » ne contient que des vainqueurs sans roque', () => {
+  const theme = data.themes.find((item) => item.id === 'sans-roque');
+  assert.ok(theme, 'la collection existe');
+  assert.ok(theme.keys.length >= 4, `parties retenues : ${theme.keys.length}`);
+  assert.match(theme.desc, /roqué|roque/, 'la présentation dit le sujet');
+  const annees = [];
+  for (const key of theme.keys) {
+    const partie = byId.get(key);
+    assert.ok(partie, `partie absente : ${key}`);
+    annees.push(partie.year);
+    const chess = new Chess();
+    chess.loadPgn(`[Result "*"]\n\n${partie.pgn}`);
+    const gagnant = partie.result === '1-0' ? 'w' : partie.result === '0-1' ? 'b' : null;
+    assert.ok(gagnant, `${key} a un vainqueur`);
+    const roques = chess.history({ verbose: true }).filter((coup) => coup.san.startsWith('O-O'));
+    assert.equal(
+      roques.filter((coup) => coup.color === gagnant).length,
+      0,
+      `${key} : le vainqueur n’a jamais roqué`
+    );
+  }
+  // La collection traverse les époques, du XIXᵉ siècle aux parties récentes.
+  assert.ok(Math.min(...annees) <= 1900 && Math.max(...annees) >= 2000, `années : ${annees.join(', ')}`);
+  assert.equal(new Set(annees).size >= 4, true, 'quatre époques différentes au moins');
+});
