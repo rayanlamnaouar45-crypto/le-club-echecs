@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), node=(t,v)=>{const n=document.createElemen
 let query={}, overview=null,sample=null,diagnosis=null,tab='overview',seq=0,monthSeq=0,compareSeq=0,loadedSample='';const choices=new Map();
 const typed=(x,n=20)=>Array.isArray(x)?x.slice(-n):[];
 function read(key,f){try{return JSON.parse(localStorage.getItem(key))??f;}catch{return f;}}
-async function api(op,params={},body){const r=await fetch('/api/stats/'+op+'?'+new URLSearchParams(params),{cache:'no-store',...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),signal:AbortSignal.timeout(18000)});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error??'Requête indisponible.'),{status:r.status});return d;}
+async function api(op,params={},body){const r=await fetch('/api/stats/'+op+'?'+new URLSearchParams(params),{cache:'no-store',...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),signal:AbortSignal.timeout(18000)});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error??'Le serveur n’a pas répondu. Réessaie dans un instant.'),{status:r.status});return d;}
 function td(n){return n instanceof Node?n:node('td',n??'—');}
 function row(...cells){const tr=node('tr');for(const x of cells){if(x instanceof Node&&x.tagName!=='TD'){const d=node('td');d.append(x);tr.append(d);}else tr.append(td(x));}return tr;}
 function active(x){tab=x;for(const n of document.querySelectorAll('[data-stats-tab]'))n.setAttribute('aria-current',String(n.dataset.statsTab===x));for(const k of ['overview','diagnostic','history','periods'])$('#stats-'+k).hidden=k!==x;if(x==='diagnostic')void loadSample();}

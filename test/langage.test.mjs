@@ -172,3 +172,16 @@ test('langage : une date avec heure s’écrit pareil partout', async () => {
     .format(new Date('2026-12-02T14:30:00Z'));
   assert.doesNotMatch(exemple, /:\d\d:\d\d/, `« ${exemple} » ne montre pas les secondes`);
 });
+
+test('langage : le message de secours dit quoi faire, et il est le même partout', async () => {
+  const fichiers = ['clubs-ui.mjs', 'correspondance-ui.mjs', 'live-ui.mjs', 'stats-ui.mjs', 'social-ui.js', 'tournament-ui.js'];
+  for (const fichier of fichiers) {
+    const source = await lire(fichier);
+    assert.ok(
+      source.includes('Le serveur n’a pas répondu. Réessaie dans un instant.'),
+      `${fichier} : message de secours commun`
+    );
+    // Les anciens messages secs ne doivent pas revenir par un copier-coller.
+    assert.doesNotMatch(source, /'(Requête|Service) indisponible\.'/, `${fichier} : plus de message sec`);
+  }
+});
