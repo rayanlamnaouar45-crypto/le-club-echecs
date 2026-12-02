@@ -51,7 +51,16 @@ test('pages : langue, titre, description et repères d’accessibilité', async 
     const ogDescription = /<meta property="og:description" content="([^"]+)">/.exec(html);
     assert.ok(ogDescription, `${page} : description de partage`);
     assert.equal(ogDescription[1], description[1], `${page} : la description de partage reprend celle de la page`);
-    assert.match(html, /<meta property="og:image" content="\/club-hero\.jpg">/, `${page} : image de partage`);
+    // Adresses absolues : les applications de messagerie ne résolvent pas un
+    // chemin relatif, elles afficheraient donc un aperçu sans image.
+    assert.match(
+      html,
+      /<meta property="og:image" content="https:\/\/le-club-echecs\.onrender\.com\/club-hero\.jpg">/,
+      `${page} : image de partage en adresse absolue`
+    );
+    const ogUrl = /<meta property="og:url" content="([^"]+)">/.exec(html);
+    assert.ok(ogUrl, `${page} : adresse de partage`);
+    assert.equal(ogUrl[1], `https://le-club-echecs.onrender.com${canonical[1]}`, `${page} : adresse de partage absolue`);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, `${page} : carte de partage large`);
 
     assert.match(html, /<link rel="icon" href="\/favicon.svg" type="image\/svg\+xml">/, `${page} : icône d’onglet`);

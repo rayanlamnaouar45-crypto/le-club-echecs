@@ -83,3 +83,21 @@ test('les données structurées ne peuvent pas se désynchroniser de la page', (
   const apres = reecrire(modifie);
   assert.ok(apres.includes('"name": "Essai"'), 'un nouveau terme entre dans le bloc');
 });
+
+test('partage social : chaque page annonce une adresse absolue cohérente', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const pages = (await readdir(root)).filter((nom) => nom.endsWith('.html') && !nom.startsWith('google'));
+  assert.equal(pages.length >= 21, true, `pages : ${pages.length}`);
+  for (const nom of pages) {
+    const html = await readFile(new URL(nom, root), 'utf8');
+    const canonical = /<link rel="canonical" href="([^"]+)">/.exec(html);
+    const ogUrl = /<meta property="og:url" content="([^"]+)">/.exec(html);
+    const ogImage = /<meta property="og:image" content="([^"]+)">/.exec(html);
+    assert.ok(canonical && ogUrl && ogImage, `${nom} : métadonnées de partage`);
+    assert.equal(ogUrl[1], `${ADRESSE}${canonical[1]}`, `${nom} : og:url suit l’adresse canonique`);
+    assert.match(ogImage[1], /^https:\/\//, `${nom} : og:image en adresse absolue`);
+    assert.ok(ogImage[1].startsWith(ADRESSE), `${nom} : même domaine que le site`);
+  }
+  // Une seule adresse publique dans tout le dépôt : celle du générateur JSON-LD.
+  assert.match(ADRESSE, /^https:\/\/[a-z0-9.-]+$/, 'adresse du site sans barre finale');
+});
