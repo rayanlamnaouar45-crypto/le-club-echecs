@@ -954,3 +954,29 @@ test('positions : ouverture, milieu de partie, finale et pièces majeures disent
     window.close();
   }
 });
+
+test('positions : majorité et attaque de minorité ont le bon nombre de pions', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+    const pionsAileDame = (fen, couleur) =>
+      echiquiers
+        .casesDepuisFen(fen)
+        .filter((c) => c.piece?.color === couleur && c.piece.type === 'p' && c.square[0] >= 'a' && c.square[0] <= 'c').length;
+
+    const majorite = fens.get('terme-majorite');
+    assert.equal(pionsAileDame(majorite, 'w'), 3, 'trois pions blancs sur l’aile dame');
+    assert.equal(pionsAileDame(majorite, 'b'), 2, 'et seulement deux pions noirs');
+    assert.ok(pionsAileDame(majorite, 'w') > pionsAileDame(majorite, 'b'), 'les Blancs sont majoritaires');
+
+    const minorite = fens.get('terme-minorite');
+    assert.equal(pionsAileDame(minorite, 'w'), 2, 'deux pions blancs');
+    assert.equal(pionsAileDame(minorite, 'b'), 3, 'trois pions noirs');
+    assert.ok(pionsAileDame(minorite, 'w') < pionsAileDame(minorite, 'b'), 'les Blancs attaquent avec la minorité');
+  } finally {
+    window.close();
+  }
+});
