@@ -357,6 +357,7 @@ const DOSSIERS = [
 ];
 
 const THEMES = [
+  { id: 'sans-roque', name: 'Les rois sans roque', mark: '♔', desc: 'Six vainqueurs qui n’ont jamais roqué : le roi reste au centre, et la partie se gagne quand même.', keys: ['pawn-f72b8151', 'pawn-544f434e', 'g-55626a48', 'g-8e35140f', 'g-a9aaf456', 'g-c802774e'] },
   { id: 'champions', name: 'Champions du monde', mark: '♚', desc: 'Comparer les décisions de joueuses et de joueurs qui ont porté le titre mondial.', keys: ['pawn-544f434e', 'new-york-1924', 'reykjavik-1972', 'live-40nNyfSM', 'live-6aW7WPcB'] },
   { id: 'finales', name: 'Finales célèbres', mark: '♙', desc: 'Quand le roi devient une pièce active et qu’un seul tempo décide du sort d’un pion.', keys: ['new-york-1924', 'londres-2000', 'live-RBd3Ywpk', 'live-3BmLduNX'] },
   { id: 'sacrifices', name: 'L’art du sacrifice', mark: '♞', desc: 'Distinguer le matériel offert des lignes, des cases et des temps obtenus en retour.', keys: ['pawn-f72b8151', 'pawn-da89b389', 'pawn-b6db4e0c', 'wijk-1999'] },
