@@ -43,3 +43,19 @@ test('adresseAJour compare chemin et requête, pas le domaine', () => {
     true
   );
 });
+
+test('lien illisible : l’explorateur revient à la position de départ et le dit', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../opening-ui.mjs', import.meta.url), 'utf8');
+  assert.match(
+    source,
+    /notice\('#search-note','Ce lien ne décrit pas une position lisible : la position de départ est affichée\.'\)/,
+    'le message de repli existe'
+  );
+  // Le repli redessine le plateau : jamais d'écran vide derrière le message.
+  assert.match(
+    source,
+    /catch\{remember\(\);draw\(\);updates\(\);/,
+    'le repli redessine la position de départ'
+  );
+});

@@ -175,3 +175,24 @@ test('licence des pièces : toute page qui les dessine porte le crédit', async 
   assert.ok(concernes >= 6, `pages qui dessinent les pièces : ${concernes}`);
   assert.deepEqual(sansCredit, [], `pages sans crédit : ${sansCredit.join(', ')}`);
 });
+
+test('appels : chaque action demandée par un script existe ailleurs que dans ce script', async () => {
+  // Un nom d'action renommé côté serveur casserait un bouton sans bruit :
+  // le clic appellerait une action que personne ne traite.
+  const scripts = (await readdir(racine)).filter((nom) => /\.(js|mjs)$/.test(nom));
+  const contenus = new Map();
+  for (const nom of scripts) contenus.set(nom, await lire(nom));
+
+  const orphelins = [];
+  let examinees = 0;
+  for (const [nom, source] of contenus) {
+    for (const trouve of source.matchAll(/api\(\s*'([a-z-]+)'/g)) {
+      const action = trouve[1];
+      examinees += 1;
+      const ailleur = [...contenus].some(([autre, texte]) => autre !== nom && texte.includes(`'${action}'`));
+      if (!ailleur) orphelins.push(`${action} (appelée par ${nom})`);
+    }
+  }
+  assert.ok(examinees >= 40, `actions examinées : ${examinees}`);
+  assert.deepEqual(orphelins, [], `actions sans traitement : ${orphelins.join(' · ')}`);
+});

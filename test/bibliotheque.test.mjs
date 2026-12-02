@@ -307,3 +307,24 @@ test('recherche : « / » y ramène et « Échap » l’efface', async () => {
     window.close();
   }
 });
+
+test('adresse : un lien qui ne mène nulle part affiche le catalogue, sans rester sur « Chargement »', async () => {
+  const cas = [
+    ['https://leclub.test/bibliotheque?jeu=cette-partie-nexiste-pas', /ne figure pas dans la sélection/],
+    ['https://leclub.test/bibliotheque?fen=pas-un-fen', /n’est pas valide/],
+  ];
+  for (const [url, attendu] of cas) {
+    const { window, document } = await boot(url.slice('https://leclub.test/bibliotheque'.length));
+    try {
+      const resume = document.querySelector('#bib-results').textContent;
+      assert.doesNotMatch(resume, /Chargement/i, `${url} : plus de message d’attente`);
+      assert.match(resume, /parties?/, `${url} : le résumé reprend son rôle`);
+      assert.match(document.querySelector('#bib-message').textContent, attendu, `${url} : le message explique`);
+      assert.equal(document.querySelector('#bib-message').hidden, false, `${url} : le message est visible`);
+      assert.equal(document.querySelector('#vue-catalogue').hidden, false, `${url} : le catalogue est affiché`);
+      assert.equal(document.querySelectorAll('#bib-list li').length, 40, `${url} : les parties sont là`);
+    } finally {
+      window.close();
+    }
+  }
+});

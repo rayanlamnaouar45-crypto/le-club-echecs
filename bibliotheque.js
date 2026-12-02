@@ -458,8 +458,8 @@ function openFen(fen) {
   try {
     new Chess(fen.trim());
   } catch {
-    message('La position transmise n’est pas valide.');
-    return;
+    message('La position de ce lien n’est pas valide.');
+    return false;
   }
   message('');
   state.free = fen.trim();
@@ -552,13 +552,25 @@ function route() {
   const jeu = params.get('jeu') ?? params.get('game');
   const fen = params.get('fen');
   if (jeu) {
+    // Un lien partagé qui ne correspond à aucune partie ne doit pas laisser la
+    // page sur « Chargement… » : on montre le catalogue, et on le dit.
+    if (!state.data.games.some((item) => item.id === jeu)) {
+      message('Cette partie ne figure pas dans la sélection. Le catalogue complet est affiché ci-dessous.');
+      document.title = 'Bibliothèque de parties — Le Club';
+      show(params.get('vue') ?? 'catalogue');
+      return;
+    }
     openGame(jeu, false);
     const ply = Number(params.get('ply'));
     if (Number.isInteger(ply) && ply > 0) update(ply);
     return;
   }
   if (fen) {
-    openFen(fen);
+    if (openFen(fen) === false) {
+      message('La position de ce lien n’est pas valide. Le catalogue complet est affiché ci-dessous.');
+      document.title = 'Bibliothèque de parties — Le Club';
+      show(params.get('vue') ?? 'catalogue');
+    }
     return;
   }
   document.title = 'Bibliothèque de parties — Le Club';
