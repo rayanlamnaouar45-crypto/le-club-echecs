@@ -111,15 +111,16 @@ test('chargement : les classements disent ce qu’ils ont trouvé', async () => 
 });
 
 test('chargement : l’attente est écrite dans la page, avant même le script', async () => {
-  for (const [page, texte] of [
-    ['classements.html', 'Chargement des classements…'],
-    ['clubs.html', 'Chargement des clubs…'],
-  ]) {
+  // Le texte d'attente est dans le HTML : il s'affiche avant que le script
+  // n'ait été téléchargé, analysé et exécuté.
+  const attentes = [
+    ['classements.html', 'id="status" class="status" role="status"', 'Chargement des classements…'],
+    ['clubs.html', 'id="status" class="status" role="status"', 'Chargement des clubs…'],
+    ['bibliotheque.html', 'id="bib-results" class="bib-sub"', 'Chargement des parties…'],
+  ];
+  for (const [page, selecteur, texte] of attentes) {
     const html = await lire(page);
-    assert.ok(
-      html.includes(`id="status" class="status" role="status">${texte}`),
-      `${page} : le paragraphe de statut porte la classe .status et le texte d’attente`
-    );
+    assert.ok(html.includes(`${selecteur}>${texte}`), `${page} : « ${texte} » est écrit dans la page`);
   }
   // La règle de couleur est partagée, pas recopiée dans chaque page.
   const css = await lire('club-ui.css');
