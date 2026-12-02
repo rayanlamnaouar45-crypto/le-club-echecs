@@ -62,10 +62,12 @@ partie, et que la page fonctionne (jsdom).
 
 ## Le défi du jour (`club-daily.json`)
 
-Trente et une positions de « mat en un coup », jouées une par jour sur la page
+Trente-sept positions de « mat en un coup », jouées une par jour sur la page
 d'accueil. Onze viennent de parties réelles et gardent le lien de la partie
-(`source`). Vingt ont été **composées pour le Club** (`origine`), sans lien de
-partie : le lien « Partie source » est alors masqué.
+(`source`). Vingt-six ont été **composées pour le Club** (`origine`), sans lien de
+partie : le lien « Partie source » est alors masqué. Les dernières mélangent les
+motifs : mat du couloir, dame qui s'aventure en e8 et se fait prendre, cavalier
+étouffant le roi contre son propre rook.
 
 Chaque entrée est vérifiée par les tests (`npm run test:quotidien`) : position
 légale, coup préparatoire rejouable, et surtout **une seule** solution de mat —
