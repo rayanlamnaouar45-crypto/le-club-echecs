@@ -44,7 +44,7 @@ Les feuilles de style portent le nom de leur page (`lexique.css`, `jouer-ui.css`
 |---|---|
 | corriger un texte | le `.html` de la page |
 | changer une couleur, un espacement | la `.css` de la page, ou `club-atmosphere.css` pour tout le site |
-| ajouter un mot au lexique | `lexique.html` — et vérifier les compteurs, ils sont testés |
+| ajouter un mot au lexique | `lexique.html`, puis `npm run maj-jsonld` — les compteurs et les données structurées sont testés |
 | ajouter une position illustrée | `lexique.html` (`figure.lex-board`) — le test rejoue la FEN |
 | changer le titre ou la description d'une page | `<title>` et `<meta name="description">` du `.html` |
 | modifier le menu | dans **chaque** page : barre large **et** menu mobile. Un test compare les 21 navigations |
@@ -58,6 +58,7 @@ Les feuilles de style portent le nom de leur page (`lexique.css`, `jouer-ui.css`
 ```sh
 npm test              # toute la suite hors ligne, une vingtaine de secondes
 npm run test:serveur  # routes, compression, cache et en-têtes, avec le vrai serveur
+npm run maj-jsonld    # régénère les données structurées du lexique (fait par le test si besoin)
 ```
 
 **Lance-les avant chaque publication.** Ils attrapent ce que l'œil ne voit pas : un lien mort, une ressource servie sans compression, une page qui perd son crédit de licence, un bouton qui soumet par accident, une page absente de la navigation.
