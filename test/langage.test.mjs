@@ -119,3 +119,56 @@ test('langage : une panne de réseau se dit en français', async () => {
   await assert.rejects(annule.fetch('/api/x'), (erreur) => erreur.name === 'AbortError');
   annule.close();
 });
+
+test('langage : une liste vide propose une suite', async () => {
+  const { JSDOM } = await import('jsdom');
+  const html = await lire('tournois.html');
+  const code = await lire('tournament-ui.js');
+
+  // 1. Visiteur non connecté : la page dit quoi faire pour en organiser un.
+  const { window } = new JSDOM(html, {
+    url: 'https://leclub.test/tournois',
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  try {
+    if (!window.AbortSignal.timeout) window.AbortSignal.timeout = () => new window.AbortController().signal;
+    window.HTMLElement.prototype.scrollIntoView = () => {};
+    window.fetch = async () => ({
+      ok: true,
+      json: async () => ({ events: [], user: null }),
+    });
+    window.eval(code);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const vides = [...window.document.querySelectorAll('#listing .empty')].map((p) => p.textContent);
+    assert.ok(vides.length >= 1, 'les groupes vides sont annoncés');
+    for (const texte of vides) {
+      assert.match(texte, /Aucun tournoi/i);
+      assert.match(texte, /Connecte-toi|organise/i, `« ${texte} » propose une suite`);
+    }
+  } finally {
+    window.close();
+  }
+
+  // 2. Les deux autres listes vides du site disent aussi comment avancer.
+  const clubs = await lire('clubs-ui.mjs');
+  const social = await lire('social-ui.js');
+  for (const [nom, source] of [['clubs-ui.mjs', clubs], ['social-ui.js', social]]) {
+    const messages = [...source.matchAll(/'Aucun club ne correspond\.([^']*)'/g)].map((m) => m[1]);
+    assert.ok(messages.length >= 1, `${nom} : message d’annuaire vide`);
+    for (const suite of messages) assert.match(suite, /crée|Élargis/, `${nom} : la suite est proposée`);
+  }
+});
+
+test('langage : une date avec heure s’écrit pareil partout', async () => {
+  const attendu = "dateStyle:'medium',timeStyle:'short'";
+  for (const fichier of ['tournament-ui.js', 'live-ui.mjs', 'analysis.js']) {
+    const source = await lire(fichier);
+    assert.ok(source.includes(attendu), `${fichier} : format de date commun`);
+    assert.doesNotMatch(source, /toLocaleString\('fr-FR'\)/, `${fichier} : plus de date au format par défaut`);
+  }
+  // Le format commun ne montre pas les secondes, qui n'intéressent personne.
+  const exemple = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+    .format(new Date('2026-12-02T14:30:00Z'));
+  assert.doesNotMatch(exemple, /:\d\d:\d\d/, `« ${exemple} » ne montre pas les secondes`);
+});
