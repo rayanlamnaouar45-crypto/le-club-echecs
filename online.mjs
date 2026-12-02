@@ -153,7 +153,17 @@ createServer(async(req,res)=>{const send=(code,data)=>{if(res.destroyed||res.wri
   // d'aperçu, et ses pages embarquent des scripts en ligne.
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');// Sonde de disponibilité, volontairement minuscule : un service gratuit
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
+  // HSTS uniquement quand la réponse part réellement en https : un navigateur
+  // ignore cet en-tête reçu en clair, et l'envoyer sur un serveur local
+  // n'aurait aucun sens. Pas d'includeSubDomains : l'hébergeur est partagé.
+  {
+    const protoAnnonce=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();
+    const hoteAnnonce=String(req.headers.host||'localhost');
+    const estLocal=/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hoteAnnonce);
+    const enHttps=protoAnnonce?protoAnnonce==='https':(req.socket.encrypted||!estLocal);
+    if(enHttps)res.setHeader('Strict-Transport-Security','max-age=31536000');
+  }// Sonde de disponibilité, volontairement minuscule : un service gratuit
 // s'endort, et une surveillance externe doit pouvoir le réveiller sans
 // télécharger une page de 157 Ko. Réponse : trois octets, sans cache.
   if(req.method==='GET'&&(path==='/ping'||path==='/healthz')){
