@@ -28,7 +28,7 @@ onglet **Sources**, et repris sous chaque partie.
   rejoue pas.
 - **Tournois récents** : 170 parties choisies par force moyenne des joueurs, en gardant toujours
   les parties commentées par le Club.
-- **Parties commentées** : 23 parties portent un titre, une présentation et, pour certaines, des
+- **Parties commentées** : 26 parties portent un titre, une présentation et, pour certaines, des
   notes position par position. Ces textes sont écrits par le Club ; ils décrivent la position et la
   ligne jouée, jamais les intentions supposées des joueurs.
 

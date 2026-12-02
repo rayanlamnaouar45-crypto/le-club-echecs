@@ -295,6 +295,35 @@ const DOSSIERS = [
       'En rapide, Ju Wenjun avance un pion passé et cherche la pièce qui pourra l’accompagner jusqu’à la promotion.',
     start: 40,
   }],
+  ['g-50e977c4', 'Mikhail Tal', 'Georgi Tringov', 1964, 33, {
+    title: 'Le roi resté au centre',
+    place: 'Amsterdam',
+    style: 'attaque',
+    intro:
+      'Interzonal d’Amsterdam, 1964. Face à la défense moderne de Tringov, Tal laisse la dame noire prendre le pion b2 dès le sixième coup, puis offre un cavalier et un fou. Le roi noir ne roquera jamais : compte les pièces blanches qui visent la colonne e avant de juger le matériel.',
+    start: 20,
+    notes: {
+      21: 'Le fou sort en f4 : il vise le pion d6 et surveille e5. Le roi noir est toujours en e8.',
+      26: 'La dame noire prend le cavalier de c3. Les Blancs ont un cavalier et un pion de moins, mais toutes leurs pièces sont tournées vers le roi.',
+      29: 'Le fou de c4 se donne en f7. Tringov prend du roi, qui se retrouve en f7, loin de son aile.',
+    },
+  }],
+  ['g-a4998f2b', 'Mikhail Tal', 'Svetozar Gligoric', 1964, 79, {
+    title: 'Une Ruy Lopez sans matière',
+    place: 'Reykjavík',
+    style: 'strategie',
+    intro:
+      'Reykjavík, 1964. Gligoric oppose à la Ruy Lopez de Tal la variante Tchigorine. Les deux rois ont roqué avant le dixième coup et, pendant trente coups, le matériel ne bouge presque pas : la partie se lit colonne par colonne, en cherchant où placer les pièces avant d’ouvrir le jeu.',
+    start: 40,
+  }],
+  ['g-96243f0b', 'Vasily Smyslov', 'Mikhail Tal', 1964, 144, {
+    title: 'Soixante-douze coups, deux rois en voyage',
+    place: 'Moscou',
+    style: 'finale',
+    intro:
+      'Coupe d’URSS par équipes, 1964. Smyslov joue l’anglaise, Tal répond par une structure inversée et la partie dure soixante-douze coups. Au soixante-quatrième demi-coup, plus une seule tour ni une seule dame ne reste sur l’échiquier : la fin se décide à la marche des rois, et le roi noir finit en e3, très loin de chez lui.',
+    start: 64,
+  }],
 ];
 
 const THEMES = [
@@ -350,6 +379,17 @@ const GUIDES = [
     intro:
       'Commence par un pion passé et la tour qui le soutient. Étudie ensuite une prise qui transforme la couverture du roi, avant de combiner deux menaces de promotion sur des ailes opposées.',
     steps: [['live-A9uTEuKP', 'Soutenir un pion passé'], ['live-9VkOw464', 'Ouvrir une colonne par échange'], ['live-40nNyfSM', 'Éloigner les défenseurs']],
+  },
+  {
+    id: 'tal',
+    name: 'Mikhail Tal',
+    years: '1936 — 1992',
+    focus: 'L’attaque comme calcul',
+    about:
+      'Champion du monde en 1960 à Riga, Tal a bâti sa réputation sur des sacrifices vérifiés coup par coup plutôt que sur des intuitions. Les trois parties de 1964 réunies ici montrent trois usages du calcul : ouvrir des lignes contre un roi resté au centre, manœuvrer longuement avant de percer, puis défendre en contre-attaquant.',
+    intro:
+      'Dans chaque partie, compte le matériel avant de juger l’attaque : Tal donne souvent plus qu’il ne prend. Repère ensuite où se trouve le roi adverse et combien de pièces peuvent l’atteindre.',
+    steps: [['g-50e977c4', 'Compter ce qui a été donné'], ['g-a4998f2b', 'Manœuvrer avant de percer'], ['g-96243f0b', 'Suivre les rois en finale']],
   },
 ];
 
