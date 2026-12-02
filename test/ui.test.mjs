@@ -34,6 +34,12 @@ test('pages : langue, titre, description et repères d’accessibilité', async 
     assert.ok(title, `${page} : titre présent`);
     assert.match(title[1], /Le Club/, `${page} : titre signé Le Club`);
     assert.doesNotMatch(title[1], /—/, `${page} : séparateur « · » unifié`);
+    // Un titre trop court ne dit rien à un moteur de recherche, un titre trop
+    // long est coupé dans les résultats : la fenêtre utile va de 20 à 60 signes.
+    assert.ok(
+      title[1].length >= 20 && title[1].length <= 60,
+      `${page} : titre de ${title[1].length} signes (20 à 60 attendus)`
+    );
 
     const description = /<meta name="description" content="([^"]+)">/.exec(html);
     assert.ok(description, `${page} : description présente`);
