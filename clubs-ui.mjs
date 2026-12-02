@@ -12,7 +12,14 @@ async function search(){const gen=++searchGen,p=new URLSearchParams(new FormData
 function settings(form,c,create=false){field(form,'name','Nom',{value:c.name,max:50,required:true});field(form,'description','Description',{type:'textarea',value:c.description,max:600});field(form,'country','Pays (code ISO)',{value:c.country,max:2});field(form,'logo','Emblème',{options:Object.entries(logos),value:c.logo??'knight'});if(create)field(form,'interest','Thème',{options:interests.map(v=>[v,v]),value:'Tournois'});field(form,'access','Recrutement',{options:[['open','Adhésion libre'],['request','Sur candidature']],value:c.access??'request'});field(form,'listed','Visible dans l’annuaire',{type:'checkbox',value:c.listed??true});}
 let rankingGen=0;const season=$('#season'),now=new Date();for(let i=0;i<4;i++){const d=new Date(Date.UTC(now.getUTCFullYear(),Math.floor(now.getUTCMonth()/3)*3-3*i,1));season.append(new Option(`T${1+Math.floor(d.getUTCMonth()/3)} ${d.getUTCFullYear()}`,String(i)));}async function showRanking(){const gen=++rankingGen,r=$('#ranking'),{ranking}=await api('clubs-ranking?season='+season.value);if(gen!==rankingGen)return;r.replaceChildren(...ranking.map(x=>{const a=e('article');a.append(link(`#${x.rank} · ${logos[x.logo]} ${x.name}`,clubUrl(x.club)),e('p',`${(x.rate*100).toFixed(1)} % · ${x.events} événements · ${x.games} parties`));return a;}));if(!ranking.length)r.append(e('p','Pas encore assez de résultats vérifiés pour établir un classement.'));}
 season.onchange=()=>showRanking().catch(err=>status(err.message));
-async function initDirectory(){await Promise.all([search(),showRanking()]);}
+const messageChargement='Chargement des clubs…';
+async function initDirectory(){
+  // Premier affichage : la liste est vide, puis un message dit qu'on attend.
+  // Et si le premier appel échoue, la page le dit au lieu de rester muette.
+  status(messageChargement);
+  try{await Promise.all([search(),showRanking()]);}catch(err){status(err.message);return;}
+  if($('#status').textContent===messageChargement)status('');
+}
 $('#search').onsubmit=ev=>{ev.preventDefault();page=0;search().catch(err=>status(err.message));};$('#next').onclick=()=>{page++;search().catch(err=>status(err.message));};
 async function write(op,d){const out=await api(op,{club:id,...d});status('Modification enregistrée.');await detail();return out;}
 function analyze(post){sessionStorage.setItem('club-analysis-input',JSON.stringify(post.kind==='game'?{pgn:post.attachment}:{fen:post.attachment}));location.href='/analyse';}

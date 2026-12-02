@@ -104,6 +104,7 @@ qu'une quand on touche un seul coin du site :
 | `npm run test:ouverture-lien` | le format d'adresse d'une position d'ouverture |
 | `npm run test:image` | l'image Docker de déploiement |
 | `npm run test:langage` | les textes de panne ne parlent pas d'infrastructure |
+| `npm run test:chargement` | une page qui attend des données le dit, et ne reste pas muette |
 | `npm run test:guide` | ce guide lui-même reste vrai |
 
 Ajouter un fichier de test sans l'inscrire dans `npm test` ne servirait à rien :
