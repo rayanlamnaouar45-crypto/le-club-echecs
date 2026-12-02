@@ -571,3 +571,22 @@ test('robots.txt : cache court, pour qu’une correction se propage vite', async
   assert.match(corps, /^Allow: \/$/m, 'tout autorisé');
   assert.match(corps, /^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m, 'sitemap annoncé');
 });
+
+test('sécurité : HSTS seulement quand la réponse part en https', async () => {
+  // Derrière le proxy de l'hébergeur, le visiteur est en https même si le
+  // socket arrive en clair : l'en-tête doit alors être annoncé.
+  const enHttps = await get('/lexique', { 'X-Forwarded-Proto': 'https' });
+  assert.equal(enHttps.headers.get('strict-transport-security'), 'max-age=31536000', 'HSTS en https');
+  assert.ok(
+    !enHttps.headers.get('strict-transport-security').includes('includeSubDomains'),
+    'pas d’includeSubDomains : l’hébergeur est partagé'
+  );
+  // Une API et une adresse inconnue le reçoivent aussi.
+  const api = await get('/api/rankings/list', { 'X-Forwarded-Proto': 'https' });
+  assert.equal(api.headers.get('strict-transport-security'), 'max-age=31536000', 'HSTS sur une API');
+
+  // En clair (serveur local), l'en-tête serait ignoré par les navigateurs :
+  // on ne l'envoie pas.
+  const enClair = await get('/lexique');
+  assert.equal(enClair.headers.get('strict-transport-security'), null, 'pas de HSTS en http local');
+});
