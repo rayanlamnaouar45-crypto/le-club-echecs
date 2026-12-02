@@ -42,3 +42,31 @@ test('guide : les chiffres annoncés sont ceux du projet', async () => {
   const termes = (lexique.match(/<dt id="terme-/g) ?? []).length;
   assert.ok(guide.includes(String(termes)), `le guide annonce le nombre de termes (${termes})`);
 });
+
+test('guide : aucune suite de tests n’est oubliée', async () => {
+  const scripts = JSON.parse(await readFile(new URL('package.json', racine), 'utf8')).scripts;
+  const fichiers = (await readdir(new URL('test/', racine))).filter((nom) => nom.endsWith('.test.mjs')).sort();
+  assert.ok(fichiers.length >= 17, `fichiers de test : ${fichiers.length}`);
+
+  // 1. Tout fichier de test est lancé par `npm test`.
+  const oublies = fichiers.filter((nom) => !scripts.test.includes(`test/${nom}`));
+  assert.deepEqual(oublies, [], `fichiers jamais lancés par npm test : ${oublies.join(', ')}`);
+
+  // 2. Rien d'autre ne traîne dans la commande globale (fichier renommé ou supprimé).
+  const lances = [...scripts.test.matchAll(/test\/([\w.-]+\.test\.mjs)/g)].map((m) => m[1]);
+  const fantomes = lances.filter((nom) => !fichiers.includes(nom));
+  assert.deepEqual(fantomes, [], `fichiers lancés mais absents : ${fantomes.join(', ')}`);
+
+  // 3. Chaque commande dédiée est décrite dans le guide.
+  const dediees = Object.keys(scripts).filter((nom) => nom.startsWith('test:'));
+  assert.ok(dediees.length >= 15, `commandes dédiées : ${dediees.length}`);
+  const manquantes = dediees.filter((nom) => !guide.includes(`npm run ${nom}`));
+  assert.deepEqual(manquantes, [], `commandes absentes du guide : ${manquantes.join(', ')}`);
+
+  // 4. Chaque commande dédiée pointe vers un fichier qui existe.
+  const cassees = dediees.filter((nom) => {
+    const fichier = scripts[nom].match(/test\/[\w.-]+\.test\.mjs/)?.[0];
+    return fichier && !fichiers.includes(fichier.replace('test/', ''));
+  });
+  assert.deepEqual(cassees, [], `commandes cassées : ${cassees.join(', ')}`);
+});

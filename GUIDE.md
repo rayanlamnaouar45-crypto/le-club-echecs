@@ -80,6 +80,34 @@ Deux règles apprises à la dure :
 - **une seule publication à la fois**, avec les tests au vert ;
 - **ne pas publier pendant qu'un moteur parcourt le site** : un `robots.txt` illisible lui fait considérer tout le site comme interdit pendant 24 h. La sonde `/ping` et une surveillance externe évitent le gros du problème.
 
+## 4 bis. Les suites de tests, une par sujet
+
+`npm test` lance tout hors ligne. Une commande par sujet permet de n'en lancer
+qu'une quand on touche un seul coin du site :
+
+| Commande | Ce qu'elle protège |
+|---|---|
+| `npm run test:serveur` | les routes, la compression, le cache et les en-têtes, avec le vrai serveur |
+| `npm run test:ui` | la structure commune des pages : titres, partage, accessibilité |
+| `npm run test:references` | chaque lien, ressource et import vise une adresse réellement servie |
+| `npm run test:lexique` | les définitions, les positions illustrées et les filtres du lexique |
+| `npm run test:structuration` | les données structurées du lexique et les balises de partage |
+| `npm run test:bibliotheque` | les parties, le lecteur et la recherche de la bibliothèque |
+| `npm run test:jouer` | l'échiquier local, les règles et les fins de partie |
+| `npm run test:analyse` | le laboratoire Stockfish et la relecture d'une partie |
+| `npm run test:pieces` | le dessin des pièces et son crédit de licence |
+| `npm run test:palette` | les couleurs et les surfaces communes aux pages |
+| `npm run test:prefs` | les préférences d'affichage (thème, plateau, pièces) |
+| `npm run test:sons` | les sons de l'échiquier et leur coupure |
+| `npm run test:annuaire` | la recherche de l'annuaire des joueurs |
+| `npm run test:communaute` | les espaces de la communauté et leur adresse |
+| `npm run test:ouverture-lien` | le format d'adresse d'une position d'ouverture |
+| `npm run test:image` | l'image Docker de déploiement |
+| `npm run test:guide` | ce guide lui-même reste vrai |
+
+Ajouter un fichier de test sans l'inscrire dans `npm test` ne servirait à rien :
+un test le refuse.
+
 ## 5. Ce qui n'est pas dans le dépôt
 
 - **La base de données** : les comptes, les tournois, la communauté et les classements vivent dans Postgres (Neon), via `DATABASE_URL`. Sans elle, ces pages répondent 503 — le reste du site fonctionne.
