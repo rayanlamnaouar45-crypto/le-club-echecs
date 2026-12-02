@@ -786,3 +786,70 @@ test('positions : grand roque, case faible et percée disent vrai', async () => 
     window.close();
   }
 });
+
+test('positions : sacrifice, gambit, développement, transposition et paire de fous disent vrai', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+
+    // Sacrifice : 1.Dg8+ ! n'a qu'une réponse (Rxg8), et 2.Cf7 est alors mat.
+    const sacrifice = new Chess(fens.get('terme-sacrifice'));
+    sacrifice.move('Qg8+');
+    assert.deepEqual(sacrifice.moves(), ['Rxg8'], 'la tour est forcée de prendre la dame');
+    sacrifice.move('Rxg8');
+    const matsBlancs = sacrifice
+      .moves({ verbose: true })
+      .filter((coup) => {
+        const essai = new Chess(sacrifice.fen());
+        essai.move(coup);
+        return essai.isCheckmate();
+      });
+    assert.deepEqual(matsBlancs.map((coup) => coup.san), ['Nf7#'], 'le cavalier mate après le sacrifice');
+
+    // Gambit : le pion f4 est réellement offert (e5xf4 est légal).
+    const gambit = new Chess(fens.get('terme-gambit'));
+    assert.deepEqual(gambit.get('f4'), { type: 'p', color: 'w' }, 'le pion blanc avancé en f4');
+    assert.deepEqual(gambit.get('e5'), { type: 'p', color: 'b' }, 'le pion noir en e5 peut le prendre');
+    assert.ok(gambit.moves().includes('exf4'), 'la prise exf4 est possible');
+
+    // Développement : quatre pièces légères sorties, deux par camp.
+    const dev = new Chess(fens.get('terme-developpement'));
+    const sorties = { w: [], b: [] };
+    for (const [square, piece] of [['f3', 'n'], ['c4', 'b'], ['c6', 'n'], ['c5', 'b']]) {
+      const trouve = dev.get(square);
+      assert.equal(trouve?.type, piece, `pièce attendue en ${square}`);
+      sorties[trouve.color].push(square);
+    }
+    assert.equal(sorties.w.length, 2, 'deux pièces blanches sorties');
+    assert.equal(sorties.b.length, 2, 'deux pièces noires sorties');
+
+    // Transposition : deux ordres de coups mènent à la même position.
+    const ordre = (coups) => {
+      const partie = new Chess();
+      for (const coup of coups) partie.move(coup);
+      return partie.fen().split(' ').slice(0, 4).join(' ');
+    };
+    const parDame = ordre(['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4']);
+    const parAile = ordre(['c4', 'e6', 'Nc3', 'Nf6', 'd4', 'Bb4']);
+    assert.equal(parDame, parAile, 'les deux ordres donnent la même position');
+    assert.equal(
+      fens.get('terme-transposition').split(' ').slice(0, 4).join(' '),
+      parDame,
+      'la planche montre bien cette position'
+    );
+
+    // Paire de fous : deux fous blancs de couleurs opposées, aucun fou noir.
+    const paire = echiquiers.casesDepuisFen(fens.get('terme-paire-fous'));
+    const fous = paire.filter((c) => c.piece?.type === 'b');
+    assert.equal(fous.length, 2, 'deux fous sur la planche');
+    assert.ok(fous.every((c) => c.piece.color === 'w'), 'tous deux blancs');
+    const couleurCase = (square) =>
+      (square.charCodeAt(0) - 97 + Number(square[1]) - 1) % 2 === 0 ? 'sombre' : 'claire';
+    assert.notEqual(couleurCase(fous[0].square), couleurCase(fous[1].square), 'un fou par couleur de case');
+  } finally {
+    window.close();
+  }
+});
