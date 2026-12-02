@@ -1011,3 +1011,42 @@ test('positions : la déviation de la partie de l’Opéra est bien forcée', as
     window.close();
   }
 });
+
+test('positions : l’attraction de l’Immortelle repose bien sur le sacrifice de dame', async () => {
+  const { window, document } = boot();
+  try {
+    const figures = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      figures.set(figure.closest('.lex-term').querySelector('dt').id, figure);
+    }
+    const figure = figures.get('terme-attraction');
+    assert.ok(figure, 'la planche de l’attraction existe');
+    const mats = (partie) =>
+      partie
+        .moves({ verbose: true })
+        .filter((coup) => {
+          const essai = new Chess(partie.fen());
+          essai.move(coup);
+          return essai.isCheckmate();
+        })
+        .map((coup) => coup.san);
+
+    const partie = new Chess(figure.dataset.fen);
+    assert.deepEqual(partie.get('g8'), { type: 'n', color: 'b' }, 'le cavalier noir est en g8');
+    assert.deepEqual(mats(partie), [], 'aucun mat n’existe avant le sacrifice');
+
+    // Sans le sacrifice, le fou ne fait qu’échec : c’est le cavalier de g8 qui garde e7.
+    const direct = new Chess(figure.dataset.fen);
+    direct.move('Be7');
+    assert.equal(direct.isCheck(), true, 'Fe7 est un échec');
+    assert.equal(direct.isCheckmate(), false, 'mais pas un mat');
+
+    const sacrifice = new Chess(figure.dataset.fen);
+    sacrifice.move('Qf6+');
+    assert.ok(sacrifice.moves().includes('Nxf6'), 'la dame peut être prise par le cavalier');
+    sacrifice.move('Nxf6');
+    assert.deepEqual(mats(sacrifice), ['Be7#'], 'et le fou mate alors sur la case abandonnée');
+  } finally {
+    window.close();
+  }
+});
