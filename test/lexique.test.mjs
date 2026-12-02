@@ -910,3 +910,47 @@ test('positions : blocus, mauvais fou, échange et qualité disent vrai', async 
     window.close();
   }
 });
+
+test('positions : ouverture, milieu de partie, finale et pièces majeures disent vrai', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+    const compter = (partie, couleur, type) =>
+      partie.board().flat().filter((p) => p?.color === couleur && p.type === type).length;
+    const tourner = (fen, trait) =>
+      new Chess(fen.split(' ').map((champ, i) => (i === 1 ? trait : champ)).join(' '));
+
+    // Ouverture : le fou de b5 attaque bien le cavalier de c6.
+    const ouverture = tourner(fens.get('terme-ouverture'), 'w');
+    assert.deepEqual(ouverture.get('b5'), { type: 'b', color: 'w' }, 'fou blanc en b5');
+    assert.deepEqual(ouverture.get('c6'), { type: 'n', color: 'b' }, 'cavalier noir en c6');
+    assert.ok(ouverture.moves({ square: 'b5' }).includes('Bxc6'), 'le fou peut prendre le cavalier');
+
+    // Milieu de partie : la position de Tal – Tringov, roi noir en f7.
+    const milieu = new Chess(fens.get('terme-milieu-de-partie'));
+    assert.deepEqual(milieu.get('f7'), { type: 'k', color: 'b' }, 'roi noir en f7');
+    assert.deepEqual(milieu.get('d6'), { type: 'q', color: 'w' }, 'dame blanche en d6');
+    assert.deepEqual(milieu.get('c3'), { type: 'q', color: 'b' }, 'dame noire en c3');
+    assert.ok(milieu.board().flat().filter(Boolean).length >= 24, 'toutes les pièces sont en jeu');
+
+    // Finale : plus de dame, plus de tour.
+    const finale = new Chess(fens.get('terme-finale'));
+    assert.equal(compter(finale, 'w', 'q') + compter(finale, 'b', 'q'), 0, 'aucune dame');
+    assert.equal(compter(finale, 'w', 'r') + compter(finale, 'b', 'r'), 0, 'aucune tour');
+    assert.ok(finale.board().flat().filter(Boolean).length <= 20, 'peu de pièces sur l’échiquier');
+    assert.deepEqual(finale.get('e1'), { type: 'k', color: 'w' }, 'le roi blanc est au centre du jeu');
+
+    // Pièces majeures d’un côté, mineures de l’autre.
+    const majeures = new Chess(fens.get('terme-piece-majeure'));
+    assert.equal(compter(majeures, 'w', 'q') + compter(majeures, 'w', 'r'), 2, 'dame et tour blanches');
+    assert.equal(compter(majeures, 'b', 'b') + compter(majeures, 'b', 'n'), 2, 'fou et cavalier noirs');
+    assert.equal(compter(majeures, 'w', 'b') + compter(majeures, 'w', 'n'), 0, 'aucune mineure blanche');
+    assert.equal(compter(majeures, 'b', 'q') + compter(majeures, 'b', 'r'), 0, 'aucune majeure noire');
+    assert.equal(compter(majeures, 'w', 'p'), compter(majeures, 'b', 'p'), 'mêmes pions de chaque côté');
+  } finally {
+    window.close();
+  }
+});
