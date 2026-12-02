@@ -63,6 +63,24 @@ const afficher = () => {
       : `${visibles} terme${visibles > 1 ? 's' : ''} sur ${total}`;
   }
   if (vide) vide.hidden = visibles > 0;
+  ecrireAdresse();
+};
+
+// Lien partageable : la recherche et la famille s'écrivent dans l'adresse,
+// sans ajouter d'étape à l'historique (replaceState). Un lien envoyé à un
+// ami rouvre exactement la même vue.
+const ecrireAdresse = () => {
+  if (typeof history === 'undefined' || !history.replaceState) return;
+  const url = new URL(location.href);
+  const requete = champ?.value.trim() ?? '';
+  if (requete) url.searchParams.set('q', requete);
+  else url.searchParams.delete('q');
+  if (familleActive !== 'tout') url.searchParams.set('famille', familleActive);
+  else url.searchParams.delete('famille');
+  const adresse = url.pathname + (url.search || '') + url.hash;
+  if (adresse !== location.pathname + location.search + location.hash) {
+    history.replaceState(null, '', adresse);
+  }
 };
 
 // Le mot du jour : un terme par date, pris dans l'ordre alphabétique.
@@ -126,6 +144,20 @@ boutonReset?.addEventListener('click', () => {
   champ?.focus();
 });
 
+// Adresse entrante : ?q=… et ?famille=… rouvrent la vue partagée.
+const lireAdresse = () => {
+  let parametres = new URLSearchParams(location.search);
+  const requete = parametres.get('q');
+  if (requete && champ) champ.value = requete.slice(0, 40);
+  const famille = parametres.get('famille');
+  if (famille && puces.some((puce) => puce.dataset.themeFilter === famille)) {
+    familleActive = famille;
+    for (const puce of puces) puce.setAttribute('aria-pressed', String(puce.dataset.themeFilter === famille));
+  }
+};
+
+lireAdresse();
+afficher();
 dessinerPositions(document);
 montrerMotDuJour();
 afficher();
