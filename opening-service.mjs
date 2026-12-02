@@ -1,3 +1,4 @@
+import {BASE_INDISPONIBLE} from './messages.mjs';
 import {Worker} from 'node:worker_threads';
 import {randomUUID} from 'node:crypto';
 import {Chess,DEFAULT_POSITION,loadFen,posKey,move,uci,validateLines,studyPositions,steps} from './opening-core.mjs';
@@ -29,7 +30,7 @@ export function createOpeningService({pool,auth,origin}){return async(req,res)=>
   if(p.get('source')==='masters'){if(input.speed||input.event||input.result||input.min!==null||input.max!==null)throw errors(400,'Ces filtres sont propres au corpus de tournois.');return send(200,{source:'masters',...await masters(g,since,until)});}
   return send(200,{source:'broadcasts',...await local('stats',input)});
  }
- if(!['list','get','save','delete','quiz','answer','history'].includes(op))return send(404,{error:'Commande inconnue.'});if(!pool)throw errors(503,'La synchronisation des répertoires nécessite PostgreSQL.');const u=await auth(req);if(!u)throw errors(401,'Connecte-toi pour accéder à ton répertoire et à tes parties.');await ensure(pool);
+ if(!['list','get','save','delete','quiz','answer','history'].includes(op))return send(404,{error:'Commande inconnue.'});if(!pool)throw errors(503,BASE_INDISPONIBLE);const u=await auth(req);if(!u)throw errors(401,'Connecte-toi pour accéder à ton répertoire et à tes parties.');await ensure(pool);
  if(req.method==='GET'){
   if(op==='list'){const {rows}=await pool.query('SELECT id,name,side,revision,updated,jsonb_array_length(lines) count FROM club_opening_repertoires WHERE owner=$1 ORDER BY updated DESC LIMIT 12',[u]);return send(200,{rows});}
   if(op==='history'){const r=p.has('id')?await loadRep(pool,safeId(p.get('id')),u):null;return send(200,await history(pool,u,r,p.get('scope')==='all'));}
