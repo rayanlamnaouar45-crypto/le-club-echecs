@@ -129,3 +129,48 @@ test('chargement : l’attente est écrite dans la page, avant même le script',
   const tournois = await lire('tournois.html');
   assert.doesNotMatch(tournois, /\.status\{color:/, 'tournois.html : plus de règle recopiée');
 });
+
+test('poids : la page de jeu reste légère, son script est servi à part et se met en cache', async () => {
+  const jouer = await lire('index.html');
+  assert.ok(jouer.length < 40_000, `index.html pèse ${jouer.length} octets`);
+  const inline = [...jouer.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const plusGros = Math.max(0, ...inline.map((code) => code.length));
+  assert.ok(plusGros < 10_000, `plus gros script intégré : ${plusGros} octets`);
+  assert.match(jouer, /<script src="\/jouer-app\.js"><\/script>/, 'index.html charge son script en fichier');
+  const app = await lire('jouer-app.js');
+  assert.ok(app.length > 100_000, 'le script de jeu contient le moteur d’échecs');
+  assert.ok(app.includes('Jeff Hlywa'), 'la licence de chess.js voyage avec le fichier');
+  const serveur = await lire('online.mjs');
+  assert.ok(serveur.includes("'/jouer-app.js':'jouer-app.js'"), 'le serveur sert /jouer-app.js');
+});
+
+test('poids : chaque page ferme son corps et son document', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const pages = (await readdir(root)).filter((f) => f.endsWith('.html') && !f.startsWith('google'));
+  for (const page of pages) {
+    const html = await lire(page);
+    assert.match(html.trimEnd(), /<\/body>\s*<\/html>$/, `${page} : </body> puis </html>`);
+  }
+  assert.ok(pages.length >= 20, `${pages.length} pages vérifiées`);
+});
+
+test('poids : si le script de jeu ne charge pas, la page le dit', async () => {
+  const html = await lire('index.html');
+  const garde = html.match(/<script>(addEventListener\('load'[\s\S]*?)<\/script>/);
+  assert.ok(garde, 'index.html porte un garde-fou de chargement');
+  const { window } = new JSDOM(html, {
+    url: 'https://leclub.test/jouer',
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  try {
+    window.eval(garde[1]);
+    window.dispatchEvent(new window.Event('load'));
+    const panne = window.document.querySelector('#board-panne');
+    assert.ok(panne, 'le message de panne existe');
+    assert.equal(panne.hidden, false, 'sans script, le message de panne s’affiche');
+    assert.match(panne.textContent, /connexion/i, 'le message dit quoi vérifier');
+  } finally {
+    window.close();
+  }
+});
