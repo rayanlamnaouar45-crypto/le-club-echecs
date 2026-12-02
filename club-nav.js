@@ -28,3 +28,21 @@ if(location.protocol==='http:'||location.protocol==='https:')import('/club-refre
       throw erreur;
     });
 })();
+
+// « / » amène à la recherche de la page, partout : le réflexe existe déjà
+// dans la bibliothèque et le lexique, il vaut pour toutes les listes.
+// Un « / » tapé dans un champ reste un « / ».
+(() => {
+  const champs = '#q, #bib-q, #lex-q, #opening-query, input[name="q"], input[type="search"]';
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    const champ = [...document.querySelectorAll(champs)].find(
+      (element) => !element.disabled && !element.readOnly && !element.closest('[hidden]')
+    );
+    if (!champ) return;
+    event.preventDefault();
+    champ.focus();
+    champ.select?.();
+  });
+})();

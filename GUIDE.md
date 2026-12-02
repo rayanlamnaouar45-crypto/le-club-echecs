@@ -106,6 +106,7 @@ qu'une quand on touche un seul coin du site :
 | `npm run test:langage` | les textes de panne ne parlent pas d'infrastructure |
 | `npm run test:chargement` | une page qui attend des données le dit, et ne reste pas muette |
 | `npm run test:quotidien` | le défi du jour : un vrai mat en un coup, une seule solution |
+| `npm run test:clavier` | la touche « / » mène à la recherche partout, sans voler une frappe |
 | `npm run test:guide` | ce guide lui-même reste vrai |
 
 Ajouter un fichier de test sans l'inscrire dans `npm test` ne servirait à rien :
