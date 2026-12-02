@@ -853,3 +853,60 @@ test('positions : sacrifice, gambit, développement, transposition et paire de f
     window.close();
   }
 });
+
+test('positions : blocus, mauvais fou, échange et qualité disent vrai', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+    const couleurCase = (square) =>
+      (square.charCodeAt(0) - 97 + Number(square[1]) - 1) % 2 === 0 ? 'sombre' : 'claire';
+
+    // Blocus : le pion noir de d5 ne peut pas avancer, le cavalier occupe d4.
+    const blocus = new Chess(fens.get('terme-blocus'));
+    assert.deepEqual(blocus.get('d4'), { type: 'n', color: 'w' }, 'cavalier blanc en d4');
+    assert.deepEqual(blocus.get('d5'), { type: 'p', color: 'b' }, 'pion noir en d5');
+    const apresBlanc = new Chess(blocus.fen().split(' ').map((champ, i) => (i === 1 ? 'b' : champ)).join(' '));
+    assert.deepEqual(
+      apresBlanc.moves({ verbose: true }).filter((coup) => coup.from === 'd5'),
+      [],
+      'le pion bloqué n’a aucun coup'
+    );
+
+    // Mauvais fou : le fou de g7 est sur case sombre et ne voit que des cases sombres,
+    // bloqué par ses propres pions de cette couleur.
+    const fou = new Chess(fens.get('terme-fous-de-couleur'));
+    assert.equal(couleurCase('g7'), 'sombre', 'g7 est une case sombre');
+    assert.deepEqual(fou.get('g7'), { type: 'b', color: 'b' }, 'fou noir en g7');
+    const casesFou = fou.moves({ verbose: true }).filter((coup) => coup.from === 'g7');
+    assert.ok(casesFou.length > 0, 'le fou a quelques coups');
+    assert.ok(casesFou.every((coup) => couleurCase(coup.to) === 'sombre'), 'il ne voit que des cases sombres');
+    for (const square of ['c7', 'd6', 'e5']) {
+      assert.deepEqual(fou.get(square), { type: 'p', color: 'b' }, `pion noir en ${square}`);
+      assert.equal(couleurCase(square), 'sombre', `${square} est sur sa couleur`);
+    }
+    assert.ok(!casesFou.some((coup) => coup.to === 'e5'), 'la grande diagonale est barrée par son propre pion');
+
+    // Échange : un fou blanc contre un cavalier noir, et des pions noirs doublés.
+    const echange = new Chess(fens.get('terme-echange'));
+    const pieces = (couleur, type) =>
+      echange.board().flat().filter((p) => p?.color === couleur && p.type === type).length;
+    assert.equal(pieces('w', 'b'), 1, 'les Blancs n’ont plus qu’un fou');
+    assert.equal(pieces('b', 'n'), 1, 'les Noirs n’ont plus qu’un cavalier');
+    assert.deepEqual(echange.get('c6'), { type: 'p', color: 'b' }, 'pion noir en c6');
+    assert.deepEqual(echange.get('c7'), { type: 'p', color: 'b' }, 'pion noir en c7 : doublés');
+
+    // Qualité : une tour blanche contre un fou noir, même nombre de pions.
+    const qualite = new Chess(fens.get('terme-qualite'));
+    const compter = (couleur, type) =>
+      qualite.board().flat().filter((p) => p?.color === couleur && p.type === type).length;
+    assert.equal(compter('w', 'r'), 1, 'une tour blanche');
+    assert.equal(compter('b', 'b'), 1, 'un fou noir');
+    assert.equal(compter('w', 'p'), 2, 'deux pions blancs');
+    assert.equal(compter('b', 'p'), 2, 'deux pions noirs');
+  } finally {
+    window.close();
+  }
+});
