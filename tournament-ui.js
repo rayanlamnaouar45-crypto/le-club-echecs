@@ -6,7 +6,7 @@ const date=t=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'sho
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
 function link(label,href,cls='btn'){const a=el('a',label,cls);a.href=href;return a;}
 function button(label,fn,cls){const b=el('button',label,cls);b.type='button';b.disabled=busy;b.onclick=fn;return b;}
-async function api(mode,body){const params=id?'?'+new URLSearchParams({id,...(invite?{invite}:{})}):'';const r=await fetch('/api/tournaments/'+mode+(body?'':params),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...(id?{id,invite}:{})}),signal:AbortSignal.timeout(10000)}:{signal:AbortSignal.timeout(10000)});const data=await r.json();if(!r.ok)throw Error(data.error||'Service indisponible.');return data;}
+async function api(mode,body){const params=id?'?'+new URLSearchParams({id,...(invite?{invite}:{})}):'';const r=await fetch('/api/tournaments/'+mode+(body?'':params),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...(id?{id,invite}:{})}),signal:AbortSignal.timeout(10000)}:{signal:AbortSignal.timeout(10000)});const data=await r.json();if(!r.ok)throw Error(data.error||'Le serveur n’a pas répondu. Réessaie dans un instant.');return data;}
 const url=(id,invite)=>'/tournois?'+new URLSearchParams({id,...(invite?{invite}:{})});
 function titleTag(e){return el('span',e.cancelled?'Annulé':e.statusLabel,'tag'+(e.status==='running'?' live':''));}
 function stats(e){return e.formatLabel+' · '+e.preset+' · '+e.count+'/'+e.max+' inscrits';}
