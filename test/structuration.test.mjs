@@ -34,7 +34,7 @@ test('le bloc est unique, bien formé et rechargeable', () => {
   assert.doesNotThrow(() => donnees(), 'le JSON se lit');
 });
 
-test('le JSON-LD décrit les 84 termes de la page, dans le même ordre', () => {
+test('le JSON-LD décrit les termes de la page, dans le même ordre', () => {
   const json = donnees();
   assert.equal(json['@context'], 'https://schema.org');
   assert.equal(json['@type'], 'DefinedTermSet');

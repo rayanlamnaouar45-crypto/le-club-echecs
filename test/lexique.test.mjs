@@ -543,7 +543,8 @@ test('adresse : ?q=… rouvre la recherche, et la recherche s’écrit dans l’
     assert.equal(document.querySelector('#lex-q').value, 'clouage', 'le champ reprend la requête');
     const visibles = [...document.querySelectorAll('.lex-term')].filter((n) => !n.classList.contains('lex-hidden'));
     assert.ok(visibles.length >= 1, `termes trouvés : ${visibles.length}`);
-    assert.ok(visibles.length < 84, 'la recherche filtre bien');
+    const total = document.querySelectorAll('.lex-term').length;
+    assert.ok(visibles.length < total, 'la recherche filtre bien');
     for (const terme of visibles) assert.match(terme.textContent.toLowerCase(), /clou/, terme.textContent.slice(0, 40));
 
     // Une frappe réécrit l'adresse, sans empiler d'étape d'historique.
@@ -571,7 +572,8 @@ test('adresse : ?famille=… présélectionne la puce, une famille inconnue est 
     for (const autre of autres) assert.equal(autre.getAttribute('aria-pressed'), 'false');
     const visibles = [...choisi.document.querySelectorAll('.lex-term')]
       .filter((n) => !n.classList.contains('lex-hidden'));
-    assert.ok(visibles.length > 0 && visibles.length < 84, `termes tactiques : ${visibles.length}`);
+    const total = choisi.document.querySelectorAll('.lex-term').length;
+    assert.ok(visibles.length > 0 && visibles.length < total, `termes tactiques : ${visibles.length}`);
     for (const terme of visibles) assert.equal(terme.dataset.theme, 'tactique');
   } finally {
     choisi.window.close();
@@ -583,8 +585,25 @@ test('adresse : ?famille=… présélectionne la puce, une famille inconnue est 
     assert.equal(tout.getAttribute('aria-pressed'), 'true', 'famille inconnue : on reste sur « Tout »');
     const visibles = [...inconnu.document.querySelectorAll('.lex-term')]
       .filter((n) => !n.classList.contains('lex-hidden'));
-    assert.equal(visibles.length, 84, 'aucun filtrage appliqué');
+    const total = inconnu.document.querySelectorAll('.lex-term').length;
+    assert.equal(visibles.length, total, 'aucun filtrage appliqué');
   } finally {
     inconnu.window.close();
+  }
+});
+
+test('cohérence : le nombre de mots annoncé sur l’accueil est celui du lexique', async () => {
+  const { window, document } = boot();
+  try {
+    const total = document.querySelectorAll('.lex-term').length;
+    const compteur = document.querySelector('#lex-count').textContent.trim();
+    assert.equal(compteur, `${total} termes`, 'le compteur du lexique suit le contenu');
+
+    const accueil = await readFile(new URL('../home.html', import.meta.url), 'utf8');
+    const annonce = /(\d+)\s*mots/.exec(accueil.replace(/\s+/g, ' '));
+    assert.ok(annonce, 'l’accueil annonce un nombre de mots');
+    assert.equal(Number(annonce[1]), total, `l’accueil dit ${annonce[1]} mots, le lexique en compte ${total}`);
+  } finally {
+    window.close();
   }
 });
