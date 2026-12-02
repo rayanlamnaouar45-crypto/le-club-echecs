@@ -67,13 +67,13 @@ test('variantes : chaque préférence de pièces a un jeu', () => {
 });
 
 test('les échiquiers du site utilisent le sprite et non les caractères Unicode', async () => {
-  const pages = ['index.html', 'bibliotheque.js', 'analysis.js', 'training.js', 'preferences-page.mjs'];
+  const pages = ['jouer-app.js', 'bibliotheque.js', 'analysis.js', 'training.js', 'preferences-page.mjs'];
   for (const page of pages) {
     const source = await readFile(new URL(`../${page}`, import.meta.url), 'utf8');
     assert.ok(source.includes('chess-pieces.mjs'), `${page} importe le sprite`);
     assert.ok(source.includes('pieceMarkup('), `${page} dessine les pièces avec pieceMarkup`);
     assert.equal(/textContent\s*=\s*p\s*\?\s*icons\[/.test(source), false, `${page} n'écrit plus de glyphe`);
   }
-  const jouer = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const jouer = await readFile(new URL('../jouer-app.js', import.meta.url), 'utf8');
   assert.ok(jouer.includes('b.dataset.piece'), 'les cases portent leur pièce dans un attribut');
 });

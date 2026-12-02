@@ -8,6 +8,8 @@ Ce fichier s'adresse à qui tient le dépôt, pas aux visiteurs. Le README décr
 
 Chaque adresse a son HTML, sa feuille de style et son script. Le tableau ci-dessous les recense : si tu ajoutes une page, ajoute-la aussi ici, un test refuse l'oubli.
 
+Le HTML reste court : la page `/jouer` (`index.html`, 23 Ko) charge son programme à part, dans `jouer-app.js` (135 Ko, le moteur d'échecs et l'interface). C'est volontaire — le fichier est mis en cache une heure, alors qu'une page ne l'est jamais. Si ce fichier n'arrive pas, la page affiche `#board-panne` au lieu d'un échiquier vide.
+
 | Adresse | Fichier HTML | Ce qu'on y trouve |
 |---|---|---|
 | `/` | `home.html` | l'accueil, la carte du jour |
@@ -50,6 +52,7 @@ Les feuilles de style portent le nom de leur page (`lexique.css`, `jouer-ui.css`
 | modifier le menu | dans **chaque** page : barre large **et** menu mobile. Un test compare les 21 navigations |
 | toucher aux ouvertures, aux exercices | les `.json`, avec `npm test` derrière |
 | changer une règle du jeu en ligne | `online.mjs` (les routes `/create`, `/move`…) |
+| modifier l'échiquier local (coups légaux, bots, PGN) | `jouer-app.js` — `index.html` ne contient que la page |
 
 ---
 

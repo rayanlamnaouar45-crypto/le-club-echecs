@@ -9,9 +9,15 @@ import { JSDOM } from 'jsdom';
 import * as clubPieces from '../chess-pieces.mjs';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+// jsdom ne va pas chercher les scripts externes : on charge celui de la page à la main.
+const app = await readFile(new URL('../jouer-app.js', import.meta.url), 'utf8');
+
+// La page charge son script en fichier ; jsdom ne va pas le chercher, donc on
+// le remet dans le document pour l'exécuter comme le ferait un navigateur.
+const page = html.replace('<script src="/jouer-app.js"></script>', () => `<script>${app}</script>`);
 
 const boot = async () => {
-  const dom = new JSDOM(html, {
+  const dom = new JSDOM(page, {
     url: 'https://leclub.test/jouer',
     runScripts: 'dangerously',
     pretendToBeVisual: true,
@@ -33,11 +39,19 @@ const boot = async () => {
   };
   const press = (selector) =>
     document.querySelector(selector).dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
-  return { window, document, square, click, press };
+  // Fermer la fenêtre libère ses minuteries : sans cela, le test ne rend pas la main.
+  return { window, document, square, click, press, fermer: () => window.close() };
 };
 
-test('échiquier : 64 cases, coordonnées et pièces nommées', async () => {
+test('échiquier : le message de panne reste caché quand tout a démarré', async (t) => {
+  const { window, document } = await boot();
+  t.after(() => { try { window.close(); } catch {} });
+  assert.equal(document.querySelector('#board-panne').hidden, true, 'pas de fausse alerte');
+});
+
+test('échiquier : 64 cases, coordonnées et pièces nommées', async (t) => {
   const { window, document, square } = await boot();
+  t.after(() => { try { window.close(); } catch {} });
   try {
   assert.equal(document.querySelectorAll('#board .sq').length, 64);
   assert.equal(document.querySelectorAll('#board button.sq[data-square]').length, 64);
@@ -66,7 +80,7 @@ test('échiquier : 64 cases, coordonnées et pièces nommées', async () => {
   }
 });
 
-test('feuille d’interface : dédiée, servie et équilibrée', async () => {
+test('feuille d’interface : dédiée, servie et équilibrée', async (t) => {
   const [css, server] = await Promise.all([
     readFile(new URL('../jouer-ui.css', import.meta.url), 'utf8'),
     readFile(new URL('../online.mjs', import.meta.url), 'utf8')
@@ -83,8 +97,9 @@ test('feuille d’interface : dédiée, servie et équilibrée', async () => {
   assert.match(html, /id="board-help"[^>]*>[^<]*Flèches/, 'l’aide clavier est présente pour les lecteurs d’écran');
 });
 
-test('interface : barre d’outils, horloges et historique numéroté', async () => {
+test('interface : barre d’outils, horloges et historique numéroté', async (t) => {
   const { window, document, press } = await boot();
+  t.after(() => { try { window.close(); } catch {} });
   try {
     const toolbar = document.querySelector('#board-toolbar');
     assert.ok(toolbar, 'la barre d’outils est sous l’échiquier');
@@ -117,8 +132,9 @@ test('interface : barre d’outils, horloges et historique numéroté', async ()
   }
 });
 
-test('jeu : sélection, points de coup légal, refus secoué et capture', async () => {
+test('jeu : sélection, points de coup légal, refus secoué et capture', async (t) => {
   const { window, document, square, click, press } = await boot();
+  t.after(() => { try { window.close(); } catch {} });
   const san = () => [...document.querySelectorAll('#history button')].map((button) => button.textContent);
   try {
     click('e2');
@@ -165,8 +181,9 @@ test('jeu : sélection, points de coup légal, refus secoué et capture', async 
   }
 });
 
-test('clavier : les flèches déplacent le curseur et Entrée joue le coup', async () => {
+test('clavier : les flèches déplacent le curseur et Entrée joue le coup', async (t) => {
   const { window, document } = await boot();
+  t.after(() => { try { window.close(); } catch {} });
   try {
     const squares = [...document.querySelectorAll('#board button.sq')];
     assert.equal(squares.filter((cell) => cell.tabIndex === 0).length, 1, 'une seule case dans l’ordre de tabulation');
