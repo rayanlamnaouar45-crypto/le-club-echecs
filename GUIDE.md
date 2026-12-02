@@ -86,11 +86,12 @@ Deux règles apprises à la dure :
 - **Les parties Stockfish** : `node_modules`, réinstallé au déploiement.
 - **Les secrets** : aucun mot de passe ni jeton ne doit entrer dans le dépôt.
 
-## 6. Les trois pièges déjà payés
+## 6. Les pièges déjà payés
 
 1. **`<button>` sans `type`** dans un formulaire envoie le formulaire. Les 267 boutons du site déclarent leur type ; un test y veille.
 2. **Le HTML est servi en `no-cache`** : c'est voulu, pour qu'une correction soit visible tout de suite. Les étiquettes `ETag` évitent de renvoyer la page entière.
 3. **La compression ne touche jamais les images**, et les flux du Direct restent en clair.
+4. **L'adresse publique du site est écrite en dur** à deux endroits : les balises de partage (`og:url`, `og:image`) des 21 pages, et `ADRESSE` dans `outils/lexique-jsonld.mjs`. Si le domaine change, ces deux endroits se mettent à jour ensemble — un test compare les deux et signale l'oubli.
 
 ---
 
