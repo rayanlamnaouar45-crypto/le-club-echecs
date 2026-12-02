@@ -21,7 +21,10 @@ const script = (await readFile(new URL('lexique.js', root), 'utf8'))
 const familles = new Set(['tactique', 'strategie', 'ouvertures', 'finales', 'regles', 'competition']);
 
 const boot = (options = {}) => {
-  const { window } = new JSDOM(html, { url: 'https://leclub.test/lexique', runScripts: 'outside-only' });
+  const { window } = new JSDOM(html, {
+    url: options.url ?? 'https://leclub.test/lexique',
+    runScripts: 'outside-only',
+  });
   window.__lexiqueBoards = echiquiers;
   if (options.now) window.Date.now = () => options.now;
   window.eval(script);
@@ -531,5 +534,57 @@ test('encadré : les mots confondus renvoient à leurs définitions', () => {
     }
   } finally {
     window.close();
+  }
+});
+
+test('adresse : ?q=… rouvre la recherche, et la recherche s’écrit dans l’adresse', () => {
+  const { window, document } = boot({ url: 'https://leclub.test/lexique?q=clouage' });
+  try {
+    assert.equal(document.querySelector('#lex-q').value, 'clouage', 'le champ reprend la requête');
+    const visibles = [...document.querySelectorAll('.lex-term')].filter((n) => !n.classList.contains('lex-hidden'));
+    assert.ok(visibles.length >= 1, `termes trouvés : ${visibles.length}`);
+    assert.ok(visibles.length < 84, 'la recherche filtre bien');
+    for (const terme of visibles) assert.match(terme.textContent.toLowerCase(), /clou/, terme.textContent.slice(0, 40));
+
+    // Une frappe réécrit l'adresse, sans empiler d'étape d'historique.
+    const champ = document.querySelector('#lex-q');
+    champ.value = 'zugzwang';
+    champ.dispatchEvent(new window.Event('input', { bubbles: true }));
+    assert.match(window.location.search, /q=zugzwang/, `adresse : ${window.location.search}`);
+
+    // Vider le champ retire le paramètre.
+    champ.value = '';
+    champ.dispatchEvent(new window.Event('input', { bubbles: true }));
+    assert.doesNotMatch(window.location.search, /q=/, `adresse vidée : ${window.location.search}`);
+  } finally {
+    window.close();
+  }
+});
+
+test('adresse : ?famille=… présélectionne la puce, une famille inconnue est ignorée', () => {
+  const choisi = boot({ url: 'https://leclub.test/lexique?famille=tactique' });
+  try {
+    const puce = choisi.document.querySelector('[data-theme-filter="tactique"]');
+    assert.equal(puce.getAttribute('aria-pressed'), 'true', 'la puce est enfoncée');
+    const autres = [...choisi.document.querySelectorAll('[data-theme-filter]')]
+      .filter((autre) => autre !== puce);
+    for (const autre of autres) assert.equal(autre.getAttribute('aria-pressed'), 'false');
+    const visibles = [...choisi.document.querySelectorAll('.lex-term')]
+      .filter((n) => !n.classList.contains('lex-hidden'));
+    assert.ok(visibles.length > 0 && visibles.length < 84, `termes tactiques : ${visibles.length}`);
+    for (const terme of visibles) assert.equal(terme.dataset.theme, 'tactique');
+  } finally {
+    choisi.window.close();
+  }
+
+  const inconnu = boot({ url: 'https://leclub.test/lexique?famille=imaginaire' });
+  try {
+    const tout = inconnu.document.querySelector('[data-theme-filter="tout"]');
+    assert.equal(tout.getAttribute('aria-pressed'), 'true', 'famille inconnue : on reste sur « Tout »');
+    const visibles = [...inconnu.document.querySelectorAll('.lex-term')]
+      .filter((n) => !n.classList.contains('lex-hidden'));
+    assert.equal(visibles.length, 84, 'aucun filtrage appliqué');
+  } finally {
+    inconnu.window.close();
   }
 });

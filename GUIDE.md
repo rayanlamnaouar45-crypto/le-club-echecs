@@ -19,7 +19,7 @@ Chaque adresse a son HTML, sa feuille de style et son script. Le tableau ci-dess
 | `/entrainement` | `entrainement.html` | les exercices tactiques |
 | `/ouvertures` | `ouvertures.html` | l'explorateur et les répertoires |
 | `/bibliotheque` | `bibliotheque.html` | les parties commentées du Club |
-| `/lexique` | `lexique.html` | les 84 termes et leurs positions |
+| `/lexique` | `lexique.html` | les 84 termes et leurs positions ; recherche et filtres dans l'adresse (`?q=`, `?famille=`) |
 | `/defis` | `defis.html` | XP, badges, succès |
 | `/coach` | `coach.html` | le coach et son plan de travail |
 | `/clubs` | `clubs.html` | les clubs et les interclubs |
