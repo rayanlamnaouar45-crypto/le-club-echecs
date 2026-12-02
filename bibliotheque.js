@@ -217,6 +217,21 @@ function renderList() {
   const theme = state.data.themes.find((item) => item.id === state.theme);
   $('#bib-theme').hidden = !theme;
   if (theme) $('#bib-theme-name').textContent = `Collection · ${theme.name}`;
+  majAdresse();
+}
+
+// La recherche s'écrit dans l'adresse : le lien envoyé à un ami, ou simplement
+// un rechargement de page, retrouve la même sélection. `replaceState` n'ajoute
+// pas d'étape d'historique, et l'on ne touche à rien quand une partie est
+// ouverte (l'adresse décrit alors la partie, pas le catalogue).
+function majAdresse() {
+  if (state.view !== 'catalogue') return;
+  const url = new URL(location.href);
+  const avant = url.searchParams.toString();
+  if (state.q) url.searchParams.set('q', state.q);
+  else url.searchParams.delete('q');
+  if (url.searchParams.toString() === avant) return;
+  history.replaceState({}, '', url.pathname + (url.search || '') + url.hash);
 }
 
 function show(view) {
@@ -554,7 +569,9 @@ function backToCatalogue() {
   message('');
   show('catalogue');
   renderList();
-  if (location.search) history.pushState({}, '', '/bibliotheque');
+  // Retour au catalogue : l'adresse ne décrit plus une partie, mais garde la recherche.
+  const retour = state.q ? `/bibliotheque?q=${encodeURIComponent(state.q)}` : '/bibliotheque';
+  if (location.pathname + location.search !== retour) history.pushState({}, '', retour);
   document.title = 'Bibliothèque de parties — Le Club';
   $('#contenu').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }

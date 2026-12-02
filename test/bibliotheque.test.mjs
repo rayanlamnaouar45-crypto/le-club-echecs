@@ -246,6 +246,29 @@ test('lecteur : une partie peut être ouverte directement par son adresse', asyn
   assert.equal(document.querySelector('#ply-label').textContent, '0 / 81');
 });
 
+test('recherche : l’adresse décrit le catalogue et le rouvre', async () => {
+  // Une adresse partagée rouvre la recherche…
+  const partage = await boot('?q=morphy');
+  assert.equal(partage.document.querySelector('#bib-q').value, 'morphy', 'le champ reprend la requête');
+  const partagees = partage.document.querySelectorAll('#bib-list li');
+  assert.ok(partagees.length > 0 && partagees.length < 40, `résultats : ${partagees.length}`);
+
+  // … et taper dans le champ réécrit l'adresse, sans étape d'historique en plus.
+  const { window, document } = await boot();
+  const avant = window.history.length;
+  const search = document.querySelector('#bib-q');
+  search.value = 'Kasparov';
+  search.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 220));
+  assert.equal(window.location.search, '?q=Kasparov', `adresse : ${window.location.search}`);
+  assert.equal(window.history.length, avant, 'pas d’étape d’historique ajoutée');
+
+  // Effacer la recherche retire le paramètre.
+  click(window, document.querySelector('#bib-reset'));
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(window.location.search, '', `adresse vidée : ${window.location.search}`);
+});
+
 test('lecteur : une position FEN transmise s’affiche sans partie', async () => {
   const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';
   const { document } = await boot(`?fen=${encodeURIComponent(fen)}`);
