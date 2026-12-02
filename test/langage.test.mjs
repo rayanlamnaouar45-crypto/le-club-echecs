@@ -185,3 +185,24 @@ test('langage : le message de secours dit quoi faire, et il est le même partout
     assert.doesNotMatch(source, /'(Requête|Service) indisponible\.'/, `${fichier} : plus de message sec`);
   }
 });
+
+test('langage : créer un lien d’invitation se voit et se nomme', async () => {
+  const source = await lire('clubs-ui.mjs');
+  assert.match(
+    source,
+    /i\.setAttribute\('aria-label','Lien d’invitation à copier'\)/,
+    'le champ du lien porte un nom pour les lecteurs d’écran'
+  );
+  assert.match(
+    source,
+    /status\('Lien d’invitation créé\. Copie-le et envoie-le à la personne invitée\.'\)/,
+    'le lien créé est annoncé, avec la suite à donner'
+  );
+});
+
+test('langage : les listes de la communauté disent ce qui manque', async () => {
+  const source = await lire('social-ui.js');
+  assert.ok(source.includes('Aucune demande d’ami en attente.'), 'demandes d’ami : le mot « ami » est dit');
+  assert.match(source, /Aucune invitation à jouer pour l’instant\. Elle apparaîtra ici/, 'invitations : la suite est expliquée');
+  assert.equal(source.includes("'Aucune demande.'"), false, 'plus de message sec « Aucune demande. »');
+});
