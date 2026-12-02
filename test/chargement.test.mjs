@@ -137,6 +137,7 @@ test('poids : la page de jeu reste légère, son script est servi à part et se 
   const plusGros = Math.max(0, ...inline.map((code) => code.length));
   assert.ok(plusGros < 10_000, `plus gros script intégré : ${plusGros} octets`);
   assert.match(jouer, /<script src="\/jouer-app\.js"><\/script>/, 'index.html charge son script en fichier');
+  assert.match(jouer, /<link rel="preload" as="script" href="\/jouer-app\.js">/, 'le téléchargement est préchargé dès l’en-tête');
   const app = await lire('jouer-app.js');
   assert.ok(app.length > 100_000, 'le script de jeu contient le moteur d’échecs');
   assert.ok(app.includes('Jeff Hlywa'), 'la licence de chess.js voyage avec le fichier');

@@ -206,3 +206,11 @@ test('langage : les listes de la communauté disent ce qui manque', async () => 
   assert.match(source, /Aucune invitation à jouer pour l’instant\. Elle apparaîtra ici/, 'invitations : la suite est expliquée');
   assert.equal(source.includes("'Aucune demande.'"), false, 'plus de message sec « Aucune demande. »');
 });
+
+test('langage : une recherche de joueur sans résultat propose une piste', async () => {
+  const source = await lire('social-ui.js');
+  assert.ok(
+    source.includes('Aucun joueur public ne correspond. Essaie un nom partiel, ou un autre intérêt.'),
+    'la liste vide dit quoi essayer'
+  );
+});
