@@ -17,7 +17,7 @@ Chaque adresse a son HTML, sa feuille de style et son script. Le tableau ci-dess
 | `/salon` | `online.html` | le salon privé et son adresse d'invitation |
 | `/correspondance` | `correspondance.html` | les parties à la journée |
 | `/entrainement` | `entrainement.html` | les exercices tactiques |
-| `/ouvertures` | `ouvertures.html` | l'explorateur et les répertoires |
+| `/ouvertures` | `ouvertures.html` | l'explorateur et les répertoires ; la position affichée s'écrit dans l'adresse (voir `opening-link.mjs`) |
 | `/bibliotheque` | `bibliotheque.html` | les parties commentées du Club |
 | `/lexique` | `lexique.html` | les 84 termes et leurs positions ; recherche et filtres dans l'adresse (`?q=`, `?famille=`) |
 | `/defis` | `defis.html` | XP, badges, succès |
