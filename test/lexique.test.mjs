@@ -980,3 +980,34 @@ test('positions : majorité et attaque de minorité ont le bon nombre de pions',
     window.close();
   }
 });
+
+test('positions : la déviation de la partie de l’Opéra est bien forcée', async () => {
+  const { window, document } = boot();
+  try {
+    const figures = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      figures.set(figure.closest('.lex-term').querySelector('dt').id, figure);
+    }
+    const figure = figures.get('terme-deviation');
+    assert.ok(figure, 'la planche de la déviation existe');
+
+    const partie = new Chess(figure.dataset.fen);
+    assert.equal(partie.isCheck(), false, 'on part d’une position calme');
+    assert.deepEqual(partie.get('d7'), { type: 'n', color: 'b' }, 'le cavalier noir défend d8 depuis d7');
+    assert.deepEqual(partie.get('d1'), { type: 'r', color: 'w' }, 'la tour blanche attend en d1');
+
+    partie.move('Qb8+');
+    assert.deepEqual(partie.moves(), ['Nxb8'], 'le cavalier est forcé de quitter son poste');
+    partie.move('Nxb8');
+    const mats = partie
+      .moves({ verbose: true })
+      .filter((coup) => {
+        const essai = new Chess(partie.fen());
+        essai.move(coup);
+        return essai.isCheckmate();
+      });
+    assert.deepEqual(mats.map((coup) => coup.san), ['Rd8#'], 'et la tour mate sur la case abandonnée');
+  } finally {
+    window.close();
+  }
+});
