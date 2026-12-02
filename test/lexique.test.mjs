@@ -1050,3 +1050,50 @@ test('positions : l’attraction de l’Immortelle repose bien sur le sacrifice 
     window.close();
   }
 });
+
+test('positions : le coup intermédiaire de Moscou 1985 libère bien la diagonale du fou', async () => {
+  const { window, document } = boot();
+  try {
+    const figures = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      figures.set(figure.closest('.lex-term').querySelector('dt').id, figure);
+    }
+    const figure = figures.get('terme-coup-intermediaire');
+    assert.ok(figure, 'la planche du coup intermédiaire existe');
+
+    const valeur = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    const materiel = (partie) =>
+      partie
+        .board()
+        .flat()
+        .filter(Boolean)
+        .reduce((total, piece) => total + (piece.color === 'w' ? 1 : -1) * valeur[piece.type], 0);
+
+    // Position réelle après 34.Dxd3, juste avant le coup intermédiaire.
+    const partie = new Chess(figure.dataset.fen);
+    assert.equal(partie.turn(), 'b', 'trait aux Noirs');
+    assert.equal(materiel(partie), 4, 'les Blancs ont une pièce de plus');
+
+    // Sans l'échec, le fou ne peut pas reprendre : le cavalier de e4 barre la diagonale.
+    assert.equal(partie.moves().includes('Bxd3'), false, '34...Fxd3 est impossible tout de suite');
+
+    // 34...Cf2+ : le cavalier quitte e4, la diagonale g6-d3 s'ouvre, et la dame tombe.
+    const echec = new Chess(figure.dataset.fen);
+    echec.move('Nf2+');
+    assert.equal(echec.isCheck(), true, '34...Cf2+ donne échec');
+    const reponses = echec.moves().sort();
+    assert.deepEqual(reponses, ['Kg1', 'Rxf2'], 'les Blancs n’ont que deux réponses');
+
+    for (const reponse of reponses) {
+      const suite = new Chess(figure.dataset.fen);
+      suite.move('Nf2+');
+      suite.move(reponse);
+      assert.equal(suite.moves().includes('Bxd3'), true, `35...Fxd3 possible après ${reponse}`);
+      suite.move('Bxd3');
+      assert.ok(materiel(suite) <= -2, `après ${reponse} et 35...Fxd3, les Noirs mènent`);
+      assert.equal(suite.get('d3').color, 'b', 'la dame a bien été prise en d3');
+    }
+  } finally {
+    window.close();
+  }
+});
