@@ -59,3 +59,15 @@ partie, et que la page fonctionne (jsdom).
   ni des notes d’auteur originales.
 - Aucun Elo n’est déduit de ces parties et rien n’y est noté. Les parties de la bibliothèque ne
   modifient ni les comptes, ni les classements, ni les statistiques du site.
+
+## Le défi du jour (`club-daily.json`)
+
+Trente et une positions de « mat en un coup », jouées une par jour sur la page
+d'accueil. Onze viennent de parties réelles et gardent le lien de la partie
+(`source`). Vingt ont été **composées pour le Club** (`origine`), sans lien de
+partie : le lien « Partie source » est alors masqué.
+
+Chaque entrée est vérifiée par les tests (`npm run test:quotidien`) : position
+légale, coup préparatoire rejouable, et surtout **une seule** solution de mat —
+celle qui est annoncée. La rotation ne ramène donc pas la même position avant
+un mois.
