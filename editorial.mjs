@@ -1,6 +1,39 @@
 // Notices et commentaires originaux du Club. Les clés pointent sur une transcription précise.
 // `start` est le nombre de demi-coups déjà joués, jamais le numéro du coup à deviner.
 export const dossiers = {
+  'g-c9698bef': {
+    title: 'La Grünfeld de l’Olympiade',
+    place: 'Varna',
+    year: 1962,
+    start: 20,
+    style: 'strategie',
+    intro:
+      'Olympiade de Varna, 1962. Botvinnik joue la Grünfeld avec les Blancs contre Fischer. Les Noirs roquent au sixième coup, les Blancs seulement au vingt-deuxième, et la partie s’étire sur plus de soixante coups avant la nulle.',
+    notes: {
+      35: '17...Dxf4 prend un pion ; 18.Fxf4 prend la dame, et 18...Cxc5 rétablit le matériel en capturant la dame blanche.',
+    },
+  },
+  'g-a9aaf456': {
+    title: 'Le roi qui ne roque pas',
+    place: 'Moscou',
+    year: 1961,
+    start: 28,
+    style: 'attaque',
+    intro:
+      'Match revanche de 1961. Les Noirs roquent long au dix-neuvième coup ; les Blancs, eux, ne roquent jamais et gardent leur roi au centre jusqu’au bout — et ils gagnent.',
+    notes: {
+      49: '20.Dxe4 : les dames s’échangent au centre et la partie entre dans une finale de tours et de fous.',
+    },
+  },
+  'g-0ede5c40': {
+    title: 'La Caro-Kann qui tient',
+    place: 'Moscou',
+    year: 1960,
+    start: 30,
+    style: 'finale',
+    intro:
+      'Match de 1960. Tal joue la Caro-Kann avec les Blancs et roque au dixième coup ; Botvinnik ne roque jamais et gagne pourtant, au terme d’une finale où il ne lui reste qu’un cavalier et deux pions contre trois pions blancs.',
+  },
   'g-50e977c4': {
     title: 'Le roi resté au centre',
     place: 'Amsterdam',
@@ -392,6 +425,23 @@ export const guides = [
       ['g-50e977c4', 'Compter ce qui a été donné'],
       ['g-a4998f2b', 'Manœuvrer avant de percer'],
       ['g-96243f0b', 'Suivre les rois en finale'],
+    ],
+  },
+  {
+    id: 'botvinnik',
+    name: 'Mikhaïl Botvinnik',
+    query: 'Mikhail Botvinnik',
+    years: '1911 — 1995',
+    tone: 'steel',
+    focus: 'La préparation et la patience',
+    about:
+      'Champion du monde de 1948 à 1957, puis de 1958 à 1960 et de 1961 à 1963, Botvinnik préparait chaque match comme un problème à résoudre. Les trois parties réunies ici montrent un joueur qui accepte de laisser son roi au centre et de jouer des finales longues plutôt que de forcer une attaque.',
+    intro:
+      'Dans ces trois parties, regarde d’abord les roques : ils arrivent tard, parfois jamais, et les rois n’en sont pas moins à l’abri. Compte ensuite le matériel après chaque échange : c’est là que se décide la suite.',
+    steps: [
+      ['g-c9698bef', 'Repérer un roque très tardif'],
+      ['g-a9aaf456', 'Jouer sans roquer'],
+      ['g-0ede5c40', 'Gagner une finale avec moins de pions'],
     ],
   },
 ];

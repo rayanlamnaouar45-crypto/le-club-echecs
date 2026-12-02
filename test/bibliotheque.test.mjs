@@ -334,3 +334,83 @@ test('adresse : un lien qui ne mène nulle part affiche le catalogue, sans reste
     }
   }
 });
+
+test('commentaires : les présentations disent vrai sur les parties', () => {
+  const rejouer = (id) => {
+    const partie = byId.get(id);
+    const chess = new Chess();
+    chess.loadPgn(`[Result "*"]\n\n${partie.pgn}`);
+    return { partie, chess, coups: chess.history({ verbose: true }) };
+  };
+  const roques = (coups) =>
+    coups.filter((coup) => coup.san.startsWith('O-O')).map((coup, _i) => coup.san);
+
+  // Tal – Tringov 1964 : les Noirs ne roquent jamais, et le fou se donne en f7.
+  {
+    const { chess, coups } = rejouer('g-50e977c4');
+    assert.deepEqual(roques(coups), ['O-O'], 'seuls les Blancs roquent');
+    assert.equal(coups.find((c) => c.san === 'O-O').color, 'w');
+    const quinzieme = coups[28];
+    assert.equal(quinzieme.san, 'Bxf7+', 'le fou se donne bien en f7 au 15e coup');
+    assert.equal(coups[29].san, 'Kxf7', 'et le roi noir le prend');
+  }
+
+  // Tal – Gligoric 1964 : les deux rois roquent avant le dixième coup.
+  {
+    const { coups } = rejouer('g-a4998f2b');
+    const indices = coups.map((c, i) => (c.san.startsWith('O-O') ? Math.floor(i / 2) + 1 : null)).filter(Boolean);
+    assert.equal(indices.length, 2, 'deux roques');
+    assert.ok(Math.max(...indices) <= 10, `roques aux coups ${indices.join(' et ')}`);
+  }
+
+  // Smyslov – Tal 1964 : plus de dame ni de tour après 32 coups.
+  {
+    const { chess, coups } = rejouer('g-96243f0b');
+    assert.ok(coups.length >= 64, 'au moins 64 demi-coups');
+    const apres32 = new Chess();
+    for (const coup of coups.slice(0, 64)) apres32.move(coup.san);
+    const restantes = apres32.board().flat().filter(Boolean);
+    assert.equal(restantes.filter((p) => p.type === 'q').length, 0, 'aucune dame');
+    assert.equal(restantes.filter((p) => p.type === 'r').length, 0, 'aucune tour');
+    assert.deepEqual(apres32.get('f8'), { type: 'k', color: 'b' }, 'le roi noir finit en f8');
+    assert.ok(chess.history().length === coups.length);
+  }
+
+  // Botvinnik – Fischer 1962 : roques tardifs et échange de dames.
+  {
+    const { coups } = rejouer('g-c9698bef');
+    const roqueNoir = coups.findIndex((c) => c.san === 'O-O');
+    const roqueBlanc = coups.findIndex((c, i) => i > roqueNoir && c.san === 'O-O');
+    assert.equal(coups[roqueNoir].color, 'b', 'les Noirs roquent les premiers');
+    assert.equal(Math.floor(roqueNoir / 2) + 1, 6, 'au sixième coup');
+    assert.equal(coups[roqueBlanc].color, 'w', 'les Blancs roquent plus tard');
+    assert.equal(Math.floor(roqueBlanc / 2) + 1, 22, 'au vingt-deuxième coup');
+    assert.equal(coups[33].san, 'Qxf4', 'la dame prend en f4');
+    assert.equal(coups[34].san, 'Bxf4', 'le fou prend la dame');
+    assert.equal(coups[35].san, 'Nxc5', 'le cavalier reprend la dame blanche');
+  }
+
+  // Botvinnik – Tal 1961 : les Blancs ne roquent jamais et gagnent.
+  {
+    const { partie, coups } = rejouer('g-a9aaf456');
+    assert.equal(partie.result, '1-0', 'victoire des Blancs');
+    assert.equal(coups.filter((c) => c.san.startsWith('O-O')).length, 1, 'un seul roque');
+    assert.deepEqual(coups.find((c) => c.san.startsWith('O-O')), coups.find((c) => c.san === 'O-O-O'), 'et c’est le grand roque noir');
+    assert.equal(coups.find((c) => c.san === 'O-O-O').color, 'b', 'par les Noirs, au 19e coup');
+  }
+
+  // Tal – Botvinnik 1960 : seul Tal roque, et Botvinnik gagne avec moins de pions.
+  {
+    const { partie, chess, coups } = rejouer('g-0ede5c40');
+    assert.equal(partie.result, '0-1', 'victoire des Noirs');
+    assert.equal(coups.filter((c) => c.san.startsWith('O-O')).length, 1, 'un seul roque');
+    assert.equal(coups.find((c) => c.san.startsWith('O-O')).color, 'w', 'par les Blancs');
+    const fin = new Chess();
+    for (const coup of coups) fin.move(coup.san);
+    const pions = (couleur) => fin.board().flat().filter((p) => p?.color === couleur && p.type === 'p').length;
+    assert.equal(pions('b'), 2, 'deux pions noirs');
+    assert.equal(pions('w'), 3, 'trois pions blancs');
+    assert.equal(fin.board().flat().filter((p) => p?.color === 'b' && p.type === 'n').length, 1, 'un cavalier noir');
+    assert.ok(chess.history().length > 100);
+  }
+});

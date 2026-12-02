@@ -324,6 +324,36 @@ const DOSSIERS = [
       'Coupe d’URSS par équipes, 1964. Smyslov joue l’anglaise, Tal répond par une structure inversée et la partie dure soixante-douze coups. Au soixante-quatrième demi-coup, plus une seule tour ni une seule dame ne reste sur l’échiquier : la fin se décide à la marche des rois, et le roi noir finit en e3, très loin de chez lui.',
     start: 64,
   }],
+  ['g-c9698bef', 'Mikhail Botvinnik', 'Robert James Fischer', 1962, 135, {
+    title: 'La Grünfeld de l’Olympiade',
+    place: 'Varna',
+    style: 'strategie',
+    intro:
+      'Olympiade de Varna, 1962. Botvinnik joue la Grünfeld avec les Blancs contre Fischer. Les Noirs roquent au sixième coup, les Blancs seulement au vingt-deuxième, et la partie s’étire sur plus de soixante coups avant la nulle.',
+    start: 20,
+    notes: {
+      35: '17...Dxf4 prend un pion ; 18.Fxf4 prend la dame, et 18...Cxc5 rétablit le matériel en capturant la dame blanche.',
+    },
+  }],
+  ['g-a9aaf456', 'Mikhail Botvinnik', 'Mikhail Tal', 1961, 65, {
+    title: 'Le roi qui ne roque pas',
+    place: 'Moscou',
+    style: 'attaque',
+    intro:
+      'Match revanche de 1961. Les Noirs roquent long au dix-neuvième coup ; les Blancs, eux, ne roquent jamais et gardent leur roi au centre jusqu’au bout — et ils gagnent.',
+    start: 28,
+    notes: {
+      49: '20.Dxe4 : les dames s’échangent au centre et la partie entre dans une finale de tours et de fous.',
+    },
+  }],
+  ['g-0ede5c40', 'Mikhail Tal', 'Mikhail Botvinnik', 1960, 116, {
+    title: 'La Caro-Kann qui tient',
+    place: 'Moscou',
+    style: 'finale',
+    intro:
+      'Match de 1960. Tal joue la Caro-Kann avec les Blancs et roque au dixième coup ; Botvinnik ne roque jamais et gagne pourtant, au terme d’une finale où il ne lui reste qu’un cavalier et deux pions contre trois pions blancs.',
+    start: 30,
+  }],
 ];
 
 const THEMES = [
@@ -390,6 +420,17 @@ const GUIDES = [
     intro:
       'Dans chaque partie, compte le matériel avant de juger l’attaque : Tal donne souvent plus qu’il ne prend. Repère ensuite où se trouve le roi adverse et combien de pièces peuvent l’atteindre.',
     steps: [['g-50e977c4', 'Compter ce qui a été donné'], ['g-a4998f2b', 'Manœuvrer avant de percer'], ['g-96243f0b', 'Suivre les rois en finale']],
+  },
+  {
+    id: 'botvinnik',
+    name: 'Mikhaïl Botvinnik',
+    years: '1911 — 1995',
+    focus: 'La préparation et la patience',
+    about:
+      'Champion du monde de 1948 à 1957, puis de 1958 à 1960 et de 1961 à 1963, Botvinnik préparait chaque match comme un problème à résoudre. Les trois parties réunies ici montrent un joueur qui accepte de laisser son roi au centre et de jouer des finales longues plutôt que de forcer une attaque.',
+    intro:
+      'Dans ces trois parties, regarde d’abord les roques : ils arrivent tard, parfois jamais, et les rois n’en sont pas moins à l’abri. Compte ensuite le matériel après chaque échange : c’est là que se décide la suite.',
+    steps: [['g-c9698bef', 'Repérer un roque très tardif'], ['g-a9aaf456', 'Jouer sans roquer'], ['g-0ede5c40', 'Gagner une finale avec moins de pions']],
   },
 ];
 
