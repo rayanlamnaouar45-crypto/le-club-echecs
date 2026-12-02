@@ -84,3 +84,48 @@ test('chargement : les pages concernées déclarent et effacent leur message', a
     assert.match(html, /id="status"[^>]*role="status"/, `${page} : le statut est annoncé aux lecteurs d’écran`);
   }
 });
+
+test('chargement : les classements ne restent pas muets en attendant la session', async () => {
+  const window = await monter('classements.html', 'rankings-ui.js', {
+    fetch: () => new Promise(() => {}), // /api/user/me ne répond jamais
+  });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    assert.match(statut(window), /Chargement/i, `statut affiché : « ${statut(window)} »`);
+  } finally {
+    window.close();
+  }
+});
+
+test('chargement : les classements disent ce qu’ils ont trouvé', async () => {
+  const window = await monter('classements.html', 'rankings-ui.js', {
+    fetch: async () => ({ ok: true, status: 200, json: async () => ({ rows: [], total: 0, season: 2026 }) }),
+  });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.doesNotMatch(statut(window), /Chargement/i, `statut après réponse : « ${statut(window)} »`);
+    assert.match(statut(window), /Aucun résultat|résultat/, `statut après réponse : « ${statut(window)} »`);
+  } finally {
+    window.close();
+  }
+});
+
+test('chargement : l’attente est écrite dans la page, avant même le script', async () => {
+  for (const [page, texte] of [
+    ['classements.html', 'Chargement des classements…'],
+    ['clubs.html', 'Chargement des clubs…'],
+  ]) {
+    const html = await lire(page);
+    assert.ok(
+      html.includes(`id="status" class="status" role="status">${texte}`),
+      `${page} : le paragraphe de statut porte la classe .status et le texte d’attente`
+    );
+  }
+  // La règle de couleur est partagée, pas recopiée dans chaque page.
+  const css = await lire('club-ui.css');
+  assert.match(css, /\.status\{color:/, 'club-ui.css : style de la ligne d’état');
+  const clubs = await lire('clubs-ui.mjs');
+  assert.match(clubs, /\$\('#status'\)\.textContent='';await detail\(\);/, 'clubs-ui.mjs : la fiche d’un club efface le texte d’attente');
+  const tournois = await lire('tournois.html');
+  assert.doesNotMatch(tournois, /\.status\{color:/, 'tournois.html : plus de règle recopiée');
+});

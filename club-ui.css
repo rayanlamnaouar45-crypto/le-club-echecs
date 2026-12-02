@@ -33,3 +33,6 @@
 
 /* rappel des raccourcis clavier d'un lecteur */
 .kbd-hint{width:100%;color:#a294b8;font-size:.78rem;line-height:1.45}
+
+/* ligne d'état : ce que la page est en train de faire, ou ce qu'elle a trouvé */
+.status{color:#f1d59d}
