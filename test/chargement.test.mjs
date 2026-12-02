@@ -165,6 +165,8 @@ test('poids : si le script de jeu ne charge pas, la page le dit', async () => {
     pretendToBeVisual: true,
   });
   try {
+    // Aucune attente réelle : on fait tourner les minuteries de la page à vide.
+    window.setTimeout = (fn) => fn();
     window.eval(garde[1]);
     window.dispatchEvent(new window.Event('load'));
     const panne = window.document.querySelector('#board-panne');
