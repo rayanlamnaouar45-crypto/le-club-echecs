@@ -105,6 +105,7 @@ qu'une quand on touche un seul coin du site :
 | `npm run test:annuaire` | la recherche de l'annuaire des joueurs |
 | `npm run test:communaute` | les espaces de la communauté et leur adresse |
 | `npm run test:ouverture-lien` | le format d'adresse d'une position d'ouverture |
+| `npm run test:ouverture-notes` | les idées générales affichées sous le nom d'une ouverture |
 | `npm run test:image` | l'image Docker de déploiement |
 | `npm run test:langage` | les textes de panne ne parlent pas d'infrastructure |
 | `npm run test:chargement` | une page qui attend des données le dit, et ne reste pas muette |

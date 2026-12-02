@@ -67,9 +67,22 @@ d'accueil. Onze viennent de parties réelles et gardent le lien de la partie
 (`source`). Vingt-six ont été **composées pour le Club** (`origine`), sans lien de
 partie : le lien « Partie source » est alors masqué. Les dernières mélangent les
 motifs : mat du couloir, dame qui s'aventure en e8 et se fait prendre, cavalier
-étouffant le roi contre son propre rook.
+étouffant le roi contre ses propres pièces.
 
 Chaque entrée est vérifiée par les tests (`npm run test:quotidien`) : position
 légale, coup préparatoire rejouable, et surtout **une seule** solution de mat —
 celle qui est annoncée. La rotation ne ramène donc pas la même position avant
 un mois.
+
+## Les idées générales des ouvertures (`opening-notes.mjs`)
+
+Sous le nom d'une ouverture, l'explorateur affiche une phrase de plan général.
+Le texte vient d'une table écrite pour le Club : chaque entrée associe un motif
+(`sicilian`, `ruy lopez`, `nimzo-indian`…) au nom anglais du catalogue ECO, et la
+**première famille reconnue** dans le nom donne la note. Trente-six familles
+couvrent environ 3 200 des 3 865 ouvertures livrées ; les autres n'affichent rien
+plutôt qu'une phrase approximative.
+
+Les tests (`npm run test:ouverture-notes`) vérifient que chaque motif retrouve au
+moins une ouverture réelle, que les grandes familles reçoivent bien la note
+attendue, et qu'une ouverture inconnue ne reçoit aucun texte.
