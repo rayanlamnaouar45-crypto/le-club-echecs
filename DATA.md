@@ -79,8 +79,8 @@ un mois.
 Sous le nom d'une ouverture, l'explorateur affiche une phrase de plan général.
 Le texte vient d'une table écrite pour le Club : chaque entrée associe un motif
 (`sicilian`, `ruy lopez`, `nimzo-indian`…) au nom anglais du catalogue ECO, et la
-**première famille reconnue** dans le nom donne la note. Trente-six familles
-couvrent environ 3 200 des 3 865 ouvertures livrées ; les autres n'affichent rien
+**première famille reconnue** dans le nom donne la note. Cinquante-huit familles
+couvrent 3 723 des 3 865 ouvertures livrées, soit 96 % ; les autres n'affichent rien
 plutôt qu'une phrase approximative.
 
 Les tests (`npm run test:ouverture-notes`) vérifient que chaque motif retrouve au
