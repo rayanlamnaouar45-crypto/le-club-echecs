@@ -60,6 +60,26 @@ partie, et que la page fonctionne (jsdom).
 - Aucun Elo n’est déduit de ces parties et rien n’y est noté. Les parties de la bibliothèque ne
   modifient ni les comptes, ni les classements, ni les statistiques du site.
 
+## Les exercices tactiques (`training-puzzles.json`)
+
+Cent trente-cinq positions tactiques, jouées sur `/entrainement`, tirées de
+parties réelles de Lichess et datées par leur `source`. Trois niveaux de
+difficulté les séparent (de 887 à 2 361 points Elo), et les thèmes officiels
+— fourchette, clouage, sacrifice, finale de pions, coup calme… — servent à
+filtrer les exercices proposés.
+
+Chaque ligne a été **vérifiée moteur** avant publication par
+`verify-training.mjs` : Stockfish, à profondeur 9, doit jouer chaque coup de la
+solution ; les exercices annoncés « mat en n » doivent réellement finir par un
+mat. Le fichier garde ensuite sa forme minimale : position de départ, ligne en
+notation universelle, niveau, thèmes et lien vers la partie.
+
+Les tests (`npm run test:entrainement`) rejouent les cent trente-cinq lignes :
+position de départ lisible, coups légaux, nombre pair de demi-coups, solveur
+jamais bloqué après le coup d'attente, et fin sur un coup qui compte (mat,
+échec, prise, ou finale et avantage déjà acquis). Aucun exercice n'est livré
+deux fois.
+
 ## Le défi du jour (`club-daily.json`)
 
 Trente-sept positions de « mat en un coup », jouées une par jour sur la page

@@ -110,6 +110,7 @@ qu'une quand on touche un seul coin du site :
 | `npm run test:langage` | les textes de panne ne parlent pas d'infrastructure |
 | `npm run test:chargement` | une page qui attend des données le dit, et ne reste pas muette |
 | `npm run test:quotidien` | le défi du jour : un vrai mat en un coup, une seule solution |
+| `npm run test:entrainement` | les 135 exercices tactiques se rejouent jusqu’au bout |
 | `npm run test:clavier` | la touche « / » mène à la recherche partout, sans voler une frappe |
 | `npm run test:inscription` | la règle du mot de passe est dite, et la suite est proposée après l'inscription |
 | `npm run test:contraste` | les textes restent lisibles sur les fonds (4,5:1 minimum) |
