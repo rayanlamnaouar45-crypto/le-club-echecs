@@ -734,3 +734,49 @@ test('positions : centre, avant-poste, pion arriéré et colonne semi-ouverte di
     window.close();
   }
 });
+
+test('positions : grand roque, case faible et percée disent vrai', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+
+    const grandRoque = new Chess(fens.get('terme-grand-roque'));
+    assert.deepEqual(grandRoque.get('c1'), { type: 'k', color: 'w' }, 'le roi blanc est en c1');
+    assert.deepEqual(grandRoque.get('d1'), { type: 'r', color: 'w' }, 'la tour est passée en d1');
+
+    // Case faible : aucun pion noir sur les colonnes c, d et e, donc d5 est
+    // définitivement indéfendable par un pion.
+    const caseFaible = echiquiers.casesDepuisFen(fens.get('terme-case-faible'));
+    const pionsNoirsCDE = caseFaible.filter(
+      (c) => c.piece?.color === 'b' && c.piece.type === 'p' && ['c', 'd', 'e'].includes(c.square[0])
+    );
+    assert.deepEqual(pionsNoirsCDE, [], 'aucun pion noir ne pourra défendre d5');
+
+    // Percée : 1.b6 ! et, quelle que soit la réponse, un pion blanc perce.
+    const percee = new Chess(fens.get('terme-percee'));
+    assert.ok(percee.moves().includes('b6'), 'la percée 1.b6 est légale');
+    // a) Les Noirs prennent : le pion a file vers a8.
+    const prend = new Chess(fens.get('terme-percee'));
+    prend.move('b6');
+    prend.move('axb6');
+    prend.move('a6');
+    assert.equal(prend.get('a7'), undefined, 'la case a7 est libre');
+    assert.equal(prend.get('a8'), undefined, 'la case a8 est libre');
+    assert.ok(prend.moves().length > 0, 'la partie continue');
+    // b) Les Noirs ignorent la percée : le pion b prend en a7 puis promeut.
+    const ignore = new Chess(fens.get('terme-percee'));
+    ignore.move('b6');
+    ignore.move('Kf7');
+    ignore.move('bxa7');
+    ignore.move(ignore.moves().find((coup) => coup.startsWith('K')));
+    assert.ok(
+      ignore.moves().some((coup) => coup.startsWith('a8=')),
+      'le pion en a7 promeut au coup suivant'
+    );
+  } finally {
+    window.close();
+  }
+});
