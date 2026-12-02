@@ -73,7 +73,13 @@ test('données : collections et parcours ne pointent que sur des parties livrée
 
 test('données : les commentaires du Club portent sur la bonne partie', () => {
   const commented = data.games.filter((game) => game.dossier);
-  assert.equal(commented.length, 23);
+  // Chaque commentaire écrit dans editorial.mjs doit être publié, et rien de plus.
+  assert.equal(commented.length, Object.keys(portraitDossiers).length);
+  assert.ok(commented.length >= 23, `parties commentées : ${commented.length}`);
+  for (const key of Object.keys(portraitDossiers)) {
+    const partie = data.games.find((game) => game.id === key);
+    assert.ok(partie?.dossier, `commentaire non publié pour ${key}`);
+  }
   for (const game of commented) {
     assert.ok(game.dossier.title && game.dossier.intro, game.id);
     assert.ok(/^[a-z0-9]+(-[A-Za-z0-9]+)+$/.test(game.id), `identifiant éditorial ${game.id}`);

@@ -171,7 +171,7 @@ npm run test:image     # Dockerfile et .dockerignore : l’image contient ce que
 
 ### Bibliothèque de parties
 
-Ouvrir **Progresser → Bibliothèque** (`/bibliotheque`). La sélection livrée compte **441 parties** (1846–2026) : les grandes parties du XIXᵉ siècle, soixante parties de Fischer, les parties de Tal, les championnats du monde relevés par le Club et les tournois récents (Norway Chess, championnat du monde féminin). **23 parties** portent un commentaire original du Club.
+Ouvrir **Progresser → Bibliothèque** (`/bibliotheque`). La sélection livrée compte **441 parties** (1846–2026) : les grandes parties du XIXᵉ siècle, soixante parties de Fischer, les parties de Tal, les championnats du monde relevés par le Club et les tournois récents (Norway Chess, championnat du monde féminin). **26 parties** portent un commentaire original du Club, dont trois de Tal.
 
 La page est entièrement statique : `bibliotheque.json` (environ 360 Kio) sert de catalogue, `bibliotheque.js` rejoue le PGN avec `chess.js`, `bibliotheque.css` porte la mise en page. Pas de base de données, pas de fichier à préparer, pas de worker : une requête pour la page, une pour les données, et le reste se calcule dans le navigateur.
 

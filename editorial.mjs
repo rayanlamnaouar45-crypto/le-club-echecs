@@ -1,6 +1,38 @@
 // Notices et commentaires originaux du Club. Les clés pointent sur une transcription précise.
 // `start` est le nombre de demi-coups déjà joués, jamais le numéro du coup à deviner.
 export const dossiers = {
+  'g-50e977c4': {
+    title: 'Le roi resté au centre',
+    place: 'Amsterdam',
+    year: 1964,
+    start: 20,
+    style: 'attaque',
+    intro:
+      'Interzonal d’Amsterdam, 1964. Face à la défense moderne de Tringov, Tal laisse la dame noire prendre le pion b2 dès le sixième coup, puis offre un cavalier et un fou. Le roi noir ne roquera jamais : compte les pièces blanches qui visent la colonne e avant de juger le matériel.',
+    notes: {
+      21: 'Le fou sort en f4 : il vise le pion d6 et surveille e5. Le roi noir est toujours en e8.',
+      26: 'La dame noire prend le cavalier de c3. Les Blancs ont un cavalier et un pion de moins, mais toutes leurs pièces sont tournées vers le roi.',
+      29: 'Le fou de c4 se donne en f7. Tringov prend du roi, qui se retrouve en f7, loin de son aile.',
+    },
+  },
+  'g-a4998f2b': {
+    title: 'Une Ruy Lopez sans matière',
+    place: 'Reykjavík',
+    year: 1964,
+    start: 40,
+    style: 'strategie',
+    intro:
+      'Reykjavík, 1964. Gligoric oppose à la Ruy Lopez de Tal la variante Tchigorine. Les deux rois ont roqué avant le dixième coup et, pendant trente coups, le matériel ne bouge presque pas : la partie se lit colonne par colonne, en cherchant où placer les pièces avant d’ouvrir le jeu.',
+  },
+  'g-96243f0b': {
+    title: 'Soixante-douze coups, deux rois en voyage',
+    place: 'Moscou',
+    year: 1964,
+    start: 64,
+    style: 'finale',
+    intro:
+      'Coupe d’URSS par équipes, 1964. Smyslov joue l’anglaise, Tal répond par une structure inversée et la partie dure soixante-douze coups. Au soixante-quatrième demi-coup, plus une seule tour ni une seule dame ne reste sur l’échiquier : la fin se décide à la marche des rois, et le roi noir finit en e3, très loin de chez lui.',
+  },
   'pawn-f72b8151': {
     title: 'L’Immortelle',
     place: 'Londres',
@@ -343,6 +375,23 @@ export const guides = [
       ['live-A9uTEuKP', 'Soutenir un pion passé'],
       ['live-9VkOw464', 'Ouvrir une colonne par échange'],
       ['live-40nNyfSM', 'Éloigner les défenseurs'],
+    ],
+  },
+  {
+    id: 'tal',
+    name: 'Mikhail Tal',
+    query: 'Mikhail Tal',
+    years: '1936 — 1992',
+    tone: 'olive',
+    focus: 'L’attaque comme calcul',
+    about:
+      'Champion du monde en 1960 à Riga, Tal a bâti sa réputation sur des sacrifices vérifiés coup par coup plutôt que sur des intuitions. Les trois parties de 1964 réunies ici montrent trois usages du calcul : ouvrir des lignes contre un roi resté au centre, manœuvrer longuement avant de percer, puis défendre en contre-attaquant.',
+    intro:
+      'Dans chaque partie, compte le matériel avant de juger l’attaque : Tal donne souvent plus qu’il ne prend. Repère ensuite où se trouve le roi adverse et combien de pièces peuvent l’atteindre.',
+    steps: [
+      ['g-50e977c4', 'Compter ce qui a été donné'],
+      ['g-a4998f2b', 'Manœuvrer avant de percer'],
+      ['g-96243f0b', 'Suivre les rois en finale'],
     ],
   },
 ];
