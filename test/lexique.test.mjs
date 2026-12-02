@@ -689,3 +689,48 @@ test('positions : les planches ajoutées disent vrai', async () => {
     window.close();
   }
 });
+
+test('positions : centre, avant-poste, pion arriéré et colonne semi-ouverte disent vrai', async () => {
+  const { window, document } = boot();
+  try {
+    const fens = new Map();
+    for (const figure of document.querySelectorAll('figure.lex-board')) {
+      fens.set(figure.closest('.lex-term').querySelector('dt').id, figure.dataset.fen);
+    }
+
+    const centre = new Chess(fens.get('terme-centre'));
+    assert.deepEqual(
+      ['d4', 'e4', 'd5', 'e5'].map((square) => `${square}:${centre.get(square)?.color}${centre.get(square)?.type}`),
+      ['d4:wp', 'e4:wp', 'd5:bp', 'e5:bp'],
+      'les quatre pions du centre sont là'
+    );
+
+    const avantPoste = new Chess(fens.get('terme-avant-poste'));
+    assert.deepEqual(avantPoste.get('d5'), { type: 'n', color: 'w' }, 'le cavalier occupe d5');
+    assert.equal(avantPoste.get('e4')?.type, 'p', 'le pion blanc en e4 le soutient');
+    assert.equal(avantPoste.get('c6'), undefined, 'aucun pion noir en c6');
+    assert.equal(avantPoste.get('e6'), undefined, 'aucun pion noir en e6');
+
+    // Pion arriéré : les deux pions noirs de flanc tiennent la case d4.
+    const arriere = new Chess(fens.get('terme-pion-arriere'));
+    assert.deepEqual(arriere.get('d3'), { type: 'p', color: 'w' }, 'le pion blanc est en d3');
+    const casesTenues = [];
+    for (const [square, fichier] of [['c5', 'c'], ['e5', 'e']]) {
+      const pion = arriere.get(square);
+      assert.deepEqual(pion, { type: 'p', color: 'b' }, `pion noir en ${square}`);
+      // Un pion noir descend : il prend sur les deux cases de la rangée d'en dessous.
+      casesTenues.push(`${String.fromCharCode(fichier.charCodeAt(0) - 1)}4`, `${String.fromCharCode(fichier.charCodeAt(0) + 1)}4`);
+    }
+    assert.ok(casesTenues.includes('d4'), 'la case d4 est tenue par les pions c5 et e5');
+
+    const semi = new Chess(fens.get('terme-colonne-semi-ouverte'));
+    assert.deepEqual(semi.get('d1'), { type: 'r', color: 'w' }, 'la tour blanche est en d1');
+    assert.deepEqual(semi.get('d7'), { type: 'p', color: 'b' }, 'le pion noir est en d7');
+    const pionsBlancsSurD = ['d2', 'd3', 'd4', 'd5', 'd6'].filter((square) => semi.get(square)?.color === 'w');
+    assert.deepEqual(pionsBlancsSurD, [], 'aucun pion blanc sur la colonne d');
+
+    assert.equal(new Chess(fens.get('terme-echec-mat')).isCheckmate(), true, 'l’échec et mat en est un');
+  } finally {
+    window.close();
+  }
+});
