@@ -76,3 +76,46 @@ test('langage : les services qui dépendent de la base utilisent le texte partag
   }
   assert.deepEqual(oublis, [], `services qui écrivent leur propre message : ${oublis.join(', ')}`);
 });
+
+test('langage : une panne de réseau se dit en français', async () => {
+  const { JSDOM } = await import('jsdom');
+  const nav = await lire('club-nav.js');
+
+  // On monte une page comme le navigateur : le réseau simulé est en place,
+  // puis `club-nav.js` l'enveloppe — c'est son rôle sur les 21 pages.
+  const preparer = (creerEchec) => {
+    const { window } = new JSDOM('<main>page</main>', { url: 'https://leclub.test/', runScripts: 'outside-only' });
+    window.fetch = async () => {
+      throw creerEchec(window);
+    };
+    window.eval(nav);
+    return window;
+  };
+
+  // 1. Pas de réseau : c'est un TypeError, en anglais dans tous les navigateurs.
+  const reseau = preparer((window) => new window.TypeError('Failed to fetch'));
+  await assert.rejects(reseau.fetch('/api/x'), (erreur) => {
+    assert.match(erreur.message, /connexion interrompue/i);
+    assert.match(erreur.message, /réseau/i);
+    assert.match(erreur.message, /réessaie/i);
+    assert.doesNotMatch(erreur.message, /fetch|network/i, 'aucun anglais');
+    return true;
+  });
+  reseau.close();
+
+  // 2. Serveur trop lent : le délai d'attente expire, en anglais lui aussi.
+  const lent = preparer(() => Object.assign(new Error('signal timed out'), { name: 'TimeoutError' }));
+  await assert.rejects(lent.fetch('/api/x'), (erreur) => {
+    assert.match(erreur.message, /trop de temps/i);
+    assert.match(erreur.message, /réessaie/i);
+    assert.doesNotMatch(erreur.message, /timed out/i);
+    return true;
+  });
+  lent.close();
+
+  // 3. Une annulation volontaire n'est pas traduite : les pages s'en servent
+  //    pour arrêter une boucle ou une requête devenue inutile.
+  const annule = preparer(() => Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }));
+  await assert.rejects(annule.fetch('/api/x'), (erreur) => erreur.name === 'AbortError');
+  annule.close();
+});
