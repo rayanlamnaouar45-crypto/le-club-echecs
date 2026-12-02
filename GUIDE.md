@@ -103,6 +103,7 @@ qu'une quand on touche un seul coin du site :
 | `npm run test:communaute` | les espaces de la communauté et leur adresse |
 | `npm run test:ouverture-lien` | le format d'adresse d'une position d'ouverture |
 | `npm run test:image` | l'image Docker de déploiement |
+| `npm run test:langage` | les textes de panne ne parlent pas d'infrastructure |
 | `npm run test:guide` | ce guide lui-même reste vrai |
 
 Ajouter un fichier de test sans l'inscrire dans `npm test` ne servirait à rien :
@@ -110,7 +111,7 @@ un test le refuse.
 
 ## 5. Ce qui n'est pas dans le dépôt
 
-- **La base de données** : les comptes, les tournois, la communauté et les classements vivent dans Postgres (Neon), via `DATABASE_URL`. Sans elle, ces pages répondent 503 — le reste du site fonctionne.
+- **La base de données** : les comptes, les tournois, la communauté et les classements vivent dans Postgres (Neon), via `DATABASE_URL`. Sans elle, ces pages répondent 503 avec un message commun, écrit dans `messages.mjs` (« la mémoire du Club est momentanément indisponible, réessaie ») — le reste du site fonctionne.
 - **Les parties Stockfish** : `node_modules`, réinstallé au déploiement.
 - **Les secrets** : aucun mot de passe ni jeton ne doit entrer dans le dépôt.
 

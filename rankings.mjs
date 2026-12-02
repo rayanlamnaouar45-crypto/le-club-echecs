@@ -1,3 +1,4 @@
+import {BASE_INDISPONIBLE} from './messages.mjs';
 import {standings} from './tournament-rules.mjs';
 const DAY=86400000, epoch=Date.UTC(2025,0,6), duration=DAY*Math.min(90,Math.max(7,parseInt(process.env.LEAGUE_SEASON_DAYS,10)||28));
 export const countryCode=x=>typeof x==='string'&&/^[A-Z]{2}$/.test(x)&&new Intl.DisplayNames(['en'],{type:'region',fallback:'none'}).of(x)&&x!=='ZZ'?x:'';
@@ -45,7 +46,7 @@ export function createRankings({pool,auth,visibility,origin}){
    }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
  })().finally(()=>{running=null;});return running;}
  return async(req,res)=>{const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store'});res.end(JSON.stringify(data));};try{
-   if(!pool)return send(503,{error:'Les classements nécessitent PostgreSQL.'});
+   if(!pool)return send(503,{error:BASE_INDISPONIBLE});
    const url=new URL(req.url,'http://local'),p=url.searchParams,viewer=await auth(req),span=await schema(pool),current=seasonOf(Date.now(),span),season=safeInt(p.get('season'),0,current,current);
    const mods=(process.env.COMMUNITY_MODERATOR_IDS??'').split(',').map(x=>x.trim());
    if(url.pathname.endsWith('/review')){if(!viewer||!mods.includes(viewer))return send(403,{error:'Accès réservé à la modération.'});if(req.method==='GET'){const {rows}=await pool.query(`SELECT l.id,l.at,l.category,l.source,l.w,l.b,r.decision FROM club_ranked_log l LEFT JOIN club_rank_review r ON r.game=l.id WHERE l.flagged ORDER BY l.at DESC LIMIT 100`);return send(200,{rows});}if(req.method!=='POST'||req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return send(403,{error:'Requête refusée.'});let body='';for await(const part of req){body+=part;if(body.length>1024)return send(413,{error:'Requête trop longue.'});}let data;try{data=JSON.parse(body);}catch{return send(400,{error:'JSON invalide.'});}const {id,decision}=data??{};if(typeof id!=='string'||!['classé','à examiner'].includes(decision))return send(400,{error:'Décision invalide.'});const result=await pool.query(`INSERT INTO club_rank_review(game,decision,reviewer) SELECT id,$2,$3 FROM club_ranked_log WHERE id=$1 AND flagged ON CONFLICT(game) DO UPDATE SET decision=$2,reviewer=$3,at=now()`,[id,decision,viewer]);return send(result.rowCount?200:404,{saved:!!result.rowCount});}
