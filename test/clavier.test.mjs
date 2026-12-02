@@ -78,3 +78,14 @@ test('clavier : chaque page qui a une recherche l’annonce sous le champ', asyn
     assert.match(html, /class="kbd-hint"[^>]*>[^<]*\/[^<]*</, `${nom} : le rappel « / » est affiché`);
   }
 });
+
+test('clavier : le raccourci est déclaré aux lecteurs d’écran', async () => {
+  const { JSDOM } = await import('jsdom');
+  const pages = ['joueurs.html', 'clubs.html', 'communaute.html', 'entrainement.html', 'lexique.html', 'bibliotheque.html'];
+  for (const nom of pages) {
+    const html = await readFile(new URL(nom, root), 'utf8');
+    const document = new JSDOM(html).window.document;
+    const champ = [...document.querySelectorAll('input')].find((el) => el.getAttribute('aria-keyshortcuts') === '/');
+    assert.ok(champ, `${nom} : le champ de recherche déclare la touche /`);
+  }
+});
